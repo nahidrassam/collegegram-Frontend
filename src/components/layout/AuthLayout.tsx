@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AuthShowcase } from "@/components/shared/AuthShowcase";
+import { Outlet } from "react-router";
 
 interface AuthLayoutProps {
   children?: ReactNode;
@@ -16,7 +17,7 @@ export function AuthLayout({ children, className }: AuthLayoutProps) {
           className,
         )}
       >
-        {children}
+        <Outlet />
         <AuthShowcase />
       </div>
     </div>

@@ -35,7 +35,7 @@ function SignupForm() {
 
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
-      <AuthHeader />
+      <AuthHeader activePage="signup"  />
 
       <div className="mt-6 flex h-138.5 w-[490px] flex-col">
         <div className="mb-8 flex flex-col items-center gap-2">

@@ -1,7 +1,10 @@
 import logocollegeram from "@/assets/logocollegeram.png";
 import { Check } from "lucide-react";
 import { Sun } from "lucide-react";
-function AuthHeader() {
+interface AuthHeaderProps {
+  activePage: "signup" | "login";
+}
+function AuthHeader({ activePage }: AuthHeaderProps) {
   return (
     <header className="flex items-center justify-between  w-122.5h-10">
       <div className="flex items-center gap-2">
@@ -19,15 +22,24 @@ function AuthHeader() {
         <div className="flex items-center w-[171px] h-[38px] rounded-full border border-input-border p-[3px] gap-[2px] bg-surface-container ">
           <button
             type="button"
-            className="flex items-center gap-[6px] justify-center h-[32px] w-[64px] text-foreground"
+            className={`flex items-center gap-[6px] justify-center h-[32px] w-[64px] ${
+              activePage === "login"
+                ? "bg-card text-foreground font-semibold rounded-full"
+                : "text-foreground"
+            }`}
           >
+            {activePage === "login" && <Check size={15} />}
             ورود
           </button>
           <button
             type="button"
-            className="flex items-center gap-[6px] justify-center h-[32px] w-[99px] bg-card text-foreground font-semibold rounded-full "
+            className={`flex items-center gap-[6px] justify-center h-[32px] w-[99px] ${
+              activePage === "signup"
+                ? "bg-card text-foreground font-semibold rounded-full"
+                : "text-foreground"
+            }`}
           >
-            <Check size={15} />
+            {activePage === "signup" && <Check size={15} />}
             ثبت‌نام
           </button>
         </div>
