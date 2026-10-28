@@ -1,59 +1,65 @@
 import logocollegeram from "@/assets/logocollegeram.png";
-import { Check } from "lucide-react";
-import { Sun } from "lucide-react";
+import { Check, Sun } from "lucide-react";
+
 interface AuthHeaderProps {
   activePage: "signup" | "login";
+  showAuthSwitch?: boolean;
 }
-function AuthHeader({ activePage }: AuthHeaderProps) {
+
+function AuthHeader({ activePage, showAuthSwitch = true }: AuthHeaderProps) {
   return (
-    <header className="flex items-center justify-between  w-122.5h-10">
+    <header className="flex w-122.5 items-center justify-between">
       <div className="flex items-center gap-2">
         <img
           src={logocollegeram}
           alt="کالج گرام"
-          className="w-[48px] h-[30px]"
+          className="h-[30px] w-[48px]"
         />
-        <span className="w-[72px] h-[28px] font-sans font-extrabold text-[21px] leading-[28px] text-foreground text-right whitespace-nowrap">
+
+        <span className="h-[28px] w-[72px] whitespace-nowrap text-right font-sans text-[21px] leading-[28px] font-extrabold text-foreground">
           کالج گرام
         </span>
       </div>
 
-      <div className="flex items-center gap-[10px] w-[221px] h-[40px] ">
-        <div className="flex items-center w-[171px] h-[38px] rounded-full border border-input-border p-[3px] gap-[2px] bg-surface-container ">
-          <button
-            type="button"
-            className={`flex items-center gap-[6px] justify-center h-[32px] w-[64px] ${
-              activePage === "login"
-                ? "bg-card text-foreground font-semibold rounded-full"
-                : "text-foreground"
-            }`}
-          >
-            {activePage === "login" && <Check size={15} />}
-            ورود
-          </button>
-          <button
-            type="button"
-            className={`flex items-center gap-[6px] justify-center h-[32px] w-[99px] ${
-              activePage === "signup"
-                ? "bg-card text-foreground font-semibold rounded-full"
-                : "text-foreground"
-            }`}
-          >
-            {activePage === "signup" && <Check size={15} />}
-            ثبت‌نام
-          </button>
-        </div>
-        <div>
-          <button
-            type="button"
-            aria-label="تغییر حالت نمایش"
-            className="size-10 rounded-full border bg-input flex items-center justify-center"
-          >
-            <Sun className="size-[20px] text-[var(--primary)]" />
-          </button>
-        </div>
+      <div className="flex h-[40px] items-center gap-[10px]">
+        {showAuthSwitch && (
+          <div className="flex h-[38px] w-[171px] items-center gap-[2px] rounded-full border border-input-border bg-surface-container p-[3px]">
+            <button
+              type="button"
+              className={`flex h-[32px] w-[64px] items-center justify-center gap-[6px] ${
+                activePage === "login"
+                  ? "rounded-full bg-card font-semibold text-foreground"
+                  : "text-foreground"
+              }`}
+            >
+              {activePage === "login" && <Check size={15} />}
+              ورود
+            </button>
+
+            <button
+              type="button"
+              className={`flex h-[32px] w-[99px] items-center justify-center gap-[6px] ${
+                activePage === "signup"
+                  ? "rounded-full bg-card font-semibold text-foreground"
+                  : "text-foreground"
+              }`}
+            >
+              {activePage === "signup" && <Check size={15} />}
+              ثبت‌نام
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          aria-label="تغییر حالت نمایش"
+          className="flex size-10 items-center justify-center rounded-full border border-input-border bg-input"
+        >
+          <Sun className="size-[20px] text-primary" />
+        </button>
       </div>
     </header>
   );
 }
+
 export default AuthHeader;

@@ -1,14 +1,12 @@
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { AuthShowcase } from "@/components/shared/AuthShowcase";
 import { Outlet } from "react-router";
 
 interface AuthLayoutProps {
-  children?: ReactNode;
   className?: string;
 }
 
-export function AuthLayout({ children, className }: AuthLayoutProps) {
+export function AuthLayout({ className }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div

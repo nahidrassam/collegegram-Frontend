@@ -30,12 +30,12 @@ function SignupForm() {
   function handlePasswordChange(password: string) {
     setPassword(password);
     setHasPasswordTyped(password.length > 0);
-    setIsPasswordValid(password.length >= 8 && password.length <= 32);
+    setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
   }
 
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
-      <AuthHeader activePage="signup"  />
+      <AuthHeader activePage="signup" />
 
       <div className="mt-6 flex h-138.5 w-[490px] flex-col">
         <div className="mb-8 flex flex-col items-center gap-2">

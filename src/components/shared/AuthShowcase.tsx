@@ -65,7 +65,9 @@ export function AuthShowcase() {
 
           {/* greenbox*/}
           <div className="absolute top-[31.23px] left-[322.63px] z-20 flex rotate-8 items-center gap-1.25 rounded-[14px] border-t border-t-white/35 bg-[#22C55EE0] px-2.75 py-1.75 shadow-[0_8px_20px_#00000059] backdrop-blur-sm">
-            <span className="text-xs leading-[17px] text font-bold">جمع صمیمی</span>
+            <span className="text-xs leading-[17px] text font-bold">
+              جمع صمیمی
+            </span>
             <Star className="size-3.5 fill-current" />
           </div>
 
