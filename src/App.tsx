@@ -5,10 +5,6 @@ function App() {
   return (
     <AuthLayout>
       <SignupForm />
-
-      <div className="flex-1 rounded-2xl bg-panel text-panel-foreground">
-        پنل
-      </div>
     </AuthLayout>
   );
 }
