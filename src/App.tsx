@@ -7,7 +7,7 @@ import ResetPasswordForm from "@/components/auth/ResetPasswordform";
 
 import ButtonComponent from "./components/ui/ButtonComponent";
 import CheckboxComponent from "./components/ui/CheckboxComponent";
-
+import Desktop from "./components/layout/Home/Desktop";
 
 function App() {
   const Handleregistration = () => {
@@ -18,7 +18,6 @@ function App() {
   };
 
   return (
-
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/signup" replace />} />
@@ -29,10 +28,18 @@ function App() {
         </Route>
 
         <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route
+          path="/home/desktop"
+          element={
+            <Desktop>
+              <h1>Welcome to CollegeGram</h1>
+              <p>This is my dashboard.</p>
+            </Desktop>
+          }
+        />
       </Routes>
     </BrowserRouter>
 
-   
     // <div>
     //   <ButtonComponent
     //     title="ایجاد حساب"
@@ -50,7 +57,6 @@ function App() {
     //     }
     //   />
     // </div>
-
   );
 }
 
