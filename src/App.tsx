@@ -18,7 +18,7 @@ function App() {
   };
 
   return (
-<<<<<<< HEAD
+
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/signup" replace />} />
@@ -31,28 +31,26 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordForm />} />
       </Routes>
     </BrowserRouter>
-=======
-    // <AuthLayout>
-    //   <SignupForm />
-    // </AuthLayout>
-    <div>
-      <ButtonComponent
-        title="ایجاد حساب"
-        isLink={false}
-        onClick={Handleregistration}
-      />
 
-      <ButtonComponent title="ورود" isLink={true} onClick={HandleLogin} />
+   
+    // <div>
+    //   <ButtonComponent
+    //     title="ایجاد حساب"
+    //     isLink={false}
+    //     onClick={Handleregistration}
+    //   />
 
-      <CheckboxComponent
-        description={
-          <>
-            با<span className="text-[#B94418]">قوانین و حریم خصوصی</span>موافقم
-          </>
-        }
-      />
-    </div>
->>>>>>> main
+    //   <ButtonComponent title="ورود" isLink={true} onClick={HandleLogin} />
+
+    //   <CheckboxComponent
+    //     description={
+    //       <>
+    //         با<span className="text-[#B94418]">قوانین و حریم خصوصی</span>موافقم
+    //       </>
+    //     }
+    //   />
+    // </div>
+
   );
 }
 
