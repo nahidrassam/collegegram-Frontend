@@ -15,7 +15,7 @@ function PasswordInput(props: PasswordInputProps) {
   const isInvalid = props.hasTyped && !props.isValid;
 
   return (
-    <div className="flex h-[92px] w-[390px] self-start flex-col gap-[6px] pb-5">
+    <div className="flex  w-[390px] flex-col gap-[6px] pb-[20px]">
       <label
         htmlFor="password"
         className="h-[18px] w-[36px] text-right font-(--font-sans) text-[12.5px] leading-[18px] font-semibold text-muted-foreground"

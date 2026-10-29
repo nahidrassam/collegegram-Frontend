@@ -1,7 +1,14 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
+import ButtonComponent from "@/components/ui/ButtonComponent";
 
 function LoginForm() {
+  const Handleregistration = () => {
+    console.log("hessab");
+  };
+  const HandleLogin = () => {
+    console.log("login");
+  };
   return (
     <div className="box-border flex h-[694px] w-[570px] flex-col rounded-2xl bg-card px-10 py-6">
       <AuthHeader activePage="login" />
@@ -26,3 +33,21 @@ function LoginForm() {
 }
 
 export default LoginForm;
+
+// <div>
+// <ButtonComponent
+//   title="ایجاد حساب"
+//   isLink={false}
+//   onClick={Handleregistration}
+// />
+
+//   <ButtonComponent title="ورود" isLink={true} onClick={HandleLogin} />
+
+// <CheckboxComponent
+//   description={
+//     <>
+//       با<span className="text-[#B94418]">قوانین و حریم خصوصی</span>موافقم
+//     </>
+//   }
+// />
+// </div>

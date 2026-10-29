@@ -5,17 +5,17 @@ import SignupForm from "@/components/auth/SignupForm";
 import LoginForm from "@/components/auth/LoginForm";
 import ResetPasswordForm from "@/components/auth/ResetPasswordform";
 
-import ButtonComponent from "./components/ui/ButtonComponent";
+// import ButtonComponent from "./components/ui/ButtonComponent";
 import CheckboxComponent from "./components/ui/CheckboxComponent";
 
 
 function App() {
-  const Handleregistration = () => {
-    console.log("hessab");
-  };
-  const HandleLogin = () => {
-    console.log("login");
-  };
+  // const Handleregistration = () => {
+  //   console.log("hessab");
+  // };
+  // const HandleLogin = () => {
+  //   console.log("login");
+  // };
 
   return (
 
