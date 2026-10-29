@@ -57,7 +57,7 @@ export function AuthShowcase() {
                   className="size-5.5 rounded-full border border-accent-warm object-cover"
                 />
                 <span className="text-[11px] leading-none font-semibold">
-                  ساراه تهرانی
+                  سارا تهرانی
                 </span>
               </div>
             </div>
@@ -71,7 +71,7 @@ export function AuthShowcase() {
             <Star className="size-3.5 fill-current" />
           </div>
 
-          {/* بعداً: قلب و حباب ایموجی اینجا اضافه می‌شوند */}
+          {/* بعداً قلب و حباب ایموجی اینجا اضافه می‌شوند */}
         </div>
       </div>
     </div>

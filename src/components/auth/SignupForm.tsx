@@ -1,7 +1,7 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import EmailInput from "@/components/shared/EmailInput";
 import PasswordInput from "@/components/shared/PasswordInput";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/InputComponent";
 import { useState } from "react";
 
 function SignupForm() {
