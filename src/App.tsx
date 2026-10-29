@@ -8,6 +8,7 @@ import ResetPasswordForm from "@/components/auth/ResetPasswordform";
 // import ButtonComponent from "./components/ui/ButtonComponent";
 import CheckboxComponent from "./components/ui/CheckboxComponent";
 import Desktop from "./components/layout/Home/Desktop";
+import AuthWithSmsForm from "./components/auth/AuthWithSmsForm";
 
 function App() {
   // const Handleregistration = () => {
@@ -25,6 +26,7 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
           <Route path="/login" element={<LoginForm />} />
+          <Route path="/sms" element={<AuthWithSmsForm />} />
         </Route>
 
         <Route path="/reset-password" element={<ResetPasswordForm />} />
@@ -32,8 +34,7 @@ function App() {
           path="/home/desktop"
           element={
             <Desktop>
-              <h1>Welcome to CollegeGram</h1>
-              <p>This is my dashboard.</p>
+              <h1></h1>
             </Desktop>
           }
         />

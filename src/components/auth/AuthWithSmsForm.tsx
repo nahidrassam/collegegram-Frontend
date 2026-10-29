@@ -1,0 +1,86 @@
+import AuthHeader from "@/components/shared/AuthHeader";
+import EmailInput from "@/components/shared/EmailInput";
+import { useState } from "react";
+import ButtonComponent from "../ui/ButtonComponent";
+import { sendOTP } from "@/api/auth";
+import { useNavigate } from "react-router";
+
+function AuthWithSmsForm() {
+  const [isValid, setIsValid] = useState(false);
+  const [email, setEmail] = useState<string>("");
+  const [isEmailTouched, setIsEmailTouched] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const navigate = useNavigate();
+
+  function handleEmailChange(email: string) {
+    setEmail(email);
+    setIsValid(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    setIsEmailTouched(false);
+  }
+
+  function handleEmailError() {
+    setIsEmailTouched(true);
+  }
+
+  async function handleSendOTP() {
+    setErrorMessage("");
+    setIsLoading(true);
+
+    try {
+      const result = await sendOTP(email);
+
+      if (result.success) {
+        navigate("/login");
+      } else {
+        setErrorMessage(result.message || "ارسال کد ناموفق بود.");
+      }
+    } catch (error) {
+      setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
+      <AuthHeader activePage="signup" />
+
+      <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
+        <div className="mb-8 flex flex-col items-center gap-2">
+          <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
+            ساخت حساب تازه
+          </h1>
+
+          <p className="h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+            چند ثانیه وقت می‌برد.
+          </p>
+        </div>
+
+        <EmailInput
+          email={email}
+          isValid={isValid}
+          isTouched={isEmailTouched}
+          onEmailChange={handleEmailChange}
+          onBlur={handleEmailError}
+        />
+
+        {errorMessage && (
+          <p className="mt-2 text-sm text-destructive" role="alert">
+            {errorMessage}
+          </p>
+        )}
+        <ButtonComponent
+          title={isLoading ? "در حال ارسال..." : "ارسال کد"}
+          isLink={false}
+          isdisable={!isValid || isLoading}
+          onClick={handleSendOTP}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default AuthWithSmsForm;
