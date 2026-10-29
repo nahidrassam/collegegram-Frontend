@@ -3,6 +3,7 @@ import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
 import PasswordInput from "@/components/shared/PasswordInput";
 import { Input } from "@/components/ui/InputComponent";
+import ButtonComponent from "../ui/ButtonComponent";
 
 function ResetPasswordForm() {
   const [password, setPassword] = useState("");
@@ -16,6 +17,10 @@ function ResetPasswordForm() {
   function handlePasswordChange(value: string) {
     setPassword(value);
   }
+
+  const HandleResetPassword = () => {
+    console.log("resrepassword");
+  };
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#FAF5F0] p-4">
@@ -85,13 +90,21 @@ function ResetPasswordForm() {
             )}
           </div>
 
-          <button
+          {/* <button
             type="button"
             disabled={!isPasswordValid || !passwordsMatch}
-            className="h-12 w-full rounded-xl bg-primary font-sans text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-12 w-full rounded-xl bg-primary font-sans text-sm font-semibold 
+            text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             ثبت گذرواژه تازه
-          </button>
+          </button> */}
+
+          <ButtonComponent
+            title="ثبت گذرواژه تازه"
+            isLink={false}
+            isdisable={!isPasswordValid || !passwordsMatch}
+            onClick={HandleResetPassword}
+          />
         </div>
       </section>
     </main>
