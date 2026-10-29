@@ -2,7 +2,7 @@ import { useState } from "react";
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
 import PasswordInput from "@/components/shared/PasswordInput";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/InputComponent";
 
 function ResetPasswordForm() {
   const [password, setPassword] = useState("");

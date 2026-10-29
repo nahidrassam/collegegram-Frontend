@@ -1,4 +1,4 @@
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/InputComponent";
 import { useState } from "react";
 import { LockKeyhole, Eye, EyeOff } from "lucide-react";
 
