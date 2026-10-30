@@ -5,7 +5,7 @@ import ButtonComponent from "../ui/ButtonComponent";
 import { sendOTP } from "@/api/auth";
 import { useNavigate } from "react-router";
 
-function AuthWithSmsForm() {
+function LoginWithOTPForm() {
   const [isValid, setIsValid] = useState(false);
   const [email, setEmail] = useState<string>("");
   const [isEmailTouched, setIsEmailTouched] = useState(false);
@@ -51,11 +51,11 @@ function AuthWithSmsForm() {
       <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
         <div className="mb-8 flex flex-col items-center gap-2">
           <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
-            ساخت حساب تازه
+            ورود با کد تایید
           </h1>
 
           <p className="h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
-            چند ثانیه وقت می‌برد.
+            ایمیل خود را وارد کنید.
           </p>
         </div>
 
@@ -78,9 +78,15 @@ function AuthWithSmsForm() {
           isdisable={!isValid || isLoading}
           onClick={handleSendOTP}
         />
+        <ButtonComponent
+          title={"ورود با گذرواژه →"}
+          isLink={true}
+          isdisable={false}
+          onClick={() => navigate("/loginWithPass")}
+        />
       </div>
     </div>
   );
 }
 
-export default AuthWithSmsForm;
+export default LoginWithOTPForm;
