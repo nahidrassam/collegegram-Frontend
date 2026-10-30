@@ -1,12 +1,17 @@
 import logocollegeram from "@/assets/logocollegeram.png";
 import { Check, Sun } from "lucide-react";
+import { useNavigate, useLocation } from "react-router";
 
 interface AuthHeaderProps {
-  activePage: "signup" | "login";
   showAuthSwitch?: boolean;
 }
 
-function AuthHeader({ activePage, showAuthSwitch = true }: AuthHeaderProps) {
+function AuthHeader({ showAuthSwitch = true }: AuthHeaderProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const activePage = location.pathname === "/login" ? "login" : "signup";
+
   return (
     <header className="flex w-122.5 items-center justify-between">
       <div className="flex items-center gap-2">
@@ -26,10 +31,11 @@ function AuthHeader({ activePage, showAuthSwitch = true }: AuthHeaderProps) {
           <div className="flex h-[38px] w-[171px] items-center gap-[2px] rounded-full border border-input-border bg-surface-container p-[3px]">
             <button
               type="button"
-              className={`flex h-[32px] w-[64px] items-center justify-center gap-[6px] ${
+              onClick={() => navigate("/login")}
+              className={`flex h-[32px] w-[81px] items-center justify-center gap-[6px] ${
                 activePage === "login"
-                  ? "rounded-full bg-card font-semibold text-foreground"
-                  : "text-foreground"
+                  ? "rounded-full bg-white font-semibold text-[#1F1A17]"
+                  : "font-semibold text-[#70655E]"
               }`}
             >
               {activePage === "login" && <Check size={15} />}
@@ -38,10 +44,11 @@ function AuthHeader({ activePage, showAuthSwitch = true }: AuthHeaderProps) {
 
             <button
               type="button"
-              className={`flex h-[32px] w-[99px] items-center justify-center gap-[6px] ${
+              onClick={() => navigate("/signup")}
+              className={`flex h-[32px] w-[81px] items-center justify-center gap-[6px] ${
                 activePage === "signup"
-                  ? "rounded-full bg-card font-semibold text-foreground"
-                  : "text-foreground"
+                  ? "rounded-full bg-white font-semibold text-[#1F1A17]"
+                  : "font-semibold text-[#70655E]"
               }`}
             >
               {activePage === "signup" && <Check size={15} />}

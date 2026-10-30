@@ -1,9 +1,14 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import EmailInput from "@/components/shared/EmailInput";
-import PasswordInput from "@/components/shared/PasswordInput";
+import PasswordInput, {
+  isPasswordValid as checkPasswordValidity,
+} from "@/components/shared/PasswordInput";
 import { Input } from "@/components/ui/InputComponent";
 import { AtSign } from "lucide-react";
 import { useState } from "react";
+import CheckboxComponent from "@/components/ui/CheckboxComponent";
+import ButtonComponent from "../ui/ButtonComponent";
+import { Link } from "react-router";
 
 function SignupForm() {
   const [isValid, setIsValid] = useState(false);
@@ -17,7 +22,7 @@ function SignupForm() {
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
   const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
-
+  const isSignupFormValid = isValid && isUsernameValid && isPasswordValid;
   function handleEmailChange(email: string) {
     setEmail(email);
     setIsValid(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
@@ -37,20 +42,22 @@ function SignupForm() {
   function handleUsernameBlur() {
     setIsUsernameTouched(true);
   }
-
   function handlePasswordChange(password: string) {
     setPassword(password);
     setHasPasswordTyped(password.length > 0);
-    setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
+    setIsPasswordValid(checkPasswordValidity(password));
   }
-
   const isUsernameEmpty = isUsernameTouched && !userName.trim();
   const isUsernameInvalid = isUsernameTouched && !isUsernameValid;
-
+  console.log({
+    isValid,
+    isUsernameValid,
+    isPasswordValid,
+    isSignupFormValid,
+  });
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
-      <AuthHeader activePage="signup" />
-
+      <AuthHeader />{" "}
       <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
         <div className="mb-8 flex flex-col items-center gap-2">
           <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
@@ -131,10 +138,39 @@ function SignupForm() {
 
         <PasswordInput
           password={password}
-          isValid={isPasswordValid}
-          hasTyped={hasPasswordTyped}
           onPasswordChange={handlePasswordChange}
         />
+
+        <CheckboxComponent
+          className="h-[60px] w-[390px] gap-[10px] pt-[16px] pb-[24px] font-sans text-[13px] leading-[20px] font-normal text-right text-[#70655E]"
+          description={
+            <>
+              با
+              <span className="font-semibold text-[#B94418]">
+                قوانین و حریم خصوصی
+              </span>
+              موافقم
+            </>
+          }
+        />
+        <ButtonComponent
+          title="ایجاد حساب"
+          isLink={false}
+          isdisable={!isSignupFormValid}
+          onClick={() => console.log("signup submitted")}
+        />
+        <div className="flex  items-center justify-center gap-2 mt-3">
+          <span className="h-5 w-[107px] whitespace-nowrap text-[13.5px] leading-5 font-normal text-[#70655E]">
+            قبلاً ثبت‌نام کرده‌اید؟
+          </span>
+
+          <Link
+            to="/login"
+            className="h-5 w-6 text-[13.5px] leading-5 font-bold text-primary"
+          >
+            ورود
+          </Link>
+        </div>
       </div>
     </div>
   );
