@@ -7,7 +7,7 @@ interface ButtonProps {
 }
 function ButtonComponent({ title, isLink, isdisable, onClick }: ButtonProps) {
   const ButtonStyle =
-    "rounded-full  w-[390px] h-[48px] bg-[#B94418] rounded-[999px] text-white text-[14.5px]";
+    "w-[390px] h-[48px] rounded-full bg-[#B94418] text-white text-[14.5px] hover:bg-[#B94418] hover:text-white";
   const LinkStyle =
     "rounded-full  w-[24px] h-[20px] rounded-[999px] text-[#B94418] text-[13.5px]";
 
