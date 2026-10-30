@@ -17,7 +17,6 @@ export function AuthShowcase() {
       {/* cards container */}
       <div className="flex flex-1 items-center justify-center">
         <div className="relative h-111.25 w-103 shrink-0">
-          
           {/* left card */}
           <div className="absolute top-[71.93px] left-[-0.61px] z-0 h-81.25 w-46.25 -rotate-7 overflow-hidden rounded-[22px] border-t border-t-white/12 shadow-[0_18px_40px_#0000008C]">
             <img src={imgLeft} alt="" className="h-full w-full object-cover" />
@@ -77,7 +76,9 @@ export function AuthShowcase() {
 
                 {/* reply input pill */}
                 <div className="flex h-7 flex-1 items-center justify-end rounded-full border border-white/20 bg-black/30 px-2.5 text-white/70 backdrop-blur-md">
-                  <span className="text-[10px] leading-none">...پاسخی بنویسید</span>
+                  <span className="text-[10px] leading-none">
+                    ...پاسخی بنویسید
+                  </span>
                 </div>
               </div>
             </div>
@@ -120,7 +121,6 @@ export function AuthShowcase() {
               <span className="absolute bottom-0.5 left-0.5 size-2.5 rounded-full border-2 border-[#141210] bg-[#22C55E]" />
             </div>
           </div>
-
         </div>
       </div>
     </div>
