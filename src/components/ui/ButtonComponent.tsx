@@ -1,15 +1,22 @@
 import { Button, buttonVariants } from "@/components/ui/button";
 interface ButtonProps {
   title: string;
+  color?: string;
+  textColor?: string;
   isLink: boolean;
   isdisable: boolean;
   onClick: () => void;
 }
-function ButtonComponent({ title, isLink, isdisable, onClick }: ButtonProps) {
-  const ButtonStyle =
-    "w-[390px] h-[48px] rounded-full bg-[#B94418] text-white text-[14.5px] hover:bg-[#B94418] hover:text-white";
-  const LinkStyle =
-    "rounded-full  w-[24px] h-[20px] rounded-[999px] text-[#B94418] text-[13.5px]";
+function ButtonComponent({
+  title,
+  color = "[#B94418]",
+  textColor = "white",
+  isLink,
+  isdisable,
+  onClick,
+}: ButtonProps) {
+  const ButtonStyle = `w-[390px] h-[48px] rounded-full bg-${color} text-${textColor} text-[14.5px] `;
+  const LinkStyle = `rounded-full  w-[24px] h-[20px] rounded-[999px] text-${textColor} text-[13.5px]`;
 
   const Style = !isLink ? ButtonStyle : LinkStyle;
 

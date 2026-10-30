@@ -27,7 +27,7 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
           <Route path="/login" element={<LoginForm />} />
-          <Route path="/sms" element={<LoginWithOTPForm />} />
+          <Route path="/loginWithOTP" element={<LoginWithOTPForm />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
 
