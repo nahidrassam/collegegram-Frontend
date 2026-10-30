@@ -1,15 +1,35 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 
-function VerificationCodeInput() {
-  const [code, setCode] = useState("");
+interface VerificationCodeInputProps {
+  onValidityChange: (isValid: boolean) => void;
+  showSentTo?: string;
+}
 
-  const isInvalid = code.length > 0 && code.length < 6;
+function VerificationCodeInput({
+  onValidityChange,
+  showSentTo = "کد ارسال‌شده به sample@test.com",
+}: VerificationCodeInputProps) {
+  const [code, setCode] = useState("");
+  const [isTouched, setIsTouched] = useState(false);
+
+  const isCodeValid = code.length === 6;
+  const isInvalid = isTouched && code.length > 0 && !isCodeValid;
+  const isRequired = isTouched && code.length === 0;
+
+  function handleCodeChange(value: string) {
+    const sanitizedValue = value.replace(/\D/g, "").slice(0, 6);
+
+    setCode(sanitizedValue);
+    setIsTouched(false);
+
+    onValidityChange(sanitizedValue.length === 6);
+  }
 
   return (
-    <div className="flex h-[112px] w-[390px] shrink-0 flex-col gap-[6px] bg-card pb-[40px]">
+    <div className="flex w-[390px] flex-col gap-[6px] pb-8">
       <p className="h-[18px] w-full shrink-0 text-right font-sans text-[12.5px] leading-[18px] font-semibold text-muted-foreground">
-        کد ارسال‌شده به sample@test.com
+        {showSentTo}
       </p>
 
       <div className="relative h-[var(--input-height)] w-[var(--input-width)] shrink-0">
@@ -18,15 +38,15 @@ function VerificationCodeInput() {
           inputMode="numeric"
           maxLength={6}
           value={code}
-          onChange={(event) => {
-            const value = event.target.value.replace(/\D/g, "").slice(0, 6);
-            setCode(value);
-          }}
+          onChange={(event) => handleCodeChange(event.target.value)}
+          onBlur={() => setIsTouched(true)}
           aria-label="کد تأیید شش رقمی"
-          aria-invalid={isInvalid}
+          aria-invalid={isInvalid || isRequired}
           placeholder="– – – – – –"
-          className={`h-full w-full rounded-[var(--input-radius)] border-[var(--input-border-width)] bg-input py-0 pl-[14px] pr-[42px] text-center font-sans text-[14px] leading-[20px] text-foreground placeholder:text-foreground placeholder:opacity-100 focus:outline-none focus:ring-0 ${
-            isInvalid ? "border-red-500" : "border-input-border"
+          className={`box-border h-full w-full rounded-[12px] border-[1.5px] bg-[#FAF5F0] py-0 pl-[14px] pr-[42px] text-center font-sans text-[14px] leading-[20px] text-foreground placeholder:text-foreground placeholder:opacity-100 focus:outline-none focus:ring-0 ${
+            isInvalid || isRequired
+              ? "border-[#B3261E]"
+              : "border-[#DCD0C7]"
           }`}
         />
 
@@ -34,6 +54,18 @@ function VerificationCodeInput() {
           <Check className="size-[12px] text-[#70655E]" strokeWidth={3} />
         </div>
       </div>
+
+      {isRequired && (
+        <p className="text-right font-sans text-[11px] leading-5 font-normal text-[#B3261E]">
+          وارد کردن کد تأیید الزامی است.
+        </p>
+      )}
+
+      {isInvalid && (
+        <p className="text-right font-sans text-[11px] leading-5 font-normal text-[#B3261E]">
+          کد تأیید باید دقیقاً ۶ رقم باشد.
+        </p>
+      )}
     </div>
   );
 }

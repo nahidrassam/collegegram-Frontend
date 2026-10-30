@@ -6,7 +6,7 @@ import LoginForm from "@/components/auth/LoginForm";
 import ResetPasswordForm from "@/components/auth/ResetPasswordform";
 
 // import ButtonComponent from "./components/ui/ButtonComponent";
-import CheckboxComponent from "./components/ui/CheckboxComponent";
+// import CheckboxComponent from "./components/ui/CheckboxComponent";
 import Desktop from "./components/layout/Home/Desktop";
 
 function App() {
