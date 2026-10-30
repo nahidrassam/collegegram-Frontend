@@ -46,8 +46,7 @@ function LoginWithOTPForm() {
 
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
-      <AuthHeader activePage="signup" />
-
+      <AuthHeader />{" "}
       <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
         <div className="mb-8 flex flex-col items-center gap-2">
           <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
