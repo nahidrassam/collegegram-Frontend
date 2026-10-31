@@ -10,6 +10,7 @@ import ResetPasswordForm from "@/components/auth/ResetPasswordform";
 import Desktop from "./components/layout/Home/Desktop";
 import LoginWithPasswordForm from "./components/auth/LoginWithPasswordForm";
 import LoginWithOTPForm from "./components/auth/LoginWithOTPForm";
+import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm";
 
 function App() {
   // const Handleregistration = () => {
@@ -30,7 +31,7 @@ function App() {
           <Route path="/loginWithOTP" element={<LoginWithOTPForm />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
-
+        <Route path="/Reset/Request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route
           path="/home/desktop"

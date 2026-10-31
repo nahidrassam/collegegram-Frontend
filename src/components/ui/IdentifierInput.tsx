@@ -17,9 +17,9 @@ function IdentifierInput(props: IdentifierInputProps) {
     <div className="flex w-[390px] flex-col gap-[6px] pb-[32px]">
       <label
         htmlFor="identifier"
-        className="h-[18px] w-[28px] text-right font-(--font-sans) text-[12.5px] leading-[18px] font-semibold text-muted-foreground"
+        className=" whitespace-nowrap h-[18px] w-[28px] text-right font-(--font-sans) text-[12.5px] leading-[18px] font-semibold text-muted-foreground"
       >
-        نام کاربری یا ایمیل
+        نام‌کاربری یا ایمیل
       </label>
 
       <div className="relative w-full">

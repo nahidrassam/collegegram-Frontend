@@ -3,7 +3,7 @@ import EmailInput from "@/components/shared/EmailInput";
 import { useState } from "react";
 import ButtonComponent from "../ui/ButtonComponent";
 import { sendOTP } from "@/api/auth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 function LoginWithOTPForm() {
   const [isValid, setIsValid] = useState(false);
@@ -53,7 +53,7 @@ function LoginWithOTPForm() {
             ورود با کد تایید
           </h1>
 
-          <p className="h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+          <p className="whitespace-nowrap h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
             ایمیل خود را وارد کنید.
           </p>
         </div>
@@ -77,12 +77,27 @@ function LoginWithOTPForm() {
           isdisable={!isValid || isLoading}
           onClick={handleSendOTP}
         />
-        <ButtonComponent
-          title={"ورود با گذرواژه →"}
-          isLink={true}
-          isdisable={false}
-          onClick={() => navigate("/loginWithPass")}
-        />
+        <div className="mt-2 flex w-[390px] items-center justify-center gap-1">
+          <Link
+            to="/loginWithPass"
+            className="text-[13.5px] font-bold text-[#70655E] hover:underline"
+          >
+            ورود با گذرواژه →
+          </Link>
+        </div>
+
+        <div className="mt-20 flex w-[390px] items-center justify-center gap-1">
+          <span className="text-[13.5px] text-[#70655E]">
+            حساب کاربری ندارید؟
+          </span>
+
+          <Link
+            to="/signup"
+            className="text-[13.5px] font-bold text-[#B94418] hover:underline"
+          >
+            ثبت‌نام
+          </Link>
+        </div>
       </div>
     </div>
   );

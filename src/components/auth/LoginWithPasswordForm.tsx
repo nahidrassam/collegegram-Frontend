@@ -5,7 +5,7 @@ import { useState } from "react";
 import IdentifierInput from "../ui/IdentifierInput";
 import ButtonComponent from "../ui/ButtonComponent";
 import { SendIdentifierAndPassword } from "@/api/auth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 function LoginWithPasswordForm() {
   const [identifier, setIdentifier] = useState<string>("");
@@ -78,7 +78,7 @@ function LoginWithPasswordForm() {
             خوش آمدید!
           </h1>
 
-          <p className="h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+          <p className="whitespace-nowrap h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
             برای ادامه وارد حساب خود شوید.
           </p>
         </div>
@@ -102,14 +102,39 @@ function LoginWithPasswordForm() {
           isdisable={!isIdentifierValid || isLoading}
           onClick={handleLoginWithPass}
         />
+        <div className="my-5 flex w-[390px] items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">یا</span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+        <div className="mb-2 flex w-[390px] text-[#B94418] justify-end">
+          <Link
+            to="/Reset/Request"
+            className="text-[12px] text-primary hover:underline"
+          >
+            گذرواژه را فراموش کرده‌اید؟
+          </Link>
+        </div>
         <ButtonComponent
           title={"ورود با کد تایید"}
-          color="#FFFFFF"
-          textColor="#1F1A17"
+          color="bg-[#FFFFFF]"
+          textColor="text-[#1F1A17]"
           isLink={false}
           isdisable={false}
           onClick={handleNavigateToOTPPage}
         />
+        <div className="mt-20 flex w-[390px] items-center justify-center gap-1">
+          <span className="text-[13.5px] text-[#70655E]">
+            حساب کاربری ندارید؟
+          </span>
+
+          <Link
+            to="/signup"
+            className="text-[13.5px] font-bold text-[#B94418] hover:underline"
+          >
+            ثبت‌نام
+          </Link>
+        </div>
       </div>
     </div>
   );

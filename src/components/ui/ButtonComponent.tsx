@@ -9,14 +9,14 @@ interface ButtonProps {
 }
 function ButtonComponent({
   title,
-  color = "[#B94418]",
-  textColor = "white",
+  color = "bg-[#B94418]",
+  textColor = "text-white",
   isLink,
   isdisable,
   onClick,
 }: ButtonProps) {
-  const ButtonStyle = `w-[390px] h-[48px] rounded-full bg-${color} text-${textColor} text-[14.5px] `;
-  const LinkStyle = `rounded-full  w-[24px] h-[20px] rounded-[999px] text-${textColor} text-[13.5px]`;
+  const ButtonStyle = `h-[48px] w-[390px] rounded-full ${color} ${textColor} text-[14.5px]`;
+  const LinkStyle = `rounded-full  w-[24px] h-[20px] rounded-[999px] ${textColor} text-[13.5px]`;
 
   const Style = !isLink ? ButtonStyle : LinkStyle;
 
