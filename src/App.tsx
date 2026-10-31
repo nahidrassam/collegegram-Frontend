@@ -31,7 +31,7 @@ function App() {
           <Route path="/loginWithOTP" element={<LoginWithOTPForm />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
-        <Route path="/Reset/Request" element={<ResetPasswordRequestForm />} />
+        <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route
           path="/home/desktop"
