@@ -1,5 +1,15 @@
-import { AwardIcon } from "lucide-react";
-import type { SendIdentifierAndPass, SendOTPRequest } from "../types/auth";
+import type {
+  SendIdentifierAndPass,
+  SendOTPRequest,
+  SignupRequest,
+  SignupResponse,
+  VerifyOTPRequest,
+  SendOTPResponse,
+  VerifyOTPResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
+} from "../types/auth";
+
 async function handleResponse<T>(response: Response): Promise<T>;
 async function handleResponse<T>(response: Response): Promise<T> {
   let result: T;
@@ -22,14 +32,6 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
   return result;
 }
-
-import type {
-  SignupRequest,
-  SignupResponse,
-  VerifyOTPRequest,
-  SendOTPResponse,
-  VerifyOTPResponse,
-} from "../types/auth";
 
 export async function sendOTP(email: string) {
   const payload: SendOTPRequest = { email };
@@ -126,4 +128,26 @@ export async function verifyLoginOTP(
   });
 
   return handleResponse<VerifyOTPResponse>(response);
+}
+
+export async function resetPassword(
+  email: string,
+  otp_code: string,
+  password: string,
+): Promise<ResetPasswordResponse> {
+  const payload: ResetPasswordRequest = {
+    email,
+    otp_code,
+    password,
+  };
+
+  const response = await fetch("/api/reset/newpass", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<ResetPasswordResponse>(response);
 }

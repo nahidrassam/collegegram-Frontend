@@ -35,3 +35,13 @@ export interface VerifyOTPResponse {
   message: string;
   token: string;
 }
+
+export interface ResetPasswordRequest {
+  email: string;
+  otp_code: string;
+  password: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
+}

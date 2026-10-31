@@ -39,7 +39,9 @@ function ResetPasswordRequestForm() {
       const result = await sendOTP(email);
 
       if (result.success) {
-        navigate("/login");
+        navigate("/reset-password", {
+          state: { email },
+        });
       } else {
         setErrorMessage(result.message || "ارسال کد ناموفق بود.");
       }

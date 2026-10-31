@@ -190,7 +190,7 @@ paths:
                     type: string
                     example: Internal server error
 
-  /send-otp:
+  /api/auth/send-otp:
     post:
       summary: Send login OTP
       tags:
@@ -230,7 +230,7 @@ paths:
                     type: string
                     example: Invalid credentials
 
-  /verify-otp:
+  /api/auth/verify-otp:
     post:
       summary: Verify login OTP
       tags:
@@ -253,7 +253,7 @@ paths:
                   type: string
                   minLength: 6
                   maxLength: 6
-                  pattern: '^[0-9]{6}$'
+                  pattern: "^[0-9]{6}$"
                   example: "123456"
       responses:
         "200":
@@ -282,3 +282,59 @@ paths:
                   message:
                     type: string
                     example: Invalid code
+  /api/reset/newpass:
+    patch:
+      summary: Reset user password
+      description: Updates the user's password after OTP verification.
+      tags:
+        - Password Reset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - otp_code
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: niki@example.com
+                otp_code:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  pattern: "^[0-9]{6}$"
+                  example: "123456"
+                password:
+                  type: string
+                  format: password
+                  example: New#Pass9
+      responses:
+        "200":
+          description: Password successfully updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - message
+                properties:
+                  message:
+                    type: string
+                    example: Password successfully updated
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - message
+                properties:
+                  message:
+                    type: string
+                    example: Invalid input

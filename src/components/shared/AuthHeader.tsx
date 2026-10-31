@@ -5,9 +5,14 @@ import { useNavigate, useLocation } from "react-router";
 interface AuthHeaderProps {
   showAuthSwitch?: boolean;
   className?: string;
+  email?: string;
 }
 
-function AuthHeader({ showAuthSwitch = true, className }: AuthHeaderProps) {
+function AuthHeader({
+  showAuthSwitch = true,
+  className,
+  email = "",
+}: AuthHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -34,7 +39,11 @@ function AuthHeader({ showAuthSwitch = true, className }: AuthHeaderProps) {
           <div className="flex h-[38px] w-[171px] items-center gap-[2px] rounded-full border border-input-border bg-surface-container p-[3px]">
             <button
               type="button"
-              onClick={() => navigate("/login")}
+              onClick={() =>
+                navigate("/login", {
+                  state: { email },
+                })
+              }
               className={`flex h-[32px] w-[81px] items-center justify-center gap-[6px] ${
                 activePage === "login"
                   ? "rounded-full bg-white font-semibold text-[#1F1A17]"

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
@@ -9,20 +9,99 @@ import PasswordInput, {
 } from "@/components/shared/PasswordInput";
 import { Input } from "@/components/ui/InputComponent";
 import ButtonComponent from "../ui/ButtonComponent";
+import { resetPassword } from "@/api/auth";
+
+interface ResetPasswordLocationState {
+  email?: string;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof TypeError) {
+    return "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.";
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "تغییر گذرواژه با خطا مواجه شد. لطفاً دوباره تلاش کنید.";
+}
 
 function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
+
+  const [otpCode, setOtpCode] = useState("");
   const [isCodeValid, setIsCodeValid] = useState(false);
+
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const locationState = location.state as ResetPasswordLocationState | null;
+
+  const email = locationState?.email ?? "";
+
+  useEffect(() => {
+    if (!email) {
+      navigate("/reset/request", { replace: true });
+    }
+  }, [email, navigate]);
 
   const passwordsMatch =
     confirmPassword.length > 0 && password === confirmPassword;
 
   const hasConfirmError = confirmPassword.length > 0 && !passwordsMatch;
 
-  function handleResetPassword() {
-    console.log("reset password submitted");
+  function handleCodeChange(value: string) {
+    setOtpCode(value);
+    setStatus("idle");
+    setErrorMessage("");
+  }
+
+  function handlePasswordChange(value: string) {
+    setPassword(value);
+    setStatus("idle");
+    setErrorMessage("");
+  }
+
+  function handleConfirmPasswordChange(value: string) {
+    setConfirmPassword(value);
+    setStatus("idle");
+    setErrorMessage("");
+  }
+
+  async function handleResetPassword() {
+    if (
+      !email ||
+      !isCodeValid ||
+      !isPasswordValid(password) ||
+      !passwordsMatch ||
+      status === "loading"
+    ) {
+      return;
+    }
+
+    try {
+      setStatus("loading");
+      setErrorMessage("");
+
+      const result = await resetPassword(email, otpCode, password);
+
+      console.log(result.message);
+
+      navigate("/login", {
+        replace: true,
+        state: { email },
+      });
+    } catch (error) {
+      setStatus("error");
+      setErrorMessage(getErrorMessage(error));
+    }
   }
 
   return (
@@ -46,15 +125,18 @@ function ResetPasswordForm() {
           <VerificationCodeInput
             showSentTo="کد تأیید ۶ رقمی"
             onValidityChange={setIsCodeValid}
+            onCodeChange={handleCodeChange}
           />
+
           <div className="-mt-8">
             <PasswordInput
               password={password}
-              onPasswordChange={setPassword}
+              onPasswordChange={handlePasswordChange}
               label="گذرواژه تازه"
             />
           </div>
-          <div className="flex flex-col gap-2 -mt-5">
+
+          <div className="-mt-5 flex flex-col gap-2">
             <label
               htmlFor="confirm-password"
               className="text-right font-sans text-[12.5px] leading-[18px] font-semibold text-[#70655E]"
@@ -68,7 +150,9 @@ function ResetPasswordForm() {
                 type={isConfirmVisible ? "text" : "password"}
                 autoComplete="new-password"
                 value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
+                onChange={(event) =>
+                  handleConfirmPasswordChange(event.target.value)
+                }
                 aria-invalid={hasConfirmError}
                 className={`h-12 w-full rounded-[12px] border-[1.5px] bg-[#FAF5F0] py-0 pe-10 ps-10 ${
                   hasConfirmError ? "border-[#B3261E]" : "border-[#DCD0C7]"
@@ -100,20 +184,32 @@ function ResetPasswordForm() {
             </div>
 
             {hasConfirmError && (
-              <p className="text-right text-xs border-[#B3261E]">
+              <p className="text-right text-xs text-[#B3261E]">
                 گذرواژه‌ها با هم مطابقت ندارند.
               </p>
             )}
           </div>
 
           <ButtonComponent
-            title="ذخیره گذرواژه"
+            title={
+              status === "loading" ? "در حال تغییر گذرواژه..." : "ذخیره گذرواژه"
+            }
             isLink={false}
             isdisable={
-              !isCodeValid || !isPasswordValid(password) || !passwordsMatch
+              !email ||
+              !isCodeValid ||
+              !isPasswordValid(password) ||
+              !passwordsMatch ||
+              status === "loading"
             }
             onClick={handleResetPassword}
           />
+
+          {status === "error" && (
+            <p role="alert" className="text-right text-xs text-[#B3261E]">
+              {errorMessage}
+            </p>
+          )}
 
           <div className="flex w-full shrink-0 flex-col items-start gap-1">
             <div className="flex h-5 w-full shrink-0 items-center justify-start text-right">
@@ -125,14 +221,14 @@ function ResetPasswordForm() {
               </Link>
             </div>
 
-            <div className="flex h-5 w-full shrink-0 items-center justify-start gap-2 whitespace-nowrap text-right mt-4">
+            <div className="mt-4 flex h-5 w-full shrink-0 items-center justify-start gap-2 whitespace-nowrap text-right">
               <span className="font-sans text-[13.5px] leading-5 font-normal text-[#70655E]">
                 گذرواژه را به یاد آورده‌اید؟
               </span>
 
               <Link
                 to="/login"
-                className="font-sans text-[13.5px] leading-5 font-bold text-[#B94418] "
+                className="font-sans text-[13.5px] leading-5 font-bold text-[#B94418]"
               >
                 ورود
               </Link>

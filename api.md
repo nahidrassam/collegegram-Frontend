@@ -64,13 +64,12 @@
 "message": "Internal server error"
 }
 
-
 ---
 
 ## Login — Send OTP
 
 - **Method:** POST
-- **Endpoint:** `/send-otp`
+- **Endpoint:** `/api/auth/send-otp`
 
 ### Request Body
 
@@ -101,7 +100,7 @@
 ## Login — Verify OTP
 
 - **Method:** POST
-- **Endpoint:** `/verify-otp`
+- **Endpoint:** `/api/auth/verify-otp`
 
 ### Request Body
 
@@ -129,14 +128,48 @@
 }
 ```
 
-### Frontend Token Handling
+## Reset Password — Update Password
 
-After successful OTP verification, the frontend stores the JWT token in sessionStorage.
+**Method:** `PATCH`
 
-Storage key: `accessToken`
+**Endpoint:** `/api/reset/newpass`
 
-```ts
-sessionStorage.setItem("accessToken", result.token);
+### Request Headers
+
+```http
+Content-Type: application/json
 ```
 
-After successful verification, the user is redirected to `/home/desktop`.
+### Request Body
+
+```json
+{
+  "email": "niki@example.com",
+  "otp_code": "123456",
+  "password": "New#Pass9"
+}
+```
+
+### Request Fields
+
+| Field    | Type   | Required | Description                                             |
+| -------- | ------ | -------- | ------------------------------------------------------- |
+| email    | string | Yes      | User's registered email address                         |
+| otp_code | string | Yes      | Six-digit verification code                             |
+| password | string | Yes      | New password following signup password validation rules |
+
+### Success Response — 200
+
+```json
+{
+  "message": "Password successfully updated"
+}
+```
+
+### Error Response — 400
+
+```json
+{
+  "message": "Invalid input"
+}
+```
