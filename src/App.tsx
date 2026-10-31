@@ -11,6 +11,7 @@ import Desktop from "./components/layout/Home/Desktop";
 import LoginWithPasswordForm from "./components/auth/LoginWithPasswordForm";
 import LoginWithOTPForm from "./components/auth/LoginWithOTPForm";
 import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm";
+import MobileLayout from "./components/layout/mobile/MobileLayout";
 
 function App() {
   // const Handleregistration = () => {
@@ -33,6 +34,15 @@ function App() {
         </Route>
         <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route
+          path="/home/mobile"
+          element={
+            <MobileLayout>
+              {" "}
+              <div></div>
+            </MobileLayout>
+          }
+        />
         <Route
           path="/home/desktop"
           element={
