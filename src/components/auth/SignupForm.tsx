@@ -8,7 +8,8 @@ import { AtSign } from "lucide-react";
 import { useState } from "react";
 import CheckboxComponent from "@/components/ui/CheckboxComponent";
 import ButtonComponent from "../ui/ButtonComponent";
-import { Link } from "react-router";
+import { signup } from "@/api/auth";
+import { Link, useNavigate } from "react-router";
 
 function SignupForm() {
   const [isValid, setIsValid] = useState(false);
@@ -22,7 +23,13 @@ function SignupForm() {
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
   const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
-  const isSignupFormValid = isValid && isUsernameValid && isPasswordValid;
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isTermsAccepted, setIsTermsAccepted] = useState(false);
+  const isSignupFormValid =
+    isValid && isUsernameValid && isPasswordValid && isTermsAccepted;
+  const navigate = useNavigate();
+
   function handleEmailChange(email: string) {
     setEmail(email);
     setIsValid(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
@@ -55,10 +62,33 @@ function SignupForm() {
     isPasswordValid,
     isSignupFormValid,
   });
+  async function handleSignup() {
+    setErrorMessage("");
+    setIsLoading(true);
+
+    try {
+      const result = await signup(email, userName, password);
+
+      if (result.success) {
+        navigate("/login", {
+          state: {
+            email: email,
+          },
+        });
+      } else {
+        setErrorMessage(result.message || "ثبت‌نام ناموفق بود.");
+      }
+    } catch (error) {
+      setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
   return (
-    <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
-      <AuthHeader />{" "}
-      <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
+    <div className="box-border min-h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
+      <AuthHeader />
+      <div className="mt-6 flex min-h-138.5 w-[490px] flex-col items-center">
         <div className="mb-8 flex flex-col items-center gap-2">
           <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
             ساخت حساب تازه
@@ -140,7 +170,14 @@ function SignupForm() {
           password={password}
           onPasswordChange={handlePasswordChange}
         />
-
+        {errorMessage && (
+          <p
+            role="alert"
+            className="w-[390px] text-right text-[12px] leading-5 text-[#B3261E]"
+          >
+            {errorMessage}
+          </p>
+        )}
         <CheckboxComponent
           className="h-[60px] w-[390px] gap-[10px] pt-[16px] pb-[24px] font-sans text-[13px] leading-[20px] font-normal text-right text-[#70655E]"
           description={
@@ -152,14 +189,15 @@ function SignupForm() {
               موافقم
             </>
           }
+          onCheckedChange={setIsTermsAccepted}
         />
         <ButtonComponent
-          title="ایجاد حساب"
+          title={isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب"}
           isLink={false}
-          isdisable={!isSignupFormValid}
-          onClick={() => console.log("signup submitted")}
+          isdisable={!isSignupFormValid || isLoading}
+          onClick={handleSignup}
         />
-        <div className="flex  items-center justify-center gap-2 mt-3">
+        <div className="mt-3 flex w-full shrink-0 items-center justify-center gap-2">
           <span className="h-5 w-[107px] whitespace-nowrap text-[13.5px] leading-5 font-normal text-[#70655E]">
             قبلاً ثبت‌نام کرده‌اید؟
           </span>

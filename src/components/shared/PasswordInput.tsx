@@ -20,7 +20,11 @@ interface PasswordInputProps {
   label?: string;
 }
 
-function PasswordInput({ password, onPasswordChange , label = "گذرواژه",}: PasswordInputProps) {
+function PasswordInput({
+  password,
+  onPasswordChange,
+  label = "گذرواژه",
+}: PasswordInputProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const [showErrors, setShowErrors] = useState(false);

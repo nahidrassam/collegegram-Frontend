@@ -4,16 +4,19 @@ import { useNavigate, useLocation } from "react-router";
 
 interface AuthHeaderProps {
   showAuthSwitch?: boolean;
+  className?: string;
 }
 
-function AuthHeader({ showAuthSwitch = true }: AuthHeaderProps) {
+function AuthHeader({ showAuthSwitch = true, className }: AuthHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
   const activePage = location.pathname === "/login" ? "login" : "signup";
 
   return (
-    <header className="flex w-122.5 items-center justify-between">
+    <header
+      className={`flex w-122.5 items-center justify-between ${className ?? ""}`}
+    >
       <div className="flex items-center gap-2">
         <img
           src={logocollegeram}

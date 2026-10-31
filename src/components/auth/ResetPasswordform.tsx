@@ -27,7 +27,7 @@ function ResetPasswordForm() {
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#FAF5F0] p-4">
-      <section className="box-border flex h-[652px] w-[520px] shrink-0 flex-col rounded-[28px] border border-[#EBE2DA] bg-white px-4 pt-8 pb-4">
+      <section className="box-border flex min-h-[652px] w-[520px] shrink-0 flex-col rounded-[28px] border border-[#EBE2DA] bg-white px-4 pt-8 pb-4">
         <div className="mx-auto flex h-10 w-[408px] shrink-0 items-center justify-between">
           <AuthHeader showAuthSwitch={false} />
         </div>
@@ -115,7 +115,7 @@ function ResetPasswordForm() {
             onClick={handleResetPassword}
           />
 
-          <div className="flex w-full flex-col items-start gap-1">
+          <div className="flex w-full shrink-0 flex-col items-start gap-1">
             <div className="flex h-5 w-full shrink-0 items-center justify-start text-right">
               <Link
                 to="/signup"

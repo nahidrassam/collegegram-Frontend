@@ -1,14 +1,114 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
 import ButtonComponent from "@/components/ui/ButtonComponent";
-import { useState } from "react";
-import { Link } from "react-router";
+import { sendLoginOTP, verifyLoginOTP } from "@/api/auth";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof TypeError) {
+    return "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.";
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return fallback;
+}
 
 function LoginForm() {
   const [isCodeValid, setIsCodeValid] = useState(false);
 
-  function handleCodeSubmit() {
-    console.log("code submitted");
+  const [otpStatus, setOtpStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+
+  const [verifyStatus, setVerifyStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+
+  const [verifyError, setVerifyError] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [code, setCode] = useState("");
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const email = location.state?.email ?? "";
+
+  const requestStarted = useRef(false);
+
+  // Send OTP when Login page loads
+  useEffect(() => {
+    if (!email) {
+      navigate("/signup", { replace: true });
+      return;
+    }
+
+    if (requestStarted.current) return;
+
+    requestStarted.current = true;
+
+    async function handleSendOTP() {
+      try {
+        setOtpStatus("loading");
+        setOtpError("");
+
+        const result = await sendLoginOTP(email);
+
+        console.log(result.message);
+
+        setOtpStatus("success");
+      } catch (error) {
+        setOtpStatus("error");
+
+        setOtpError(getErrorMessage(error, "ارسال کد تأیید با خطا مواجه شد."));
+      }
+    }
+
+    handleSendOTP();
+  }, [email, navigate]);
+
+  // Handle verification code changes
+  function handleCodeChange(value: string) {
+    setCode(value);
+    setVerifyStatus("idle");
+    setVerifyError("");
+  }
+
+  // Verify OTP and navigate to Home
+  async function handleCodeSubmit() {
+    if (
+      !email ||
+      !isCodeValid ||
+      otpStatus !== "success" ||
+      verifyStatus === "loading" ||
+      verifyStatus === "success"
+    ) {
+      return;
+    }
+
+    try {
+      setVerifyStatus("loading");
+      setVerifyError("");
+
+      const result = await verifyLoginOTP(email, code);
+
+      if (!result.token) {
+        throw new Error("توکن ورود از سرور دریافت نشد.");
+      }
+
+      sessionStorage.setItem("accessToken", result.token);
+
+      setVerifyStatus("success");
+
+      navigate("/home/desktop", { replace: true });
+    } catch (error) {
+      setVerifyStatus("error");
+
+      setVerifyError(getErrorMessage(error, "تأیید کد با خطا مواجه شد."));
+    }
   }
 
   return (
@@ -24,16 +124,35 @@ function LoginForm() {
               </h1>
 
               <p className="w-full text-center font-sans text-[13.5px] leading-[20px] font-normal text-muted-foreground">
-                کد ۶ رقمی ایمیل‌شده را وارد کنید
+                {verifyStatus === "success"
+                  ? "کد تأیید با موفقیت بررسی شد."
+                  : verifyStatus === "loading"
+                    ? "در حال بررسی کد..."
+                    : verifyStatus === "error"
+                      ? verifyError
+                      : otpStatus === "loading"
+                        ? "در حال ارسال کد تأیید..."
+                        : otpStatus === "success"
+                          ? `کد تأیید به ${email} ارسال شد.`
+                          : otpError || "کد ۶ رقمی را وارد کنید"}
               </p>
             </div>
 
-            <VerificationCodeInput onValidityChange={setIsCodeValid} />
+            <VerificationCodeInput
+              onValidityChange={setIsCodeValid}
+              onCodeChange={handleCodeChange}
+              showSentTo={`کد ارسال‌شده به ${email}`}
+            />
 
             <ButtonComponent
               title="تأیید کد"
               isLink={false}
-              isdisable={!isCodeValid}
+              isdisable={
+                !isCodeValid ||
+                otpStatus !== "success" ||
+                verifyStatus === "loading" ||
+                verifyStatus === "success"
+              }
               onClick={handleCodeSubmit}
             />
 
@@ -45,21 +164,20 @@ function LoginForm() {
             </Link>
           </div>
         </div>
-
-  
       </div>
-            <div className=" flex h-5 shrink-0 items-center gap-2 self-center whitespace-nowrap">
-          <span className="font-sans text-[13.5px] leading-5 font-normal text-[#70655E]">
-            حساب کاربری ندارید؟
-          </span>
 
-          <Link
-            to="/signup"
-            className="font-sans text-[13.5px] leading-5 font-bold text-[#B94418]"
-          >
-            ثبت نام
-          </Link>
-        </div>
+      <div className="flex h-5 shrink-0 items-center gap-2 self-center whitespace-nowrap">
+        <span className="font-sans text-[13.5px] leading-5 font-normal text-[#70655E]">
+          حساب کاربری ندارید؟
+        </span>
+
+        <Link
+          to="/signup"
+          className="font-sans text-[13.5px] leading-5 font-bold text-[#B94418]"
+        >
+          ثبت نام
+        </Link>
+      </div>
     </div>
   );
 }

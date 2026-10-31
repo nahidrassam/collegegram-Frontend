@@ -3,11 +3,13 @@ import { Check } from "lucide-react";
 
 interface VerificationCodeInputProps {
   onValidityChange: (isValid: boolean) => void;
+  onCodeChange: (code: string) => void;
   showSentTo?: string;
 }
 
 function VerificationCodeInput({
   onValidityChange,
+  onCodeChange,
   showSentTo = "کد ارسال‌شده به sample@test.com",
 }: VerificationCodeInputProps) {
   const [code, setCode] = useState("");
@@ -22,7 +24,7 @@ function VerificationCodeInput({
 
     setCode(sanitizedValue);
     setIsTouched(false);
-
+    onCodeChange(sanitizedValue);
     onValidityChange(sanitizedValue.length === 6);
   }
 
@@ -44,9 +46,7 @@ function VerificationCodeInput({
           aria-invalid={isInvalid || isRequired}
           placeholder="– – – – – –"
           className={`box-border h-full w-full rounded-[12px] border-[1.5px] bg-[#FAF5F0] py-0 pl-[14px] pr-[42px] text-center font-sans text-[14px] leading-[20px] text-foreground placeholder:text-foreground placeholder:opacity-100 focus:outline-none focus:ring-0 ${
-            isInvalid || isRequired
-              ? "border-[#B3261E]"
-              : "border-[#DCD0C7]"
+            isInvalid || isRequired ? "border-[#B3261E]" : "border-[#DCD0C7]"
           }`}
         />
 
