@@ -54,6 +54,9 @@ function LoginWithPasswordForm() {
       );
 
       if (result.success) {
+        if (!result.token) {
+          throw new Error("توکن ورود از سرور دریافت نشد.");
+        }
         document.cookie = `token=${result.token}; path=/; Secure; SameSite=None`;
 
         navigate("/home/desktop");
@@ -97,7 +100,11 @@ function LoginWithPasswordForm() {
           password={password}
           onPasswordChange={handlePasswordChange}
         />
-
+        {errorMessage && (
+          <p className="mt-2 text-sm text-destructive" role="alert">
+            {errorMessage}
+          </p>
+        )}
         <ButtonComponent
           title={isLoading ? "در حال ورود..." : "ورود"}
           isLink={false}
