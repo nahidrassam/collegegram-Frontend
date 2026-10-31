@@ -54,6 +54,8 @@ function LoginWithPasswordForm() {
       );
 
       if (result.success) {
+        document.cookie = `token=${result.token}; path=/; Secure; SameSite=None`;
+
         navigate("/home/desktop");
       } else {
         setErrorMessage(result.message || "دوباره تلاش کنید");

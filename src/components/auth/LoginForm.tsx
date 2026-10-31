@@ -99,7 +99,7 @@ function LoginForm() {
         throw new Error("توکن ورود از سرور دریافت نشد.");
       }
 
-      sessionStorage.setItem("accessToken", result.token);
+      document.cookie = `token=${result.token}; path=/; Secure; SameSite=None`;
 
       setVerifyStatus("success");
 
