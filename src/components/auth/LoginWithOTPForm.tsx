@@ -73,7 +73,6 @@ function LoginWithOTPForm() {
         )}
         <ButtonComponent
           title={isLoading ? "در حال ارسال..." : "ارسال کد"}
-          isLink={false}
           isdisable={!isValid || isLoading}
           onClick={handleSendOTP}
         />

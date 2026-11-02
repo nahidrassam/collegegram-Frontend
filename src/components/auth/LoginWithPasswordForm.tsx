@@ -100,7 +100,6 @@ function LoginWithPasswordForm() {
 
         <ButtonComponent
           title={isLoading ? "در حال ورود..." : "ورود"}
-          isLink={false}
           isdisable={!isIdentifierValid || isLoading}
           onClick={handleLoginWithPass}
         />
@@ -121,7 +120,6 @@ function LoginWithPasswordForm() {
           title={"ورود با کد تایید"}
           color="bg-[#FFFFFF]"
           textColor="text-[#1F1A17]"
-          isLink={false}
           isdisable={false}
           onClick={handleNavigateToOTPPage}
         />

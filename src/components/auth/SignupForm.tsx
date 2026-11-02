@@ -193,7 +193,6 @@ function SignupForm() {
         />
         <ButtonComponent
           title={isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب"}
-          isLink={false}
           isdisable={!isSignupFormValid || isLoading}
           onClick={handleSignup}
         />

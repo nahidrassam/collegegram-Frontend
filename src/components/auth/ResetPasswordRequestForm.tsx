@@ -84,7 +84,6 @@ function ResetPasswordRequestForm() {
 
           <ButtonComponent
             title={isLoading ? "در حال ارسال..." : "ارسال کد بازیابی"}
-            isLink={false}
             isdisable={!isValid || isLoading}
             onClick={handleSendOTP}
           />
