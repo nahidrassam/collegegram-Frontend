@@ -3,7 +3,7 @@ import PasswordInput from "@/components/shared/PasswordInput";
 import { AtSign } from "lucide-react";
 import { useState } from "react";
 import IdentifierInput from "../ui/IdentifierInput";
-import ButtonComponent from "../ui/ButtonComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import { SendIdentifierAndPassword } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 

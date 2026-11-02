@@ -1,5 +1,5 @@
 import { UserRound } from "lucide-react";
-import { Input } from "@/components/ui/InputComponent";
+import { Input } from "@/components/shared/InputComponent";
 
 interface IdentifierInputProps {
   identifier: string;

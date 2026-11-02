@@ -1,6 +1,6 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
-import ButtonComponent from "@/components/ui/ButtonComponent";
+import ButtonComponent from "@/components/shared/ButtonComponent";
 import { sendLoginOTP, verifyLoginOTP } from "@/api/auth";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";

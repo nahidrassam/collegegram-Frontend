@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import AuthHeader from "@/components/shared/AuthHeader";
-import ButtonComponent from "../ui/ButtonComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import EmailInput from "../shared/EmailInput";
 import { sendResetPasswordOTP } from "@/api/auth";
 

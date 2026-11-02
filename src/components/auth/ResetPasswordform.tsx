@@ -7,8 +7,8 @@ import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
 import PasswordInput, {
   isPasswordValid,
 } from "@/components/shared/PasswordInput";
-import { Input } from "@/components/ui/InputComponent";
-import ButtonComponent from "../ui/ButtonComponent";
+import { Input } from "@/components/shared/InputComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import { resetPassword } from "@/api/auth";
 
 interface ResetPasswordLocationState {
