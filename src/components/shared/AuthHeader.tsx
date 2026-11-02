@@ -16,7 +16,8 @@ function AuthHeader({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const activePage = location.pathname === "/login" ? "login" : "signup";
+  const activePage =
+    location.pathname === "/loginWithPass" ? "login" : "signup";
 
   return (
     <header
@@ -40,7 +41,7 @@ function AuthHeader({
             <button
               type="button"
               onClick={() =>
-                navigate("/login", {
+                navigate("/loginWithPass", {
                   state: { email },
                 })
               }
