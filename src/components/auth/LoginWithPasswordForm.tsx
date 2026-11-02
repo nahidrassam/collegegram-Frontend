@@ -14,7 +14,6 @@ function LoginWithPasswordForm() {
 
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -39,7 +38,6 @@ function LoginWithPasswordForm() {
 
   function handlePasswordChange(password: string) {
     setPassword(password);
-    setHasPasswordTyped(password.length > 0);
     setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
   }
   async function handleLoginWithPass() {
@@ -100,7 +98,7 @@ function LoginWithPasswordForm() {
 
         <ButtonComponent
           title={isLoading ? "در حال ورود..." : "ورود"}
-          isdisable={!isIdentifierValid || isLoading}
+          isdisable={!isIdentifierValid || isPasswordValid || isLoading}
           onClick={handleLoginWithPass}
         />
         <div className="my-5 flex w-[390px] items-center gap-3">

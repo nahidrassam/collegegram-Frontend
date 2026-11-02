@@ -149,7 +149,6 @@ function LoginForm() {
 
             <ButtonComponent
               title="تأیید کد"
-              isLink={false}
               isdisable={
                 !email ||
                 !isCodeValid ||
