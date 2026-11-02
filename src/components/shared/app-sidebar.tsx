@@ -5,7 +5,7 @@ import {
   SidebarGroup,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import MenuItem from "../ui/MenuItem";
+import MenuItem from "./MenuItem";
 import { useState } from "react";
 
 export function AppSidebar() {
