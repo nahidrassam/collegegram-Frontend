@@ -54,7 +54,7 @@ export async function signup(
 export async function sendOTP(email: string) {
   const payload: SendOTPRequest = { email };
 
-  const response = await fetch("/auth/send-otp", {
+  const response = await fetch("/api/send-otp", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -64,6 +64,37 @@ export async function sendOTP(email: string) {
   // const result = await response.json();
   return response;
 }
+export async function sendLoginOTP(email: string): Promise<SendOTPResponse> {
+  const payload: SendOTPRequest = { email };
+
+  const response = await fetch("/api/send-otp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<SendOTPResponse>(response);
+}
+
+export async function verifyLoginOTP(
+  email: string,
+  code: string,
+): Promise<VerifyOTPResponse> {
+  const payload: VerifyOTPRequest = { email, code };
+
+  const response = await fetch("/api/verify-otp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<VerifyOTPResponse>(response);
+}
+
 //niki added
 export async function sendResetPasswordOTP(
   email: string,
@@ -89,7 +120,7 @@ export async function SendIdentifierAndPassword(
   const payload: SendIdentifierAndPass = { identifier, password };
 
   if (isemail) {
-    const response = await fetch("/api/loginWithEmail", {
+    const response = await fetch("/api/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -101,7 +132,7 @@ export async function SendIdentifierAndPassword(
 
     return result;
   } else {
-    const response = await fetch("/api/loginWithUsername", {
+    const response = await fetch("/api/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -112,37 +143,6 @@ export async function SendIdentifierAndPassword(
 
     return result;
   }
-}
-
-export async function sendLoginOTP(email: string): Promise<SendOTPResponse> {
-  const payload: SendOTPRequest = { email };
-
-  const response = await fetch("/auth/send-otp", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  return handleResponse<SendOTPResponse>(response);
-}
-
-export async function verifyLoginOTP(
-  email: string,
-  code: string,
-): Promise<VerifyOTPResponse> {
-  const payload: VerifyOTPRequest = { email, code };
-
-  const response = await fetch("/auth/verify-otp", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  return handleResponse<VerifyOTPResponse>(response);
 }
 
 export async function resetPassword(
