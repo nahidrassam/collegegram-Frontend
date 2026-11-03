@@ -38,7 +38,15 @@ function LoginWithPasswordForm() {
 
   function handlePasswordChange(password: string) {
     setPassword(password);
-    setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
+    setIsPasswordValid(
+      password.length >= 8 &&
+        password.length <= 32 &&
+        /^[\x21-\x7E]+$/.test(password) &&
+        /[0-9]/.test(password) &&
+        /[a-z]/.test(password) &&
+        /[A-Z]/.test(password) &&
+        /[!-/:-@[-`{-~]/.test(password),
+    );
   }
   async function handleLoginWithPass() {
     setErrorMessage("");
@@ -67,7 +75,7 @@ function LoginWithPasswordForm() {
   }
 
   function handleNavigateToOTPPage() {
-    navigate("/loginWithOTP");
+    navigate("/LoginWithEmailOTP");
   }
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">

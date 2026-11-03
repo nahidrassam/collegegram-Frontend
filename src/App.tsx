@@ -1,26 +1,15 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
-
-import LoginForm from "@/components/auth/LoginForm";
+import LoginWithOTP from "@/components/auth/LoginWithOTP";
 import ResetPasswordForm from "@/components/auth/ResetPasswordform";
-
-// import ButtonComponent from "./components/ui/ButtonComponent";
-// import CheckboxComponent from "./components/ui/CheckboxComponent";
 import Desktop from "./components/layout/Home/Desktop";
 import LoginWithPasswordForm from "./components/auth/LoginWithPasswordForm";
-import LoginWithOTPForm from "./components/auth/LoginWithOTPForm";
+import LoginWithEmailOTP from "./components/auth/LoginWithEmailOTP";
 import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm";
 import MobileLayout from "./components/layout/mobile/MobileLayout";
 
 function App() {
-  // const Handleregistration = () => {
-  //   console.log("hessab");
-  // };
-  // const HandleLogin = () => {
-  //   console.log("login");
-  // };
-
   return (
     <BrowserRouter>
       <Routes>
@@ -28,8 +17,8 @@ function App() {
 
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
-          <Route path="/login" element={<LoginForm />} />
-          <Route path="/loginWithOTP" element={<LoginWithOTPForm />} />
+          <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
+          <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
         <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
@@ -53,24 +42,6 @@ function App() {
         />
       </Routes>
     </BrowserRouter>
-
-    // <div>
-    //   <ButtonComponent
-    //     title="ایجاد حساب"
-    //     isLink={false}
-    //     onClick={Handleregistration}
-    //   />
-
-    //   <ButtonComponent title="ورود" isLink={true} onClick={HandleLogin} />
-
-    //   <CheckboxComponent
-    //     description={
-    //       <>
-    //         با<span className="text-[#B94418]">قوانین و حریم خصوصی</span>موافقم
-    //       </>
-    //     }
-    //   />
-    // </div>
   );
 }
 

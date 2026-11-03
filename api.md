@@ -26,7 +26,7 @@
 ## Signup
 
 - Method: POST
-- Endpoint: /api/auth/signup
+- Endpoint: /api/signup
 
 ### Request Body
 

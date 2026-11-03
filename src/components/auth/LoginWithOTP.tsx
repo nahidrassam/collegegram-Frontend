@@ -1,8 +1,8 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import VerificationCodeInput from "@/components/shared/VerificationCodeInput";
 import ButtonComponent from "@/components/shared/ButtonComponent";
-import { sendLoginOTP, verifyLoginOTP } from "@/api/auth";
-import { useEffect, useRef, useState } from "react";
+import { verifyLoginOTP } from "@/api/auth";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 // TEST CURRENT PULL
 function getErrorMessage(error: unknown, fallback: string): string {
@@ -17,55 +17,57 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-function LoginForm() {
+function LoginWithOTP() {
   const [isCodeValid, setIsCodeValid] = useState(false);
 
-  const [otpStatus, setOtpStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
+  // const [otpStatus, setOtpStatus] = useState<
+  //   "idle" | "loading" | "success" | "error"
+  // >("idle");
 
   const [verifyStatus, setVerifyStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
 
   const [verifyError, setVerifyError] = useState("");
-  const [otpError, setOtpError] = useState("");
+  // const [otpError, setOtpError] = useState("");
   const [code, setCode] = useState("");
 
   const location = useLocation();
   const navigate = useNavigate();
 
   const email = location.state?.email ?? "";
-
+  console.log(email);
   const requestedEmail = useRef("");
+  requestedEmail.current = email;
+  console.log(email);
 
-  // Send OTP when Login page loads
-  useEffect(() => {
-    if (!email || requestedEmail.current === email) {
-      return;
-    }
+  // // Send OTP when Login page loads
+  // useEffect(() => {
+  //   if (!email || requestedEmail.current === email) {
+  //     return;
+  //   }
 
-    requestedEmail.current = email;
+  //   requestedEmail.current = email;
 
-    async function handleSendOTP() {
-      try {
-        setOtpStatus("loading");
-        setOtpError("");
+  //   async function handleSendOTP() {
+  //     try {
+  //       setOtpStatus("loading");
+  //       setOtpError("");
 
-        const result = await sendLoginOTP(email);
+  //       const result = await sendLoginOTP(email);
 
-        console.log(result.message);
+  //       console.log(result.message);
 
-        setOtpStatus("success");
-      } catch (error) {
-        setOtpStatus("error");
+  //       setOtpStatus("success");
+  //     } catch (error) {
+  //       setOtpStatus("error");
 
-        setOtpError(getErrorMessage(error, "ارسال کد تأیید با خطا مواجه شد."));
-      }
-    }
+  //       setOtpError(getErrorMessage(error, "ارسال کد تأیید با خطا مواجه شد."));
+  //     }
+  //   }
 
-    handleSendOTP();
-  }, [email]);
+  //   handleSendOTP();
+  // }, [email]);
 
   // Handle verification code changes
   function handleCodeChange(value: string) {
@@ -79,7 +81,6 @@ function LoginForm() {
     if (
       !email ||
       !isCodeValid ||
-      otpStatus !== "success" ||
       verifyStatus === "loading" ||
       verifyStatus === "success"
     ) {
@@ -127,13 +128,7 @@ function LoginForm() {
                     ? "کد تأیید با موفقیت بررسی شد."
                     : verifyStatus === "loading"
                       ? "در حال بررسی کد..."
-                      : verifyStatus === "error"
-                        ? verifyError
-                        : otpStatus === "loading"
-                          ? "در حال ارسال کد تأیید..."
-                          : otpStatus === "success"
-                            ? `کد تأیید به ${email} ارسال شد.`
-                            : otpError || "کد ۶ رقمی را وارد کنید"}
+                      : verifyStatus === "error"}
               </p>
             </div>
 
@@ -152,7 +147,6 @@ function LoginForm() {
               isdisable={
                 !email ||
                 !isCodeValid ||
-                otpStatus !== "success" ||
                 verifyStatus === "loading" ||
                 verifyStatus === "success"
               }
@@ -185,4 +179,4 @@ function LoginForm() {
   );
 }
 
-export default LoginForm;
+export default LoginWithOTP;
