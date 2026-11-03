@@ -33,6 +33,24 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return result;
 }
 
+export async function signup(
+  email: string,
+  username: string,
+  password: string,
+): Promise<SignupResponse> {
+  const payload: SignupRequest = { email, username, password };
+
+  const response = await fetch("/api/signup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<SignupResponse>(response);
+}
+
 export async function sendOTP(email: string) {
   const payload: SendOTPRequest = { email };
 
@@ -94,24 +112,6 @@ export async function SendIdentifierAndPassword(
 
     return result;
   }
-}
-
-export async function signup(
-  email: string,
-  username: string,
-  password: string,
-): Promise<SignupResponse> {
-  const payload: SignupRequest = { email, username, password };
-
-  const response = await fetch("/api/auth/signup", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  return handleResponse<SignupResponse>(response);
 }
 
 export async function sendLoginOTP(email: string): Promise<SendOTPResponse> {
