@@ -31,10 +31,10 @@ function LoginWithOTPForm() {
     try {
       const result = await sendOTP(email);
 
-      if (result.success) {
+      if (result.ok) {
         navigate("/login");
       } else {
-        setErrorMessage(result.message || "ارسال کد ناموفق بود.");
+        // setErrorMessage(result.message || "ارسال کد ناموفق بود.");
       }
     } catch (error) {
       setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");

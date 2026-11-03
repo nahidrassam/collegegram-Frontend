@@ -94,7 +94,7 @@ function ResetPasswordForm() {
 
       console.log(result.message);
 
-      navigate("/login", {
+      navigate("/loginWithPass", {
         replace: true,
         state: { email },
       });

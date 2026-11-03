@@ -1,52 +1,49 @@
 import { useState } from "react";
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import AuthHeader from "@/components/shared/AuthHeader";
-import { Input } from "@/components/ui/InputComponent";
 import ButtonComponent from "../ui/ButtonComponent";
 import EmailInput from "../shared/EmailInput";
-import { sendOTP } from "@/api/auth";
+import { sendResetPasswordOTP } from "@/api/auth";
 
 function ResetPasswordRequestForm() {
   const [isValid, setIsValid] = useState(false);
-  const [email, setEmail] = useState<string>("");
+  const [email, setEmail] = useState("");
   const [isEmailTouched, setIsEmailTouched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const navigate = useNavigate();
 
-  function handleResetPassword() {
-    console.log("reset password submitted");
-  }
   function handleEmailChange(email: string) {
     setEmail(email);
     setIsValid(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
     setIsEmailTouched(false);
+    setErrorMessage("");
   }
 
   function handleEmailError() {
     setIsEmailTouched(true);
   }
 
-  const [errorMessage, setErrorMessage] = useState("");
-
   async function handleSendOTP() {
+    if (!isValid || isLoading) return;
+
     setErrorMessage("");
     setIsLoading(true);
 
     try {
-      const result = await sendOTP(email);
+      await sendResetPasswordOTP(email);
 
-      if (result.success) {
-        navigate("/reset-password", {
-          state: { email },
-        });
-      } else {
-        setErrorMessage(result.message || "ارسال کد ناموفق بود.");
-      }
+      navigate("/reset-password", {
+        state: { email },
+      });
     } catch (error) {
-      setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "خطایی رخ داد. لطفاً دوباره تلاش کن.",
+      );
       console.error(error);
     } finally {
       setIsLoading(false);
@@ -66,7 +63,7 @@ function ResetPasswordRequestForm() {
               بازیابی گذرواژه
             </h1>
 
-            <p className="whitespace-nowrap h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+            <p className="h-[20px] w-[115px] whitespace-nowrap text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
               ایمیل خود را وارد کنید.
             </p>
           </div>
@@ -84,12 +81,14 @@ function ResetPasswordRequestForm() {
               {errorMessage}
             </p>
           )}
+
           <ButtonComponent
             title={isLoading ? "در حال ارسال..." : "ارسال کد بازیابی"}
             isLink={false}
             isdisable={!isValid || isLoading}
             onClick={handleSendOTP}
           />
+
           <div className="mt-2 flex w-[390px] items-center justify-center gap-1">
             <Link
               to="/loginWithPass"

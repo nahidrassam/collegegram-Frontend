@@ -4,7 +4,7 @@ import ButtonComponent from "@/components/ui/ButtonComponent";
 import { sendLoginOTP, verifyLoginOTP } from "@/api/auth";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-
+// TEST CURRENT PULL
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof TypeError) {
     return "ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کنید.";
@@ -37,18 +37,15 @@ function LoginForm() {
 
   const email = location.state?.email ?? "";
 
-  const requestStarted = useRef(false);
+  const requestedEmail = useRef("");
 
   // Send OTP when Login page loads
   useEffect(() => {
-    if (!email) {
-      navigate("/signup", { replace: true });
+    if (!email || requestedEmail.current === email) {
       return;
     }
 
-    if (requestStarted.current) return;
-
-    requestStarted.current = true;
+    requestedEmail.current = email;
 
     async function handleSendOTP() {
       try {
@@ -68,7 +65,7 @@ function LoginForm() {
     }
 
     handleSendOTP();
-  }, [email, navigate]);
+  }, [email]);
 
   // Handle verification code changes
   function handleCodeChange(value: string) {
@@ -124,30 +121,37 @@ function LoginForm() {
               </h1>
 
               <p className="w-full text-center font-sans text-[13.5px] leading-[20px] font-normal text-muted-foreground">
-                {verifyStatus === "success"
-                  ? "کد تأیید با موفقیت بررسی شد."
-                  : verifyStatus === "loading"
-                    ? "در حال بررسی کد..."
-                    : verifyStatus === "error"
-                      ? verifyError
-                      : otpStatus === "loading"
-                        ? "در حال ارسال کد تأیید..."
-                        : otpStatus === "success"
-                          ? `کد تأیید به ${email} ارسال شد.`
-                          : otpError || "کد ۶ رقمی را وارد کنید"}
+                {!email
+                  ? "برای دریافت کد تأیید، ابتدا ایمیل خود را وارد کنید."
+                  : verifyStatus === "success"
+                    ? "کد تأیید با موفقیت بررسی شد."
+                    : verifyStatus === "loading"
+                      ? "در حال بررسی کد..."
+                      : verifyStatus === "error"
+                        ? verifyError
+                        : otpStatus === "loading"
+                          ? "در حال ارسال کد تأیید..."
+                          : otpStatus === "success"
+                            ? `کد تأیید به ${email} ارسال شد.`
+                            : otpError || "کد ۶ رقمی را وارد کنید"}
               </p>
             </div>
 
             <VerificationCodeInput
               onValidityChange={setIsCodeValid}
               onCodeChange={handleCodeChange}
-              showSentTo={`کد ارسال‌شده به ${email}`}
+              showSentTo={
+                email
+                  ? `کد ارسال‌شده به ${email}`
+                  : "ابتدا ایمیل خود را وارد کنید"
+              }
             />
 
             <ButtonComponent
               title="تأیید کد"
               isLink={false}
               isdisable={
+                !email ||
                 !isCodeValid ||
                 otpStatus !== "success" ||
                 verifyStatus === "loading" ||
@@ -157,7 +161,7 @@ function LoginForm() {
             />
 
             <Link
-              to="/signup"
+              to="/loginWithOTP"
               className="mt-4 flex h-5 items-center justify-center self-center font-sans text-[13.5px] leading-5 font-bold text-primary"
             >
               تغییر ایمیل ←

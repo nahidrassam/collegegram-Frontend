@@ -36,16 +36,31 @@ async function handleResponse<T>(response: Response): Promise<T> {
 export async function sendOTP(email: string) {
   const payload: SendOTPRequest = { email };
 
-  const response = await fetch("/api/send-otp", {
+  const response = await fetch("/auth/send-otp", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
-  const result = await response.json();
+  // const result = await response.json();
+  return response;
+}
+//niki added
+export async function sendResetPasswordOTP(
+  email: string,
+): Promise<SendOTPResponse> {
+  const payload: SendOTPRequest = { email };
 
-  return result;
+  const response = await fetch("/api/reset/request", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<SendOTPResponse>(response);
 }
 
 export async function SendIdentifierAndPassword(
@@ -102,7 +117,7 @@ export async function signup(
 export async function sendLoginOTP(email: string): Promise<SendOTPResponse> {
   const payload: SendOTPRequest = { email };
 
-  const response = await fetch("/api/auth/send-otp", {
+  const response = await fetch("/auth/send-otp", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -119,7 +134,7 @@ export async function verifyLoginOTP(
 ): Promise<VerifyOTPResponse> {
   const payload: VerifyOTPRequest = { email, code };
 
-  const response = await fetch("/api/auth/verify-otp", {
+  const response = await fetch("/auth/verify-otp", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
