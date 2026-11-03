@@ -38,7 +38,15 @@ function LoginWithPasswordForm() {
 
   function handlePasswordChange(password: string) {
     setPassword(password);
-    setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
+    setIsPasswordValid(
+      password.length >= 8 &&
+        password.length <= 32 &&
+        /^[\x21-\x7E]+$/.test(password) &&
+        /[0-9]/.test(password) &&
+        /[a-z]/.test(password) &&
+        /[A-Z]/.test(password) &&
+        /[!-/:-@[-`{-~]/.test(password),
+    );
   }
   async function handleLoginWithPass() {
     setErrorMessage("");

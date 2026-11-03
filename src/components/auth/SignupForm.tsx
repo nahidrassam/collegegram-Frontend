@@ -70,7 +70,7 @@ function SignupForm() {
       const result = await signup(email, userName, password);
 
       if (result.success) {
-        navigate("/loginWithPass", {
+        navigate("/LoginWithOTP", {
           state: {
             email: email,
           },
