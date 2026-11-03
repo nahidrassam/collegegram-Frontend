@@ -17,7 +17,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-function LoginForm() {
+function LoginWithOTP() {
   const [isCodeValid, setIsCodeValid] = useState(false);
 
   const [otpStatus, setOtpStatus] = useState<
@@ -185,4 +185,4 @@ function LoginForm() {
   );
 }
 
-export default LoginForm;
+export default LoginWithOTP;

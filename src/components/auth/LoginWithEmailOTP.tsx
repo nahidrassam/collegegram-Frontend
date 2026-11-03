@@ -5,7 +5,7 @@ import ButtonComponent from "../shared/ButtonComponent";
 import { sendOTP } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 
-function LoginWithOTPForm() {
+function LoginWithEmailOTP() {
   const [isValid, setIsValid] = useState(false);
   const [email, setEmail] = useState<string>("");
   const [isEmailTouched, setIsEmailTouched] = useState(false);
@@ -102,4 +102,4 @@ function LoginWithOTPForm() {
   );
 }
 
-export default LoginWithOTPForm;
+export default LoginWithEmailOTP;
