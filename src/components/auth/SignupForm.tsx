@@ -3,11 +3,11 @@ import EmailInput from "@/components/shared/EmailInput";
 import PasswordInput, {
   isPasswordValid as checkPasswordValidity,
 } from "@/components/shared/PasswordInput";
-import { Input } from "@/components/ui/InputComponent";
+import { Input } from "@/components/shared/InputComponent";
 import { AtSign } from "lucide-react";
 import { useState } from "react";
-import CheckboxComponent from "@/components/ui/CheckboxComponent";
-import ButtonComponent from "../ui/ButtonComponent";
+import CheckboxComponent from "@/components/shared/CheckboxComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import { signup } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 
@@ -193,7 +193,6 @@ function SignupForm() {
         />
         <ButtonComponent
           title={isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب"}
-          isLink={false}
           isdisable={!isSignupFormValid || isLoading}
           onClick={handleSignup}
         />

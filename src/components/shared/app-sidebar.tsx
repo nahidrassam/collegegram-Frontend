@@ -7,25 +7,24 @@ import {
 } from "@/components/ui/sidebar";
 import MenuItem from "./MenuItem";
 import { useState } from "react";
+import { navigationDesktopItems } from "./navigationDesktopItems";
 
 export function AppSidebar() {
   const [selectedItem, setSelectedItem] = useState("Home");
-
   return (
     <div className="mt-4 mr-4 flex h-[min(730px,calc(100vh-32px))] w-[244px] shrink-0 flex-col gap-1 overflow-hidden rounded-[32px] border p-3 bg-[#FFFFFF94]">
       {" "}
       <Sidebar collapsible="none" className="h-full w-full bg-transparent">
         <SidebarHeader className="w-[218px] h-[52px] px-4 py-3 gap-[10px] opacity-100">
-          <MenuItem
-            title="کالج‌گرام"
-            icon="/icons/Logo.svg"
-            iconSize={36}
-            fontSize={21}
-            fontWeight={800}
-            color="#1F1A17"
-            isSelected={false}
-            onClick={() => {}}
-          />
+          <div className="flex items-center gap-2">
+            <img src="/icons/Logo.svg" alt="" width={36} height={36} />
+            <span
+              className="text-[21px] font-extrabold"
+              style={{ color: "#1F1A17" }}
+            >
+              کالج‌گرام
+            </span>
+          </div>
         </SidebarHeader>
 
         <div className="h-px w-full shrink-0" />
@@ -34,42 +33,16 @@ export function AppSidebar() {
 
         <SidebarContent className="flex-1 min-h-0 overflow-hidden">
           <SidebarGroup className="w-full p-0">
-            <MenuItem
-              title="خانه"
-              icon="/icons/Home.svg"
-              isSelected={selectedItem === "Home"}
-              onClick={() => setSelectedItem("Home")}
-            />
-            <MenuItem
-              title="جست‌وجو"
-              icon="/icons/Search.svg"
-              isSelected={selectedItem === "Search"}
-              onClick={() => setSelectedItem("Search")}
-            />
-            <MenuItem
-              title="کاوش"
-              icon="/icons/Explore.svg"
-              isSelected={selectedItem === "Explore"}
-              onClick={() => setSelectedItem("Explore")}
-            />
-            <MenuItem
-              title="پیام‌ها"
-              icon="/icons/Message.svg"
-              isSelected={selectedItem === "Message"}
-              onClick={() => setSelectedItem("Message")}
-            />
-            <MenuItem
-              title="اعلان‌ها"
-              icon="/icons/Notifications.svg"
-              isSelected={selectedItem === "Notifications"}
-              onClick={() => setSelectedItem("Notifications")}
-            />
-            <MenuItem
-              title="پروفایل"
-              icon="/icons/Profile.svg"
-              isSelected={selectedItem === "Profile"}
-              onClick={() => setSelectedItem("Profile")}
-            />
+            {navigationDesktopItems.map((item) => {
+              return (
+                <MenuItem
+                  title={item.title}
+                  icon={item.icon}
+                  isSelected={selectedItem === item.title}
+                  onClick={() => setSelectedItem(item.title)}
+                />
+              );
+            })}
           </SidebarGroup>
         </SidebarContent>
 

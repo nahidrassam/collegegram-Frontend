@@ -2,8 +2,8 @@ import AuthHeader from "@/components/shared/AuthHeader";
 import PasswordInput from "@/components/shared/PasswordInput";
 import { AtSign } from "lucide-react";
 import { useState } from "react";
-import IdentifierInput from "../ui/IdentifierInput";
-import ButtonComponent from "../ui/ButtonComponent";
+import IdentifierInput from "../shared/IdentifierInput";
+import ButtonComponent from "../shared/ButtonComponent";
 import { SendIdentifierAndPassword } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 
@@ -14,7 +14,6 @@ function LoginWithPasswordForm() {
 
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -39,7 +38,6 @@ function LoginWithPasswordForm() {
 
   function handlePasswordChange(password: string) {
     setPassword(password);
-    setHasPasswordTyped(password.length > 0);
     setIsPasswordValid(/^[a-zA-Z0-9]{8,32}$/.test(password));
   }
   async function handleLoginWithPass() {
@@ -100,8 +98,7 @@ function LoginWithPasswordForm() {
 
         <ButtonComponent
           title={isLoading ? "در حال ورود..." : "ورود"}
-          isLink={false}
-          isdisable={!isIdentifierValid || isLoading}
+          isdisable={!isIdentifierValid || isPasswordValid || isLoading}
           onClick={handleLoginWithPass}
         />
         <div className="my-5 flex w-[390px] items-center gap-3">
@@ -121,7 +118,6 @@ function LoginWithPasswordForm() {
           title={"ورود با کد تایید"}
           color="bg-[#FFFFFF]"
           textColor="text-[#1F1A17]"
-          isLink={false}
           isdisable={false}
           onClick={handleNavigateToOTPPage}
         />

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import AuthHeader from "@/components/shared/AuthHeader";
-import ButtonComponent from "../ui/ButtonComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import EmailInput from "../shared/EmailInput";
 import { sendResetPasswordOTP } from "@/api/auth";
 
@@ -84,7 +84,6 @@ function ResetPasswordRequestForm() {
 
           <ButtonComponent
             title={isLoading ? "در حال ارسال..." : "ارسال کد بازیابی"}
-            isLink={false}
             isdisable={!isValid || isLoading}
             onClick={handleSendOTP}
           />

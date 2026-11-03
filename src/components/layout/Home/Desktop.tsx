@@ -1,5 +1,5 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/ui/app-sidebar";
+import { AppSidebar } from "../../shared/app-sidebar";
 
 export default function Desktop({ children }: { children: React.ReactNode }) {
   return (

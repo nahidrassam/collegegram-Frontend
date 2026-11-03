@@ -1,7 +1,7 @@
 import AuthHeader from "@/components/shared/AuthHeader";
 import EmailInput from "@/components/shared/EmailInput";
 import { useState } from "react";
-import ButtonComponent from "../ui/ButtonComponent";
+import ButtonComponent from "../shared/ButtonComponent";
 import { sendOTP } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 
@@ -73,7 +73,6 @@ function LoginWithOTPForm() {
         )}
         <ButtonComponent
           title={isLoading ? "در حال ارسال..." : "ارسال کد"}
-          isLink={false}
           isdisable={!isValid || isLoading}
           onClick={handleSendOTP}
         />

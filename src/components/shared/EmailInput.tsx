@@ -1,5 +1,5 @@
 import { Mail } from "lucide-react";
-import { Input } from "@/components/ui/InputComponent";
+import { Input } from "@/components/shared/InputComponent";
 
 interface EmailInputProps {
   email: string;

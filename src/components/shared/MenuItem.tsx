@@ -1,6 +1,8 @@
+import type { LucideIcon } from "lucide-react";
+
 interface MenuItemProps {
   title: string;
-  icon: string;
+  icon: LucideIcon;
   iconSize?: number;
   fontSize?: number;
   fontWeight?: number;
@@ -19,6 +21,7 @@ export default function MenuItem({
   isSelected,
   onClick,
 }: MenuItemProps) {
+  const Icon = icon;
   return (
     <button
       className={`
@@ -28,15 +31,7 @@ export default function MenuItem({
   `}
       onClick={onClick}
     >
-      <img
-        src={icon}
-        alt=""
-        style={{
-          width: iconSize,
-          height: iconSize,
-        }}
-        className="shrink-0"
-      />
+      <Icon size={iconSize} className="shrink-0" />
 
       <span
         className="leading-[28px]"

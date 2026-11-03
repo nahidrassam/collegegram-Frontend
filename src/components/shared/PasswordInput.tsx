@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FocusEvent } from "react";
 import { LockKeyhole, Eye, EyeOff } from "lucide-react";
-import { Input } from "@/components/ui/InputComponent";
+import { Input } from "@/components/shared/InputComponent";
 
 export function isPasswordValid(password: string): boolean {
   return (
