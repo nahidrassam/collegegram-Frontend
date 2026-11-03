@@ -67,7 +67,7 @@ function LoginWithPasswordForm() {
   }
 
   function handleNavigateToOTPPage() {
-    navigate("/loginWithOTP");
+    navigate("/LoginWithEmailOTP");
   }
   return (
     <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">

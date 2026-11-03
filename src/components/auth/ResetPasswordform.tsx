@@ -194,7 +194,6 @@ function ResetPasswordForm() {
             title={
               status === "loading" ? "در حال تغییر گذرواژه..." : "ذخیره گذرواژه"
             }
-            isLink={false}
             isdisable={
               !email ||
               !isCodeValid ||

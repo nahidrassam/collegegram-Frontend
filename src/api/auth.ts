@@ -10,7 +10,6 @@ import type {
   ResetPasswordResponse,
 } from "../types/auth";
 
-async function handleResponse<T>(response: Response): Promise<T>;
 async function handleResponse<T>(response: Response): Promise<T> {
   let result: T;
 
@@ -51,19 +50,6 @@ export async function signup(
   return handleResponse<SignupResponse>(response);
 }
 
-export async function sendOTP(email: string) {
-  const payload: SendOTPRequest = { email };
-
-  const response = await fetch("/api/send-otp", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-  // const result = await response.json();
-  return response;
-}
 export async function sendLoginOTP(email: string): Promise<SendOTPResponse> {
   const payload: SendOTPRequest = { email };
 

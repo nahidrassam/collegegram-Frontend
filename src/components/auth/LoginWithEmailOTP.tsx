@@ -2,7 +2,7 @@ import AuthHeader from "@/components/shared/AuthHeader";
 import EmailInput from "@/components/shared/EmailInput";
 import { useState } from "react";
 import ButtonComponent from "../shared/ButtonComponent";
-import { sendOTP } from "@/api/auth";
+import { sendLoginOTP } from "@/api/auth";
 import { Link, useNavigate } from "react-router";
 
 function LoginWithEmailOTP() {
@@ -24,18 +24,17 @@ function LoginWithEmailOTP() {
     setIsEmailTouched(true);
   }
 
-  async function handleSendOTP() {
+  async function handlesendLoginOTP() {
     setErrorMessage("");
     setIsLoading(true);
 
     try {
-      const result = await sendOTP(email);
-
-      if (result.ok) {
-        navigate("/login");
-      } else {
-        // setErrorMessage(result.message || "ارسال کد ناموفق بود.");
-      }
+      await sendLoginOTP(email);
+      navigate("/LoginWithOTP", {
+        state: {
+          email: email,
+        },
+      });
     } catch (error) {
       setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");
       console.error(error);
@@ -74,7 +73,7 @@ function LoginWithEmailOTP() {
         <ButtonComponent
           title={isLoading ? "در حال ارسال..." : "ارسال کد"}
           isdisable={!isValid || isLoading}
-          onClick={handleSendOTP}
+          onClick={handlesendLoginOTP}
         />
         <div className="mt-2 flex w-[390px] items-center justify-center gap-1">
           <Link
