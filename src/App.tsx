@@ -8,6 +8,8 @@ import LoginWithPasswordForm from "./components/auth/LoginWithPasswordForm";
 import LoginWithEmailOTP from "./components/auth/LoginWithEmailOTP";
 import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm";
 import MobileLayout from "./components/layout/mobile/MobileLayout";
+import { UserActivityLayout } from "./components/layout/Home/UserActivityLayout";
+import { UserPage } from "./components/auth/UserPage";
 
 function App() {
   return (
@@ -40,6 +42,9 @@ function App() {
             </Desktop>
           }
         />
+        <Route element={<UserActivityLayout />}>
+          <Route path="/userPage" element={<UserPage/>}/>
+        </Route>
       </Routes>
     </BrowserRouter>
   );
