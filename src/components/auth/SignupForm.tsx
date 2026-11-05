@@ -202,7 +202,7 @@ function SignupForm() {
           </span>
 
           <Link
-            to="/login"
+            to="/loginWithPass"
             state={{ email }}
             className="h-5 w-6 text-[13.5px] leading-5 font-bold text-primary"
           >

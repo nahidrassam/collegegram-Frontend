@@ -1,5 +1,7 @@
 import AuthHeader from "@/components/shared/AuthHeader";
-import PasswordInput from "@/components/shared/PasswordInput";
+import PasswordInput, {
+  isPasswordValid as checkPasswordValidity,
+} from "@/components/shared/PasswordInput";
 import { AtSign } from "lucide-react";
 import { useState } from "react";
 import IdentifierInput from "../shared/IdentifierInput";
@@ -14,6 +16,7 @@ function LoginWithPasswordForm() {
 
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
+  const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -38,15 +41,8 @@ function LoginWithPasswordForm() {
 
   function handlePasswordChange(password: string) {
     setPassword(password);
-    setIsPasswordValid(
-      password.length >= 8 &&
-        password.length <= 32 &&
-        /^[\x21-\x7E]+$/.test(password) &&
-        /[0-9]/.test(password) &&
-        /[a-z]/.test(password) &&
-        /[A-Z]/.test(password) &&
-        /[!-/:-@[-`{-~]/.test(password),
-    );
+    setHasPasswordTyped(password.length > 0);
+    setIsPasswordValid(checkPasswordValidity(password));
   }
   async function handleLoginWithPass() {
     setErrorMessage("");
@@ -106,7 +102,7 @@ function LoginWithPasswordForm() {
 
         <ButtonComponent
           title={isLoading ? "در حال ورود..." : "ورود"}
-          isdisable={!isIdentifierValid || isPasswordValid || isLoading}
+          isdisable={!isIdentifierValid || !isPasswordValid || isLoading}
           onClick={handleLoginWithPass}
         />
         <div className="my-5 flex w-[390px] items-center gap-3">
