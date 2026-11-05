@@ -1,18 +1,58 @@
 import { Pencil, Settings2, Share2 } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function UserProfielInfo() {
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <section className="flex flex-col space-y-5 border-b px-8 py-4">
+        <div className="flex flex-row items-center justify-between">
+          <img
+            src="/src/assets/profilepic.jpg"
+            alt="profilpic"
+            className="w-[80px] h-[80px] rounded-full"
+          />
+          <ul className="profilInfo w-[60%]">
+            <li>۰ پست</li>
+            <li>۰ دنبال کننده</li>
+            <li>۰ دنبال شده</li>
+          </ul>
+        </div>
+        <div className="flex flex-col space-y-2">
+          <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
+          <h1 className="text-[20px] font-bold">مریم رضایی</h1>
+          <p className="text-[14px] text-[#57534E]">هنوز بیویی ننوشته ای.</p>
+        </div>
+        <div className="flex flex-row space-x-3">
+          <div className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full">
+            <Pencil className="w-[15px]" />
+            <button className="text-[13px] font-bold">ویرایش پروفایل</button>
+          </div>
+
+          <button className="littleBtn">
+            <Settings2 className="w-[22px]" />
+          </button>
+
+          <button className="littleBtn">
+            <Share2 className="w-[22px]" />
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
-    <section className="flex flex-col justify-between bg-white mt-[32px] w-[698px] h-[190px] ">
+    <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[190px] border-b">
       <div className="flex flex-row space-x-10 items-center">
         <img
           src="/src/assets/profilepic.jpg"
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
-        <div className="space-y-2 w-[219px]">
+        <div className="space-y-2 w-full max-w-[219px]">
           <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
           <h1 className="text-[20px] font-bold">مریم رضایی</h1>
-          <ul className="flex flex-row justify-between space-x-2 text-[13px] text-[#57534E]">
+          <ul className="profilInfo">
             <li>۰ پست</li>
             <li>۰ دنبال کننده</li>
             <li>۰ دنبال شده</li>
@@ -21,16 +61,16 @@ export function UserProfielInfo() {
         </div>
       </div>
       <div className="flex flex-row space-x-3">
-        <div className="flex flex-row justify-center items-center space-x-2 w-[600px] h-[36px] border border-[#E6E2DC] rounded-full">
+        <div className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full">
           <Pencil className="w-[15px]" />
           <button className="text-[13px] font-bold">ویرایش پروفایل</button>
         </div>
 
-        <button className="flex flex-row justify-center items-center w-[40px] h-[40px] bg-[#F8F7F4] rounded-full">
+        <button className="littleBtn">
           <Settings2 className="w-[22px]" />
         </button>
 
-        <button className="flex flex-row justify-center items-center w-[40px] h-[40px] bg-[#F8F7F4] rounded-full">
+        <button className="littleBtn">
           <Share2 className="w-[22px]" />
         </button>
       </div>
