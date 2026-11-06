@@ -1,4 +1,5 @@
-
+import { useState } from "react";
+import profileImage from "../../assets/profilepic.jpg";
 import {
   DialogContent,
   DialogTitle,
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 
 function EditProfileModal() {
   const isMobile = useIsMobile();
+  const [bio, setBio] = useState("فرانت‌اند ری‌اکت · عاشق CSS و قهوهٔ تلخ");
 
   return (
     <DialogContent
@@ -34,8 +36,8 @@ function EditProfileModal() {
           </DialogDescription>
         </div>
 
-        <DialogClose>
-          <X />
+        <DialogClose className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F3EF] border-0 shadow-none hover:bg-[#F5F3EF]">
+          <X size={20} className="text-[#57534E]" />
         </DialogClose>
       </div>
 
@@ -43,7 +45,7 @@ function EditProfileModal() {
         <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between bg-[#F8F7F4] border border-[#EBE9E4] rounded-[14px] px-[14px] py-3 gap-3">
           <div className="flex flex-row items-center gap-3">
             <img
-              src="/profile.png"
+              src={profileImage}
               alt="Profile"
               className="h-14 w-14 rounded-full object-cover"
             />
@@ -80,7 +82,7 @@ function EditProfileModal() {
             <Input
               placeholder="نام نمایشی"
               aria-invalid={true}
-              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6"
+              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
 
@@ -113,26 +115,23 @@ function EditProfileModal() {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <label className="text-[13px] font-semibold leading-5">
-              بیو
-            </label>
+            <label className="text-[13px] font-semibold leading-5">بیو</label>
 
             <p className="text-[12px] font-normal leading-[18px] text-[#78716C]">
-              ۳۹ از ۱۵۰
+              {bio.length.toLocaleString("fa-IR")} از ۱۵۰
             </p>
           </div>
 
           <Textarea
-            defaultValue="فرانت‌اند ری‌اکت · عاشق CSS و قهوهٔ تلخ"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
             maxLength={150}
             className="h-[104px] min-h-[104px] w-full rounded-xl border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3 text-[14px] font-normal leading-6"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold leading-5">
-            لینک
-          </label>
+          <label className="text-[13px] font-semibold leading-5">لینک</label>
 
           <div className="relative">
             <Link
@@ -142,7 +141,7 @@ function EditProfileModal() {
             <Input
               defaultValue="abc"
               aria-invalid={true}
-              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6"
+              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
 
