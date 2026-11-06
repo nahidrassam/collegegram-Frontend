@@ -1,91 +1,170 @@
+
 import {
-  Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
   DialogClose,
 } from "@/components/ui/dialog";
-import { X } from "lucide-react";
+
+import { useIsMobile } from "@/hooks/use-mobile";
+import { X, Smile, User, Link } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
 function EditProfileModal() {
-  return (
-    <Dialog>
-      <DialogContent>
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-1">
-            <DialogTitle>ویرایش پروفایل</DialogTitle>
-            <DialogDescription>
-              این اطلاعات در پروفایل عمومی شما دیده می‌شود.
-            </DialogDescription>
-          </div>
+  const isMobile = useIsMobile();
 
-          <DialogClose>
-            <X />
-          </DialogClose>
+  return (
+    <DialogContent
+      className={
+        isMobile
+          ? "left-0 top-0 h-dvh w-full max-w-none translate-x-0 translate-y-0 rounded-none overflow-y-auto bg-white px-4 py-4 flex flex-col gap-4"
+          : "w-[480px] max-w-none h-[776px] rounded-[24px] bg-white p-0 gap-0 overflow-hidden shadow-[0px_12px_32px_0px_#14141A24,0px_1px_2px_0px_#0000000F] flex flex-col"
+      }
+    >
+      <div className="flex h-[85px] shrink-0 items-center justify-between border-b border-[#EBE9E4] px-5 py-[18px]">
+        <div className="flex flex-col gap-3">
+          <DialogTitle className="text-[16px] font-bold leading-6 text-[#1C1917]">
+            ویرایش پروفایل
+          </DialogTitle>
+
+          <DialogDescription className="text-[13px] font-normal leading-[22px] text-[#57534E]">
+            این اطلاعات در پروفایل عمومی‌ات دیده می‌شود.
+          </DialogDescription>
         </div>
 
-        <hr className="my-4" />
+        <DialogClose>
+          <X />
+        </DialogClose>
+      </div>
 
-        <div className="flex items-center gap-4">
-          <div>
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+        <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between bg-[#F8F7F4] border border-[#EBE9E4] rounded-[14px] px-[14px] py-3 gap-3">
+          <div className="flex flex-row items-center gap-3">
             <img
               src="/profile.png"
               alt="Profile"
               className="h-14 w-14 rounded-full object-cover"
             />
+
+            <div className="flex flex-col gap-2">
+              <p className="text-[14px] font-bold leading-[22px]">
+                عکس پروفایل
+              </p>
+              <p className="text-[12px] font-normal leading-[18px] text-muted-foreground">
+                مربعی یا عمودی، حداکثر ۵ مگابایت
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <p>عکس پروفایل</p>
-            <p>مربعی یا عمودی، حداکثر ۵ مگابایت</p>
-            <Button variant="ghost" size="sm" className="text-red-500">
-              تغییر عکس
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-[13px] font-bold leading-[18px] text-[#D43A0C]"
+          >
+            تغییر عکس
+          </Button>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label>نام نمایشی</label>
-          <Input placeholder="نام نمایشی را وارد کن." aria-invalid={true} />
+          <label className="text-[13px] font-semibold leading-5">
+            نام نمایشی
+          </label>
+
+          <div className="relative">
+            <Smile
+              size={16}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3261E]"
+            />
+            <Input
+              placeholder="نام نمایشی"
+              aria-invalid={true}
+              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6"
+            />
+          </div>
+
+          <p className="text-[12px] font-normal leading-[18px] text-[#B3261E]">
+            نام نمایشی را وارد کن.
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label>نام کاربری</label>
-          <Input defaultValue="maryam.rz" disabled />
-          <p className="text-sm text-muted-foreground">
+          <label className="text-[13px] font-semibold leading-5 text-[#1C1917]">
+            نام کاربری
+          </label>
+
+          <div className="relative">
+            <User
+              size={16}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C]"
+            />
+            <Input
+              defaultValue="maryam.rz"
+              disabled
+              className="h-12 w-full rounded-xl border border-[#EBE9E4] bg-[#EFEDE8] px-[14px] pr-10 text-[14px] font-normal leading-6 text-[#78716C]"
+            />
+          </div>
+
+          <p className="text-[12px] font-normal leading-[18px] text-[#78716C]">
             نام کاربری پس از ساخت حساب قابل تغییر نیست.
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label>بیو</label>
+          <div className="flex items-center justify-between">
+            <label className="text-[13px] font-semibold leading-5">
+              بیو
+            </label>
+
+            <p className="text-[12px] font-normal leading-[18px] text-[#78716C]">
+              ۳۹ از ۱۵۰
+            </p>
+          </div>
+
           <Textarea
-            defaultValue="فرانت اند راکت . عاشق CSS و قهوة تلخ"
-            maxLength={155}
+            defaultValue="فرانت‌اند ری‌اکت · عاشق CSS و قهوهٔ تلخ"
+            maxLength={150}
+            className="h-[104px] min-h-[104px] w-full rounded-xl border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3 text-[14px] font-normal leading-6"
           />
-          <p className="text-sm text-muted-foreground text-left">39 از 155</p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label>لینک</label>
-          <Input defaultValue="abc" aria-invalid={true} />
-          <p className="text-sm text-muted-foreground">
+          <label className="text-[13px] font-semibold leading-5">
+            لینک
+          </label>
+
+          <div className="relative">
+            <Link
+              size={16}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              defaultValue="abc"
+              aria-invalid={true}
+              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6"
+            />
+          </div>
+
+          <p className="text-[12px] font-normal leading-[18px] text-red-500">
             collegegram.ir/name نشانی معتبر نیست؛ مثلاً https://example.com
           </p>
         </div>
+      </div>
 
-        <div className="flex justify-end gap-2">
-          <Button variant="outline">انصراف</Button>
+      <div className="flex h-[79px] shrink-0 flex-row justify-start items-center gap-2 border-t border-[#EBE9E4] px-5 pt-[14px] pb-4">
+        <Button className="h-12 w-[130px] rounded-full bg-[#D43A0C] px-6 text-[14px] font-bold leading-5 text-white shadow-[0px_8px_20px_-4px_#D43A0C59] hover:bg-[#D43A0C]">
+          ذخیرهٔ تغییرات
+        </Button>
 
-          <Button className="bg-red-500 text-white hover:bg-red-600 focus-visible:ring-3 focus-visible:ring-red-500/40">
-            ذخیره تغییرات
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+        <Button
+          variant="outline"
+          className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
+        >
+          انصراف
+        </Button>
+      </div>
+    </DialogContent>
   );
 }
 

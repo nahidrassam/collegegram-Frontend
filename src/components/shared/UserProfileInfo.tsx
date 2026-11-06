@@ -1,5 +1,7 @@
+
 import { Pencil, Settings2, Share2 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { DialogTrigger } from "@/components/ui/dialog";
 
 export function UserProfielInfo() {
   const isMobile = useIsMobile();
@@ -19,16 +21,22 @@ export function UserProfielInfo() {
             <li>۰ دنبال شده</li>
           </ul>
         </div>
+
         <div className="flex flex-col space-y-2">
           <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
           <h1 className="text-[20px] font-bold">مریم رضایی</h1>
-          <p className="text-[14px] text-[#57534E]">هنوز بیویی ننوشته ای.</p>
+          <p className="text-[14px] text-[#57534E]">
+            هنوز بیویی ننوشته ای.
+          </p>
         </div>
+
         <div className="flex flex-row space-x-3">
-          <div className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full">
+          <DialogTrigger className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full cursor-pointer">
             <Pencil className="w-[15px]" />
-            <button className="text-[13px] font-bold">ویرایش پروفایل</button>
-          </div>
+            <span className="text-[13px] font-bold">
+              ویرایش پروفایل
+            </span>
+          </DialogTrigger>
 
           <button className="littleBtn">
             <Settings2 className="w-[22px]" />
@@ -41,6 +49,7 @@ export function UserProfielInfo() {
       </section>
     );
   }
+
   return (
     <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[190px] border-b">
       <div className="flex flex-row space-x-10 items-center">
@@ -49,6 +58,7 @@ export function UserProfielInfo() {
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
+
         <div className="space-y-2 w-full max-w-[219px]">
           <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
           <h1 className="text-[20px] font-bold">مریم رضایی</h1>
@@ -57,14 +67,19 @@ export function UserProfielInfo() {
             <li>۰ دنبال کننده</li>
             <li>۰ دنبال شده</li>
           </ul>
-          <p className="text-[14px] text-[#57534E]">هنوز بیویی ننوشته ای.</p>
+          <p className="text-[14px] text-[#57534E]">
+            هنوز بیویی ننوشته ای.
+          </p>
         </div>
       </div>
+
       <div className="flex flex-row space-x-3">
-        <div className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full">
+        <DialogTrigger className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full cursor-pointer">
           <Pencil className="w-[15px]" />
-          <button className="text-[13px] font-bold">ویرایش پروفایل</button>
-        </div>
+          <span className="text-[13px] font-bold">
+            ویرایش پروفایل
+          </span>
+        </DialogTrigger>
 
         <button className="littleBtn">
           <Settings2 className="w-[22px]" />
