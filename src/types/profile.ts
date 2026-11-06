@@ -28,4 +28,3 @@ export interface UpdateProfileResponse {
   message: string;
   profileInfo: ProfileFields;
 }
-
