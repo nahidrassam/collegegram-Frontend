@@ -8,9 +8,11 @@ import {
 import MenuItem from "./MenuItem";
 import { useState } from "react";
 import { navigationDesktopItems } from "./navigationDesktopItems";
+import { useNavigate, useLocation } from "react-router";
 
 export function AppSidebar() {
-  const [selectedItem, setSelectedItem] = useState("Home");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   return (
     <div className="mt-4 mr-4 flex h-[min(730px,calc(100vh-32px))] w-[244px] shrink-0 flex-col gap-1 overflow-hidden rounded-[32px] border p-3 bg-[#FFFFFF94]">
       {" "}
@@ -36,10 +38,11 @@ export function AppSidebar() {
             {navigationDesktopItems.map((item) => {
               return (
                 <MenuItem
+                    key={item.path}
                   title={item.title}
                   icon={item.icon}
-                  isSelected={selectedItem === item.title}
-                  onClick={() => setSelectedItem(item.title)}
+                  isSelected={pathname === item.path}
+                  onClick={() => navigate(item.path)}
                 />
               );
             })}
