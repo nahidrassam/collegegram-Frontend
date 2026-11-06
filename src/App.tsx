@@ -43,7 +43,7 @@ function App() {
           }
         />
         <Route element={<UserActivityLayout />}>
-          <Route path="/userPage" element={<UserPage />} />
+          <Route path="/profile" element={<UserPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

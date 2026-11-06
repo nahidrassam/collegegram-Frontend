@@ -6,7 +6,7 @@ export function UserProfielInfo() {
 
   if (isMobile) {
     return (
-      <section className="flex flex-col space-y-5 border-b px-8 py-4">
+      <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
         <div className="flex flex-row items-center justify-between">
           <img
             src="/src/assets/profilepic.jpg"

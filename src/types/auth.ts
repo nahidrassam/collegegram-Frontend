@@ -45,3 +45,13 @@ export interface ResetPasswordRequest {
 export interface ResetPasswordResponse {
   message: string;
 }
+
+export interface UserProfileInfo {
+    user_name: string;
+    nick_name: string;
+    num_of_post: number;
+    num_of_follower: number;
+    num_of_following: number;
+    bio: string;
+    link: string;
+}
