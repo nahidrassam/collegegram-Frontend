@@ -8,7 +8,6 @@ import type {
   VerifyOTPResponse,
   ResetPasswordRequest,
   ResetPasswordResponse,
-  UserProfileInfo,
 } from "../types/auth";
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -152,14 +151,4 @@ export async function resetPassword(
   });
 
   return handleResponse<ResetPasswordResponse>(response);
-}
-
-export async function userProfileInfo (): Promise<UserProfileInfo> {
-    const response = await fetch("/api/profile-info", {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        },
-    });
-    return handleResponse<UserProfileInfo>(response);
 }
