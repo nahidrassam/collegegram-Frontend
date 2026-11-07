@@ -10,11 +10,10 @@ export interface UserProfileInfo {
   message: string;
   profile: {
     userName: string;
-    rest?: ProfileFields; 
-    newProfile?: ProfileFields; 
+    rest?: ProfileFields;
+    newProfile?: ProfileFields;
   };
 }
-
 
 export interface UpdateProfileRequest {
   display_name: string;
@@ -30,6 +29,11 @@ export interface UpdateProfileResponse {
 }
 
 export interface PostsInfo {
-  exist_post: boolean;
-  num_of_posts: number;
+  success: boolean;
+  message: string;
+  data: string[];
+  pagination: {
+    page: number;
+    limit: 10;
+  };
 }
