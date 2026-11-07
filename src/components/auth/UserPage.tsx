@@ -5,12 +5,11 @@ import { useEffect, useState } from "react";
 import type { UserProfileInfo } from "@/types/profile";
 import { userProfileInfo } from "@/api/profile";
 
-
-
 export function UserPage() {
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -31,16 +30,29 @@ export function UserPage() {
     };
   }, []);
 
+  const refreshProfile = async () => {
+    try {
+      const data = await userProfileInfo();
+      setProfile(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "خطا در دریافت پروفایل");
+    }
+  };
+
   if (loading) return <p className="p-8">در حال بارگذاری...</p>;
   if (error) return <p className="p-8 text-red-600">{error}</p>;
   if (!profile) return null;
 
   return (
-
     <div className="relative w-full flex flex-col items-center justify-center md:items-center">
-      <Dialog>
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
-        <EditProfileModal />
+        <EditProfileModal
+          onSuccess={async () => {
+            await refreshProfile();
+            setIsEditOpen(false);
+          }}
+        />
       </Dialog>
     </div>
   );

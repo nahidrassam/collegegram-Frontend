@@ -1,5 +1,6 @@
 import { useState } from "react";
 import profileImage from "../../assets/profilepic.jpg";
+import { updateProfile } from "../../api/profile";
 import {
   DialogContent,
   DialogTitle,
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
+
 function isValidProfileLink(value: string) {
   try {
     const url = new URL(value);
@@ -22,7 +24,11 @@ function isValidProfileLink(value: string) {
   }
 }
 
-function EditProfileModal() {
+type EditProfileModalProps = {
+  onSuccess: () => void;
+};
+
+function EditProfileModal({ onSuccess }: EditProfileModalProps) {
   const isMobile = useIsMobile();
 
   const [displayName, setDisplayName] = useState("");
@@ -31,6 +37,8 @@ function EditProfileModal() {
   const [isDisplayNameTouched, setIsDisplayNameTouched] = useState(false);
   const [isProfileLinkTouched, setIsProfileLinkTouched] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const isDisplayNameInvalid = displayName.trim().length === 0;
   const isProfileLinkInvalid = !isValidProfileLink(profileLink);
@@ -64,13 +72,43 @@ function EditProfileModal() {
       </div>
 
       <form id="edit-profile-form"
-          onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           setIsSubmitted(true);
+          setErrorMessage("");
+
           if (isDisplayNameInvalid || isProfileLinkInvalid) {
             return;
-          }; }}
+          }
+
+          const profileData = {
+            display_name: displayName,
+            bio: bio,
+            link: profileLink,
+          };
+
+          setIsLoading(true);
+
+          try {
+              await updateProfile(profileData);
+              onSuccess();
+          } catch (error) {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "ذخیره اطلاعات ناموفق بود"
+            );
+          } finally {
+            setIsLoading(false);
+          }
+        }}
         className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+
+         {errorMessage && (
+            <p className="text-sm text-red-600">
+              {errorMessage}
+            </p>
+          )}
 
           
         <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between gap-3 rounded-[14px] border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3">
@@ -209,11 +247,12 @@ function EditProfileModal() {
 
       <div className="flex h-[79px] shrink-0 flex-row items-center justify-start gap-2 border-t border-[#EBE9E4] px-5 pb-4 pt-[14px]">
         <Button
+          disabled={isLoading}
           type="submit"
           form="edit-profile-form"
           className="h-12 w-[130px] rounded-full bg-[#D43A0C] px-6 text-[14px] font-bold leading-5 text-white shadow-[0px_8px_20px_-4px_#D43A0C59] hover:bg-[#D43A0C]"
         >
-          ذخیرهٔ تغییرات
+          {isLoading ? "در حال ذخیره..." : "ذخیرهٔ تغییرات"}
         </Button>
 
         <Button
