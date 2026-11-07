@@ -4,12 +4,14 @@ import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
 import type { UserProfileInfo } from "@/types/profile";
 import { userProfileInfo } from "@/api/profile";
+import { PostContainer } from "../shared/PostsContaner";
 
 export function UserPage() {
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [post, setPost] = useState<PostsInfo | null>(null)
 
   useEffect(() => {
     let ignore = false;
@@ -44,7 +46,7 @@ export function UserPage() {
   if (!profile) return null;
 
   return (
-    <div className="relative w-full flex flex-col items-center justify-center md:items-center">
+    <div className="relative w-full flex flex-col">
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
         <EditProfileModal
@@ -55,6 +57,7 @@ export function UserPage() {
           }}
           onClose={() => setIsEditOpen(false)}
         />
+        <PostContainer posts= {post}/>
       </Dialog>
     </div>
   );
