@@ -2,6 +2,7 @@ import type {
   UserProfileInfo,
   UpdateProfileRequest,
   UpdateProfileResponse,
+  PostsInfo,
 } from "../types/profile";
 
 import { handleResponse } from "./auth";
@@ -21,6 +22,24 @@ export async function userProfileInfo(): Promise<UserProfileInfo> {
   });
 
   return handleResponse<UserProfileInfo>(response);
+}
+
+export async function getPosts():Promise<PostsInfo> {
+    const token = document.cookie
+    .split("; ")
+    .find((item) => item.startsWith("token="))
+    ?.split("=")[1];
+
+    const response = await fetch("/api/users/me/posts", {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return handleResponse<PostsInfo>(response);
+
 }
 
 export async function updateProfile(

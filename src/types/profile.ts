@@ -28,12 +28,40 @@ export interface UpdateProfileResponse {
   profileInfo: ProfileFields;
 }
 
+interface MediaInfo {
+  id: number;
+  post_id: number;
+  image_url: string;
+  position: number;
+}
+
+interface Hashtags {
+  post_id: number;
+  hashtag_id: number;
+  hashtag: {
+    id: number;
+    name: string;
+  };
+}
+
+interface PostDetails {
+  id: number;
+  user_id: number;
+  caption: string;
+  is_close_friends: boolean;
+  comments_disabled: boolean;
+  created_at: string;
+  updated_at: string;
+  media: MediaInfo[];
+  hashtags: Hashtags[];
+}
+
 export interface PostsInfo {
   success: boolean;
   message: string;
-  data: string[];
+  data: PostDetails[];
   pagination: {
     page: number;
-    limit: 10;
+    limit: number;
   };
 }
