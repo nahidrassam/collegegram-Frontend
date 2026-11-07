@@ -1,0 +1,65 @@
+import { Bookmark, Tag, LayoutGrid, Image } from "lucide-react";
+import ButtonComponent from "./ButtonComponent";
+import type { PostsInfo } from "@/types/profile";
+
+interface Props {
+  posts: PostsInfo;
+}
+
+export function PostContainer({ posts }: Props) {
+  const renderPosts = function () {
+    if (posts.exist_post) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3">
+          <Image className="text-[#57534E]" />
+          <h1 className="text-[16px] font-bold">هنوز پستی منتشر نشده</h1>
+          <p className="text-[13px] text-[#57534E]">
+            اولین پستت را بساز، یک عکس از میز کار کافی است
+          </p>
+          <ButtonComponent
+            onClick={() => console.log("cliched")}
+            title="ساخت اولین پست"
+            isdisable={false}
+          />
+        </div>
+      );
+    } else {
+        return (
+            <div>
+
+            </div>
+        )
+    }
+  };
+
+  return (
+    <section className="flex flex-1 flex-col">
+      <div className="flex flex-row w-full max-w-[698px] justify-around space-x-2 py-4">
+        <a
+          href="#"
+          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
+        >
+          <LayoutGrid className="w-[18px]" />
+          <label>پست</label>
+        </a>
+        <a
+          href="#"
+          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
+        >
+          <Bookmark className="w-[18px]" />
+          <label>ذخیره شده</label>
+        </a>
+        <a
+          href="#"
+          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
+        >
+          <Tag className="w-[18px]" />
+          <label>تگ شده</label>
+        </a>
+      </div>
+      <div className="grid grid-cols-3 items-center justify-center gap-3">
+        
+      </div>
+    </section>
+  );
+}

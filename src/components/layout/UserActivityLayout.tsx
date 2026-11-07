@@ -17,7 +17,7 @@ export function UserActivityLayout() {
     return (
       <div className="relative flex min-h-dvh w-full flex-col bg-white pb-20">
         <Navbar />
-        <main className="flex-1">
+        <main className="flex flex-1 flex-col">
           <Outlet />
         </main>
         <BottomNavigation />
@@ -26,9 +26,9 @@ export function UserActivityLayout() {
   }
 
   return (
-    <SidebarProvider className="justify-center gap-10 bg-white">
+    <SidebarProvider className="h-svh justify-center gap-10 bg-white">
       <AppSidebar />
-      <main className="my-5 min-w-0 max-w-[698px] flex-1">
+      <main className="flex flex-col py-5 min-w-0 max-w-[698px] flex-1">
         <Outlet />
       </main>
     </SidebarProvider>

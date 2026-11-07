@@ -2,14 +2,16 @@ import { UserProfielInfo } from "../shared/UserProfileInfo";
 import EditProfileModal from "../profile/EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import type { UserProfileInfo } from "@/types/profile";
+import type { UserProfileInfo, PostsInfo } from "@/types/profile";
 import { userProfileInfo } from "@/api/profile";
+import { PostContainer } from "../shared/PostsContaner";
 
 export function UserPage() {
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [post, setPost] = useState<PostsInfo | null>(null)
 
   useEffect(() => {
     let ignore = false;
@@ -55,6 +57,7 @@ export function UserPage() {
           }}
           onClose={() => setIsEditOpen(false)}
         />
+        <PostContainer posts= {post}/>
       </Dialog>
     </div>
   );

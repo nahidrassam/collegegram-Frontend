@@ -28,3 +28,8 @@ export interface UpdateProfileResponse {
   message: string;
   profileInfo: ProfileFields;
 }
+
+export interface PostsInfo {
+    exist_post: boolean;
+    num_of_posts: number;
+}
