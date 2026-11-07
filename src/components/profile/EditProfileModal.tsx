@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import unknownFace from "../../assets/unknownface.jpg";
+import unknownFace from "../../assets/unknown-face.jpg";
 import type { UserProfileInfo } from "../../types/profile";
 import { updateProfile } from "../../api/profile";
 import {
@@ -324,4 +324,3 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
 }
 
 export default EditProfileModal;
-
