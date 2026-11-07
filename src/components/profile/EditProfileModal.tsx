@@ -13,9 +13,31 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
+function isValidProfileLink(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function EditProfileModal() {
   const isMobile = useIsMobile();
+
+  const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("فرانت‌اند ری‌اکت · عاشق CSS و قهوهٔ تلخ");
+  const [profileLink, setProfileLink] = useState("abc");
+  const [isDisplayNameTouched, setIsDisplayNameTouched] = useState(false);
+  const [isProfileLinkTouched, setIsProfileLinkTouched] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const isDisplayNameInvalid = displayName.trim().length === 0;
+  const isProfileLinkInvalid = !isValidProfileLink(profileLink);
+  const shouldShowDisplayNameError =
+    (isDisplayNameTouched || isSubmitted) && isDisplayNameInvalid;
+  const shouldShowProfileLinkError =
+    (isProfileLinkTouched || isSubmitted) && isProfileLinkInvalid;
 
   return (
     <DialogContent
@@ -36,13 +58,22 @@ function EditProfileModal() {
           </DialogDescription>
         </div>
 
-        <DialogClose className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F3EF] border-0 shadow-none hover:bg-[#F5F3EF]">
+        <DialogClose className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0 bg-[#F5F3EF] shadow-none hover:bg-[#F5F3EF]">
           <X size={20} className="text-[#57534E]" />
         </DialogClose>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-        <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between bg-[#F8F7F4] border border-[#EBE9E4] rounded-[14px] px-[14px] py-3 gap-3">
+      <form id="edit-profile-form"
+          onSubmit={(e) => {
+          e.preventDefault();
+          setIsSubmitted(true);
+          if (isDisplayNameInvalid || isProfileLinkInvalid) {
+            return;
+          }; }}
+        className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+
+          
+        <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between gap-3 rounded-[14px] border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3">
           <div className="flex flex-row items-center gap-3">
             <img
               src={profileImage}
@@ -61,6 +92,7 @@ function EditProfileModal() {
           </div>
 
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             className="text-[13px] font-bold leading-[18px] text-[#D43A0C]"
@@ -77,18 +109,30 @@ function EditProfileModal() {
           <div className="relative">
             <Smile
               size={16}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#B3261E]"
+              className={`absolute right-3 top-1/2 -translate-y-1/2 ${
+                shouldShowDisplayNameError ? "text-[#B3261E]" : "text-[#78716C]"
+              }`}
             />
+
             <Input
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              onBlur={() => setIsDisplayNameTouched(true)}
               placeholder="نام نمایشی"
-              aria-invalid={true}
-              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0"
+              aria-invalid={shouldShowDisplayNameError}
+              className={`h-12 w-full rounded-xl border-[1.5px] ${
+                shouldShowDisplayNameError
+                  ? "border-[#B3261E]"
+                  : "border-[#EBE9E4]"
+              } bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:ring-0`}
             />
           </div>
 
-          <p className="text-[12px] font-normal leading-[18px] text-[#B3261E]">
-            نام نمایشی را وارد کن.
-          </p>
+          {shouldShowDisplayNameError && (
+            <p className="text-[12px] font-normal leading-[18px] text-[#B3261E]">
+              نام نمایشی را وارد کن.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -101,6 +145,7 @@ function EditProfileModal() {
               size={16}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C]"
             />
+
             <Input
               defaultValue="maryam.rz"
               disabled
@@ -136,27 +181,43 @@ function EditProfileModal() {
           <div className="relative">
             <Link
               size={16}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className={`absolute right-3 top-1/2 -translate-y-1/2 ${
+                shouldShowProfileLinkError ? "text-[#B3261E]" : "text-[#78716C]"
+              }`}
             />
+
             <Input
-              defaultValue="abc"
-              aria-invalid={true}
-              className="h-12 w-full rounded-xl border-[1.5px] border-[#B3261E] bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0"
+              value={profileLink}
+              onChange={(e) => setProfileLink(e.target.value)}
+              onBlur={() => setIsProfileLinkTouched(true)}
+              aria-invalid={shouldShowProfileLinkError}
+              className={`h-12 w-full rounded-xl border-[1.5px] ${
+                shouldShowProfileLinkError
+                  ? "border-[#B3261E]"
+                  : "border-[#EBE9E4]"
+              } bg-[#F8F7F4] px-[14px] pr-10 text-[14px] font-normal leading-6 focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:ring-0`}
             />
           </div>
 
-          <p className="text-[12px] font-normal leading-[18px] text-red-500">
-            collegegram.ir/name نشانی معتبر نیست؛ مثلاً https://example.com
-          </p>
+          {shouldShowProfileLinkError && (
+            <p className="text-[12px] font-normal leading-[18px] text-red-500">
+              collegegram.ir/name نشانی معتبر نیست؛ مثلاً https://example.com
+            </p>
+          )}
         </div>
-      </div>
+      </form>
 
-      <div className="flex h-[79px] shrink-0 flex-row justify-start items-center gap-2 border-t border-[#EBE9E4] px-5 pt-[14px] pb-4">
-        <Button className="h-12 w-[130px] rounded-full bg-[#D43A0C] px-6 text-[14px] font-bold leading-5 text-white shadow-[0px_8px_20px_-4px_#D43A0C59] hover:bg-[#D43A0C]">
+      <div className="flex h-[79px] shrink-0 flex-row items-center justify-start gap-2 border-t border-[#EBE9E4] px-5 pb-4 pt-[14px]">
+        <Button
+          type="submit"
+          form="edit-profile-form"
+          className="h-12 w-[130px] rounded-full bg-[#D43A0C] px-6 text-[14px] font-bold leading-5 text-white shadow-[0px_8px_20px_-4px_#D43A0C59] hover:bg-[#D43A0C]"
+        >
           ذخیرهٔ تغییرات
         </Button>
 
         <Button
+          type="button"
           variant="outline"
           className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
         >
