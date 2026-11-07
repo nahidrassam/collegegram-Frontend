@@ -4,7 +4,7 @@ import type {
 import { handleResponse } from "./auth";
 
 export async function userProfileInfo (): Promise<UserProfileInfo> {
-    const response = await fetch("/api/profile", {
+    const response = await fetch("/api/profile-info", {
         method: "GET",
         headers: {
             "Content-Type": "application/json"

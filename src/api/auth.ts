@@ -10,7 +10,7 @@ import type {
   ResetPasswordResponse,
 } from "../types/auth";
 
-async function handleResponse<T>(response: Response): Promise<T> {
+export async function handleResponse<T>(response: Response): Promise<T> {
   let result: T;
 
   try {
