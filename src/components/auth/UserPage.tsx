@@ -1,7 +1,11 @@
+import { UserProfielInfo } from "../shared/UserProfileInfo";
+import EditProfileModal from "../profile/EditProfileModal";
+import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
 import type { UserProfileInfo } from "@/types/profile";
-import { UserProfielInfo } from "../shared/UserProfileInfo";
 import { userProfileInfo } from "@/api/profile";
+
+
 
 export function UserPage() {
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
@@ -32,8 +36,12 @@ export function UserPage() {
   if (!profile) return null;
 
   return (
+
     <div className="relative w-full flex flex-col items-center justify-center md:items-center">
-      <UserProfielInfo profile={profile} />
+      <Dialog>
+        <UserProfielInfo profile={profile} />
+        <EditProfileModal />
+      </Dialog>
     </div>
   );
 }
