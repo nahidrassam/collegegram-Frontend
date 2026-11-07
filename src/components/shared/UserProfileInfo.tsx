@@ -2,8 +2,12 @@
 import { Pencil, Settings2, Share2 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { DialogTrigger } from "@/components/ui/dialog";
+import type { UserProfileInfo } from "@/types/profile";
 
-export function UserProfielInfo() {
+interface Props {
+  profile: UserProfileInfo;
+}
+export function UserProfielInfo({ profile }: Props) {
   const isMobile = useIsMobile();
 
   if (isMobile) {
@@ -11,7 +15,7 @@ export function UserProfielInfo() {
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
         <div className="flex flex-row items-center justify-between">
           <img
-            src="/src/assets/profilepic.jpg"
+            src={profile.profile_pic? profile.profile_pic : "/src/assets/unknownface.jpg"}
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
@@ -23,11 +27,9 @@ export function UserProfielInfo() {
         </div>
 
         <div className="flex flex-col space-y-2">
-          <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
-          <h1 className="text-[20px] font-bold">مریم رضایی</h1>
-          <p className="text-[14px] text-[#57534E]">
-            هنوز بیویی ننوشته ای.
-          </p>
+          <h3 className="text-[13px] text-[#57534E]">@{profile.user_name}</h3>
+          <h1 className="text-[20px] font-bold">{profile.display_name ? profile.display_name : profile.user_name}</h1>
+          <p className="text-[14px] text-[#57534E]">{profile.bio ? profile.bio : "هنوز بیویی ننوشته ای"}</p>
         </div>
 
         <div className="flex flex-row space-x-3">
@@ -54,22 +56,20 @@ export function UserProfielInfo() {
     <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[190px] border-b">
       <div className="flex flex-row space-x-10 items-center">
         <img
-          src="/src/assets/profilepic.jpg"
+          src={profile.profile_pic? profile.profile_pic : "/src/assets/unknownface.jpg"}
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
 
         <div className="space-y-2 w-full max-w-[219px]">
-          <h3 className="text-[13px] text-[#57534E]">@maryam.rz</h3>
-          <h1 className="text-[20px] font-bold">مریم رضایی</h1>
+          <h3 className="text-[13px] text-[#57534E]">@{profile.user_name}</h3>
+          <h1 className="text-[20px] font-bold">{profile.display_name ? profile.display_name : profile.user_name}</h1>
           <ul className="profilInfo">
             <li>۰ پست</li>
             <li>۰ دنبال کننده</li>
             <li>۰ دنبال شده</li>
           </ul>
-          <p className="text-[14px] text-[#57534E]">
-            هنوز بیویی ننوشته ای.
-          </p>
+          <p className="text-[14px] text-[#57534E]">{profile.bio ? profile.bio : "هنوز بیویی ننوشته ای"}</p>
         </div>
       </div>
 
