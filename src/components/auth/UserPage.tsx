@@ -48,10 +48,12 @@ export function UserPage() {
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
         <EditProfileModal
+          profile={profile}
           onSuccess={async () => {
             await refreshProfile();
             setIsEditOpen(false);
           }}
+          onClose={() => setIsEditOpen(false)}
         />
       </Dialog>
     </div>

@@ -1,5 +1,7 @@
-import { useState } from "react";
-import profileImage from "../../assets/profilepic.jpg";
+
+import { useEffect, useRef, useState } from "react";
+import unknownFace from "../../assets/unknownface.jpg";
+import type { UserProfileInfo } from "../../types/profile";
 import { updateProfile } from "../../api/profile";
 import {
   DialogContent,
@@ -13,7 +15,7 @@ import { X, Smile, User, Link } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-
+import { readProfile } from "@/lib/profile";
 
 function isValidProfileLink(value: string) {
   try {
@@ -24,26 +26,55 @@ function isValidProfileLink(value: string) {
   }
 }
 
-type EditProfileModalProps = {
-  onSuccess: () => void;
-};
+  type EditProfileModalProps = {
+      profile: UserProfileInfo;
+      onSuccess: () => void;
+      onClose: () => void;
+  };
 
-function EditProfileModal({ onSuccess }: EditProfileModalProps) {
+function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalProps) {
+  const normalizedProfile = readProfile(profile);
   const isMobile = useIsMobile();
 
-  const [displayName, setDisplayName] = useState("");
-  const [bio, setBio] = useState("فرانت‌اند ری‌اکت · عاشق CSS و قهوهٔ تلخ");
-  const [profileLink, setProfileLink] = useState("abc");
+  const [displayName, setDisplayName] = useState(
+    normalizedProfile.display_name
+  );
+  const [bio, setBio] = useState(normalizedProfile.bio);
+  const [profileLink, setProfileLink] = useState(normalizedProfile.link);
+
   const [isDisplayNameTouched, setIsDisplayNameTouched] = useState(false);
   const [isProfileLinkTouched, setIsProfileLinkTouched] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [profilePic, setProfilePic] = useState<File | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [imagePreview, setImagePreview] = useState(
+    normalizedProfile.profile_pic || unknownFace
+  );
+
+  useEffect(() => {
+    if (!profilePic) {
+      setImagePreview(normalizedProfile.profile_pic || unknownFace);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(profilePic);
+    setImagePreview(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [profilePic, normalizedProfile.profile_pic]);
 
   const isDisplayNameInvalid = displayName.trim().length === 0;
   const isProfileLinkInvalid = !isValidProfileLink(profileLink);
+
   const shouldShowDisplayNameError =
     (isDisplayNameTouched || isSubmitted) && isDisplayNameInvalid;
+
   const shouldShowProfileLinkError =
     (isProfileLinkTouched || isSubmitted) && isProfileLinkInvalid;
 
@@ -71,7 +102,8 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
         </DialogClose>
       </div>
 
-      <form id="edit-profile-form"
+      <form
+        id="edit-profile-form"
         onSubmit={async (e) => {
           e.preventDefault();
           setIsSubmitted(true);
@@ -81,17 +113,18 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
             return;
           }
 
-          const profileData = {
+          const requestData = {
             display_name: displayName,
             bio: bio,
             link: profileLink,
+            profile_pic: profilePic ?? undefined,
           };
 
           setIsLoading(true);
 
           try {
-              await updateProfile(profileData);
-              onSuccess();
+            await updateProfile(requestData);
+            onSuccess();
           } catch (error) {
             setErrorMessage(
               error instanceof Error
@@ -102,19 +135,16 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
             setIsLoading(false);
           }
         }}
-        className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+        className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4"
+      >
+        {errorMessage && (
+          <p className="text-sm text-red-600">{errorMessage}</p>
+        )}
 
-         {errorMessage && (
-            <p className="text-sm text-red-600">
-              {errorMessage}
-            </p>
-          )}
-
-          
         <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between gap-3 rounded-[14px] border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3">
           <div className="flex flex-row items-center gap-3">
             <img
-              src={profileImage}
+              src={imagePreview}
               alt="Profile"
               className="h-14 w-14 rounded-full object-cover"
             />
@@ -129,7 +159,22 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
             </div>
           </div>
 
+          <input
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+
+              if (file) {
+                setProfilePic(file);
+              }
+            }}
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          />
+
           <Button
+            onClick={() => fileInputRef.current?.click()}
             type="button"
             variant="ghost"
             size="sm"
@@ -148,7 +193,9 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
             <Smile
               size={16}
               className={`absolute right-3 top-1/2 -translate-y-1/2 ${
-                shouldShowDisplayNameError ? "text-[#B3261E]" : "text-[#78716C]"
+                shouldShowDisplayNameError
+                  ? "text-[#B3261E]"
+                  : "text-[#78716C]"
               }`}
             />
 
@@ -185,7 +232,7 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
             />
 
             <Input
-              defaultValue="maryam.rz"
+              defaultValue={normalizedProfile.user_name}
               disabled
               className="h-12 w-full rounded-xl border border-[#EBE9E4] bg-[#EFEDE8] px-[14px] pr-10 text-[14px] font-normal leading-6 text-[#78716C]"
             />
@@ -198,7 +245,9 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <label className="text-[13px] font-semibold leading-5">بیو</label>
+            <label className="text-[13px] font-semibold leading-5">
+              بیو
+            </label>
 
             <p className="text-[12px] font-normal leading-[18px] text-[#78716C]">
               {bio.length.toLocaleString("fa-IR")} از ۱۵۰
@@ -214,13 +263,17 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold leading-5">لینک</label>
+          <label className="text-[13px] font-semibold leading-5">
+            لینک
+          </label>
 
           <div className="relative">
             <Link
               size={16}
               className={`absolute right-3 top-1/2 -translate-y-1/2 ${
-                shouldShowProfileLinkError ? "text-[#B3261E]" : "text-[#78716C]"
+                shouldShowProfileLinkError
+                  ? "text-[#B3261E]"
+                  : "text-[#78716C]"
               }`}
             />
 
@@ -256,15 +309,19 @@ function EditProfileModal({ onSuccess }: EditProfileModalProps) {
         </Button>
 
         <Button
-          type="button"
-          variant="outline"
-          className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
+        type="button"
+        variant="outline"
+        disabled={isLoading}
+        onClick={onClose}
+        className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
         >
-          انصراف
+        انصراف
         </Button>
+   
       </div>
     </DialogContent>
   );
 }
 
 export default EditProfileModal;
+
