@@ -34,7 +34,7 @@ export function PostContainer({ posts }: Props) {
 
   return (
     <section className="flex flex-1 flex-col">
-      <div className="flex flex-row w-full max-w-[698px] justify-around space-x-2 py-4">
+      <div className="flex flex-row w- max-w-[698px] justify-around space-x-2 py-4">
         <a
           href="#"
           className="flex flex-row space-x-2 text-[#78716C] text-[13px]"

@@ -49,5 +49,5 @@ export async function updateProfile(
     body: formData,
   });
 
-  return handleResponse<UpdateProfileResponse>(response);
+  return handleResponse<UserProfileInfo>(response);
 }

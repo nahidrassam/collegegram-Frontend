@@ -2,7 +2,7 @@ import { UserProfielInfo } from "../shared/UserProfileInfo";
 import EditProfileModal from "../profile/EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import type { UserProfileInfo, PostsInfo } from "@/types/profile";
+import type { UserProfileInfo } from "@/types/profile";
 import { userProfileInfo } from "@/api/profile";
 import { PostContainer } from "../shared/PostsContaner";
 
@@ -46,7 +46,7 @@ export function UserPage() {
   if (!profile) return null;
 
   return (
-    <div className="relative w-full flex flex-col items-center justify-center md:items-center">
+    <div className="relative w-full flex flex-col">
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
         <EditProfileModal

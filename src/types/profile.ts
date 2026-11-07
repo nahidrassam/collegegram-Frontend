@@ -30,6 +30,6 @@ export interface UpdateProfileResponse {
 }
 
 export interface PostsInfo {
-    exist_post: boolean;
-    num_of_posts: number;
+  exist_post: boolean;
+  num_of_posts: number;
 }
