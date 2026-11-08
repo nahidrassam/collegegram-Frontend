@@ -2,8 +2,8 @@ import { UserProfielInfo } from "../shared/UserProfileInfo";
 import EditProfileModal from "../profile/EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import type { UserProfileInfo } from "@/types/profile";
-import { userProfileInfo } from "@/api/profile";
+import type { UserProfileInfo, PostsInfo } from "@/types/profile";
+import { userProfileInfo, getPosts } from "@/api/profile";
 import { PostContainer } from "../shared/PostsContaner";
 
 export function UserPage() {
@@ -11,7 +11,7 @@ export function UserPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [post, setPost] = useState<PostsInfo | null>(null)
+  const [post, setPost] = useState<PostsInfo | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -26,10 +26,20 @@ export function UserPage() {
       .finally(() => {
         if (!ignore) setLoading(false);
       });
-
     return () => {
       ignore = true;
     };
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+
+   getPosts()
+    .then((data) => { if (!ignore) setPost(data); })
+    .catch(() => { if (!ignore) setPost({
+      success: false, message: "", data: [], pagination: { page: 1, limit: 0 },
+    }); });
+  return () => { ignore = true; };
   }, []);
 
   const refreshProfile = async () => {
@@ -44,9 +54,8 @@ export function UserPage() {
   if (loading) return <p className="p-8">در حال بارگذاری...</p>;
   if (error) return <p className="p-8 text-red-600">{error}</p>;
   if (!profile) return null;
-
   return (
-    <div className="relative w-full flex flex-col">
+    <div className="relative w-full flex flex-1 flex-col">
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
         <EditProfileModal
@@ -57,7 +66,7 @@ export function UserPage() {
           }}
           onClose={() => setIsEditOpen(false)}
         />
-        <PostContainer posts= {post}/>
+        <PostContainer posts={post} />
       </Dialog>
     </div>
   );

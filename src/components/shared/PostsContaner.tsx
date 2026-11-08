@@ -3,12 +3,12 @@ import ButtonComponent from "./ButtonComponent";
 import type { PostsInfo } from "@/types/profile";
 
 interface Props {
-  posts: PostsInfo;
+  posts: PostsInfo | null;
 }
 
 export function PostContainer({ posts }: Props) {
   const renderPosts = function () {
-    if (posts.exist_post) {
+    if (!posts || posts.data.length === 0) {
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <Image className="text-[#57534E]" />
@@ -17,18 +17,28 @@ export function PostContainer({ posts }: Props) {
             اولین پستت را بساز، یک عکس از میز کار کافی است
           </p>
           <ButtonComponent
-            onClick={() => console.log("cliched")}
+            onClick={() => console.log("clicked")}
             title="ساخت اولین پست"
             isdisable={false}
           />
         </div>
       );
     } else {
-        return (
-            <div>
-
-            </div>
-        )
+      return (
+        <div className="grid grid-cols-3 gap-3">
+          {posts.data.map((post) => {
+            const cover = post.media[0]?.image_url;
+            return cover ? (
+              <img
+                key={post.id}
+                src={cover}
+                alt={post.caption}
+                className="aspect-square w-full object-cover"
+              />
+            ) : null;
+          })}
+        </div>
+      );
     }
   };
 
@@ -57,9 +67,7 @@ export function PostContainer({ posts }: Props) {
           <label>تگ شده</label>
         </a>
       </div>
-      <div className="grid grid-cols-3 items-center justify-center gap-3">
-        
-      </div>
+      {renderPosts()}
     </section>
   );
 }
