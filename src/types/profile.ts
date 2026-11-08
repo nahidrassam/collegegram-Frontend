@@ -10,11 +10,10 @@ export interface UserProfileInfo {
   message: string;
   profile: {
     userName: string;
-    rest?: ProfileFields; 
-    newProfile?: ProfileFields; 
+    rest?: ProfileFields;
+    newProfile?: ProfileFields;
   };
 }
-
 
 export interface UpdateProfileRequest {
   display_name: string;
@@ -29,7 +28,40 @@ export interface UpdateProfileResponse {
   profileInfo: ProfileFields;
 }
 
+interface MediaInfo {
+  id: number;
+  post_id: number;
+  image_url: string;
+  position: number;
+}
+
+interface Hashtags {
+  post_id: number;
+  hashtag_id: number;
+  hashtag: {
+    id: number;
+    name: string;
+  };
+}
+
+interface PostDetails {
+  id: number;
+  user_id: number;
+  caption: string;
+  is_close_friends: boolean;
+  comments_disabled: boolean;
+  created_at: string;
+  updated_at: string;
+  media: MediaInfo[];
+  hashtags: Hashtags[];
+}
+
 export interface PostsInfo {
-  exist_post: boolean;
-  num_of_posts: number;
+  success: boolean;
+  message: string;
+  data: PostDetails[];
+  pagination: {
+    page: number;
+    limit: number;
+  };
 }
