@@ -3,12 +3,12 @@ import ButtonComponent from "./ButtonComponent";
 import type { PostsInfo } from "@/types/profile";
 
 interface Props {
-  posts: PostsInfo;
+  posts: PostsInfo | null;
 }
 
 export function PostContainer({ posts }: Props) {
   const renderPosts = function () {
-    if (posts.data.length === 0) {
+    if (!posts || posts.data.length === 0) {
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-3">
           <Image className="text-[#57534E]" />
