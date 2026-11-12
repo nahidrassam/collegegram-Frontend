@@ -35,3 +35,9 @@ export interface SizeStepProps {
   setCurrentSlide: Dispatch<SetStateAction<number>>;
   onNext: () => void;
 }
+
+
+export interface MediaStepProps {
+  selectedImages: File[];
+  setSelectedImages: Dispatch<SetStateAction<File[]>>;
+}
