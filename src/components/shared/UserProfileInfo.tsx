@@ -35,7 +35,7 @@ export function UserProfielInfo({ profile }: Props) {
             {bio ? bio : "هنوز بیویی ننوشته ای"}
           </p>
           <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
-            <Link className="w-[13px]" stroke-width="3" />
+            {link? <Link className="w-[13px]" stroke-width="3" /> : ""}
             <a href="#">{link ? link : ""}</a>
           </div>
         </div>
@@ -81,7 +81,7 @@ export function UserProfielInfo({ profile }: Props) {
             {bio ? bio : "هنوز بیویی ننوشته ای"}
           </p>
           <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
-            <Link className="w-[13px]" stroke-width="3" />
+            {link? <Link className="w-[13px]" stroke-width="3" /> : ""}
             <a href="#">{link ? link : ""}</a>
           </div>
         </div>

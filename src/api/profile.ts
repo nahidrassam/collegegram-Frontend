@@ -5,45 +5,44 @@ import type {
   PostsInfo,
 } from "../types/profile";
 
-import { handleResponse } from "./auth";
-
-export async function userProfileInfo(): Promise<UserProfileInfo> {
-  const token = document.cookie
+const getTocken = function () {
+  return document.cookie
     .split("; ")
     .find((item) => item.startsWith("token="))
     ?.split("=")[1];
+};
+
+import { handleResponse } from "./auth";
+
+export async function userProfileInfo(): Promise<UserProfileInfo> {
 
   const response = await fetch("/api/profile", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getTocken()}`,
     },
   });
 
   return handleResponse<UserProfileInfo>(response);
 }
 
-export async function getPosts():Promise<PostsInfo> {
-    const token = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("token="))
-    ?.split("=")[1];
+export async function getPosts(): Promise<PostsInfo> {
+  
 
-    const response = await fetch("/api/users/me/posts", {
+  const response = await fetch("/api/users/me/posts", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getTocken()}`,
     },
   });
 
   return handleResponse<PostsInfo>(response);
-
 }
 
 export async function updateProfile(
-  data: UpdateProfileRequest
+  data: UpdateProfileRequest,
 ): Promise<UserProfileInfo> {
   const formData = new FormData();
 
@@ -55,15 +54,10 @@ export async function updateProfile(
     formData.append("profile_pic", data.profile_pic);
   }
 
-  const token = document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("token="))
-    ?.split("=")[1];
-
   const response = await fetch("/api/profile", {
     method: "PUT",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getTocken()}`,
     },
     body: formData,
   });
