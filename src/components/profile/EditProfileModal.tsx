@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import unknownFace from "../../assets/unknown-face.jpg";
 import type { UserProfileInfo } from "../../types/profile";
@@ -26,18 +25,22 @@ function isValidProfileLink(value: string) {
   }
 }
 
-  type EditProfileModalProps = {
-      profile: UserProfileInfo;
-      onSuccess: () => void;
-      onClose: () => void;
-  };
+type EditProfileModalProps = {
+  profile: UserProfileInfo;
+  onSuccess: () => void;
+  onClose: () => void;
+};
 
-function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalProps) {
+function EditProfileModal({
+  profile,
+  onSuccess,
+  onClose,
+}: EditProfileModalProps) {
   const normalizedProfile = readProfile(profile);
   const isMobile = useIsMobile();
 
   const [displayName, setDisplayName] = useState(
-    normalizedProfile.display_name
+    normalizedProfile.display_name,
   );
   const [bio, setBio] = useState(normalizedProfile.bio);
   const [profileLink, setProfileLink] = useState(normalizedProfile.link);
@@ -52,7 +55,7 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [imagePreview, setImagePreview] = useState(
-    normalizedProfile.profile_pic || unknownFace
+    normalizedProfile.profile_pic || unknownFace,
   );
 
   useEffect(() => {
@@ -129,7 +132,7 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
             setErrorMessage(
               error instanceof Error
                 ? error.message
-                : "ذخیره اطلاعات ناموفق بود"
+                : "ذخیره اطلاعات ناموفق بود",
             );
           } finally {
             setIsLoading(false);
@@ -137,9 +140,7 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
         }}
         className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4"
       >
-        {errorMessage && (
-          <p className="text-sm text-red-600">{errorMessage}</p>
-        )}
+        {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
 
         <div className="flex h-[82px] shrink-0 w-full flex-row items-center justify-between gap-3 rounded-[14px] border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3">
           <div className="flex flex-row items-center gap-3">
@@ -193,9 +194,7 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
             <Smile
               size={16}
               className={`absolute right-3 top-1/2 -translate-y-1/2 ${
-                shouldShowDisplayNameError
-                  ? "text-[#B3261E]"
-                  : "text-[#78716C]"
+                shouldShowDisplayNameError ? "text-[#B3261E]" : "text-[#78716C]"
               }`}
             />
 
@@ -245,9 +244,7 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <label className="text-[13px] font-semibold leading-5">
-              بیو
-            </label>
+            <label className="text-[13px] font-semibold leading-5">بیو</label>
 
             <p className="text-[12px] font-normal leading-[18px] text-[#78716C]">
               {bio.length.toLocaleString("fa-IR")} از ۱۵۰
@@ -263,17 +260,13 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold leading-5">
-            لینک
-          </label>
+          <label className="text-[13px] font-semibold leading-5">لینک</label>
 
           <div className="relative">
             <Link
               size={16}
               className={`absolute right-3 top-1/2 -translate-y-1/2 ${
-                shouldShowProfileLinkError
-                  ? "text-[#B3261E]"
-                  : "text-[#78716C]"
+                shouldShowProfileLinkError ? "text-[#B3261E]" : "text-[#78716C]"
               }`}
             />
 
@@ -309,15 +302,14 @@ function EditProfileModal({ profile, onSuccess ,  onClose }: EditProfileModalPro
         </Button>
 
         <Button
-        type="button"
-        variant="outline"
-        disabled={isLoading}
-        onClick={onClose}
-        className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
+          type="button"
+          variant="outline"
+          disabled={isLoading}
+          onClick={onClose}
+          className="h-12 w-[91px] rounded-full border border-[#E6E2DC] bg-white px-6 text-[14px] font-bold leading-5"
         >
-        انصراف
+          انصراف
         </Button>
-   
       </div>
     </DialogContent>
   );
