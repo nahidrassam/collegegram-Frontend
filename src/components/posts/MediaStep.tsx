@@ -20,13 +20,34 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
     };
   }, [selectedImages]);
 
+  function handleAddImages(files: File[]) {
+    const imageFiles = files.filter((file) =>
+      file.type.startsWith("image/")
+    );
 
-  
+    const remainingSlots = 10 - selectedImages.length;
+    const newFiles = imageFiles.slice(0, remainingSlots);
+
+    setSelectedImages((previousImages) => [
+      ...previousImages,
+      ...newFiles,
+    ]);
+
+    if (imageFiles.length !== files.length) {
+      setError("فقط فایل‌های تصویری قابل انتخاب هستند.");
+    } else if (imageFiles.length > remainingSlots) {
+      setError("حداکثر می‌توانید ۱۰ تصویر انتخاب کنید.");
+    } else {
+      setError("");
+    }
+  }
 
   function handleRemoveImage(index: number) {
     setSelectedImages((previousImages) =>
       previousImages.filter((file, i) => i !== index)
     );
+
+    setError("");
 
     if (index === activeImageIndex) {
       setActiveImageIndex(0);
@@ -44,20 +65,12 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
         ref={fileInputRef}
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
-          const imageFiles = files.filter((file) =>
-            file.type.startsWith("image/")
-          );
-
-          setSelectedImages((previousImages) => {
-            const remainingSlots = 10 - previousImages.length;
-            const newFiles = imageFiles.slice(0, remainingSlots);
-
-            return [...previousImages, ...newFiles];
-          });
-
+          handleAddImages(files);
           event.target.value = "";
         }}
       />
+
+      {error && <p className="text-red-500">{error}</p>}
 
       <button
         type="button"
