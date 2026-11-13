@@ -1,4 +1,4 @@
-import type { SizeStepProps } from "@/types/newpost";
+import type { SizeStepProps, SlideEdit } from "@/types/newpost";
 import { useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
 
@@ -6,12 +6,30 @@ function SizeStep({
   selectedImages,
   currentSlide,
   setCurrentSlide,
+  slideEdits,
+  setSlideEdits,
 }: SizeStepProps) {
+  const defaultSlideEdit: SlideEdit = {
+    crop: { x: 0, y: 0 },
+    zoom: 1,
+    rotation: 0,
+    aspectRatio: 1,
+    croppedAreaPixels: null,
+  };
+
   const [thumbnailUrls, setThumbnailUrls] = useState<string[]>([]);
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [aspectRatio, setAspectRatio] = useState(1);
-  const [rotation, setRotation] = useState(0);
+
+  const currentSlideEdit = slideEdits[currentSlide] ?? defaultSlideEdit;
+
+  function updateCurrentSlideEdit(updates: Partial<SlideEdit>) {
+    setSlideEdits((prev) => ({
+      ...prev,
+      [currentSlide]: {
+        ...(prev[currentSlide] ?? defaultSlideEdit),
+        ...updates,
+      },
+    }));
+  }
 
   useEffect(() => {
     const urls = selectedImages.map((image) => URL.createObjectURL(image));
@@ -24,19 +42,23 @@ function SizeStep({
   }, [selectedImages]);
 
   function handleReset() {
-    setCrop({ x: 0, y: 0 });
-    setZoom(1);
-    setRotation(0);
-    setAspectRatio(1);
+    updateCurrentSlideEdit({
+      crop: { x: 0, y: 0 },
+      zoom: 1,
+      rotation: 0,
+      aspectRatio: 1,
+      croppedAreaPixels: null,
+    });
   }
 
   function handleRotate() {
-    setRotation((prev) => (prev + 90) % 360);
+    updateCurrentSlideEdit({
+      rotation: (currentSlideEdit.rotation + 90) % 360,
+    });
   }
 
   return (
     <div className="size-step">
-      {/* leftside */}
       <div className="size-controls">
         <div className="aspect-section">
           <div className="aspect-header">
@@ -46,9 +68,9 @@ function SizeStep({
           <div className="aspect-options">
             <button
               type="button"
-              onClick={() => setAspectRatio(4 / 5)}
+              onClick={() => updateCurrentSlideEdit({ aspectRatio: 4 / 5 })}
               className={`aspect-button portrait-button ${
-                aspectRatio === 4 / 5 ? "aspect-active" : ""
+                currentSlideEdit.aspectRatio === 4 / 5 ? "aspect-active" : ""
               }`}
             >
               ۴:۵ · عمودی
@@ -56,9 +78,9 @@ function SizeStep({
 
             <button
               type="button"
-              onClick={() => setAspectRatio(1)}
+              onClick={() => updateCurrentSlideEdit({ aspectRatio: 1 })}
               className={`aspect-button square-button ${
-                aspectRatio === 1 ? "aspect-active" : ""
+                currentSlideEdit.aspectRatio === 1 ? "aspect-active" : ""
               }`}
             >
               ۱:۱ · مربع
@@ -68,8 +90,11 @@ function SizeStep({
 
         <div className="zoom-section">
           <div className="zoom-header">
-            <span className="zoom-value">{Math.round(zoom * 100)}%</span>
             <h2 className="zoom-title">بزرگ‌نمایی</h2>
+
+            <span className="zoom-value">
+              {Math.round(currentSlideEdit.zoom * 100)}%
+            </span>
           </div>
 
           <input
@@ -77,8 +102,12 @@ function SizeStep({
             min={1}
             max={3}
             step={0.1}
-            value={zoom}
-            onChange={(event) => setZoom(Number(event.target.value))}
+            value={currentSlideEdit.zoom}
+            onChange={(event) =>
+              updateCurrentSlideEdit({
+                zoom: Number(event.target.value),
+              })
+            }
             className="zoom-slider"
             aria-label="بزرگ‌نمایی تصویر"
           />
@@ -86,6 +115,7 @@ function SizeStep({
 
         <div className="drag-tip">
           <span className="move-icon">✥</span>
+
           <p>
             بعد از بزرگ‌نمایی، تصویر را داخل کادر بکش تا جای دلخواه دیده شود.
           </p>
@@ -109,24 +139,36 @@ function SizeStep({
         </div>
       </div>
 
-      {/* Right Side */}
       <div className="size-stage">
         <div className="crop-container">
           {thumbnailUrls[currentSlide] && (
             <Cropper
+              showGrid={true}
+              key={currentSlide}
               image={thumbnailUrls[currentSlide]}
-              crop={crop}
-              zoom={zoom}
-              rotation={rotation}
-              aspect={aspectRatio}
-              onCropChange={setCrop}
-              onZoomChange={setZoom}
-              onRotationChange={setRotation}
+              crop={currentSlideEdit.crop}
+              zoom={currentSlideEdit.zoom}
+              rotation={currentSlideEdit.rotation}
+              aspect={currentSlideEdit.aspectRatio}
+              onCropChange={(crop) => updateCurrentSlideEdit({ crop })}
+              onZoomChange={(zoom) => updateCurrentSlideEdit({ zoom })}
+              onRotationChange={(rotation) =>
+                updateCurrentSlideEdit({ rotation })
+              }
+              onCropComplete={(_, croppedAreaPixels) =>
+                updateCurrentSlideEdit({ croppedAreaPixels })
+              }
             />
           )}
         </div>
 
         <div className="thumbnail-list">
+          <button
+            type="button"
+            className="thumbnail-add"
+            aria-label="افزودن تصویر"
+          />
+
           {thumbnailUrls.map((imageUrl, index) => (
             <button
               key={index}
