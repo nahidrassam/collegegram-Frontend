@@ -586,4 +586,35 @@
       flex: 0 0 36px;
     }
   }
+
+  /* Media Step */
+
+  .media-step-container {
+      @apply flex flex-col items-center justify-center w-full h-full bg-white rounded-xl p-6;
+    }
+
+    .media-dropzone {
+      @apply flex flex-col items-center justify-center border-2 border-dashed border-[#A8A29E] rounded-xl p-12 text-center w-full max-w-lg cursor-pointer bg-[#F8F7F4] hover:border-[#D43A0C] transition-colors;
+    }
+
+    .media-preview-stage {
+      @apply relative flex flex-col w-full h-[400px] bg-black rounded-xl overflow-hidden items-center justify-center;
+    }
+
+    .media-thumbnail-list {
+      @apply flex flex-row items-center gap-2 overflow-x-auto w-full py-2 mt-4;
+    }
+
+    .media-thumbnail-item {
+      @apply relative w-20 h-20 rounded-xl overflow-hidden cursor-pointer border-2 border-transparent flex-shrink-0;
+    }
+
+    .media-thumbnail-active {
+      @apply border-[#D43A0C];
+    }
+
+    .media-add-btn {
+      @apply flex items-center justify-center w-20 h-20 shrink-0 rounded-xl border-2 border-dashed border-[#A8A29E] text-zinc-500 hover:border-[#D43A0C] hover:text-[#D43A0C] transition-colors bg-[#F8F7F4];
+    }
+    
 }

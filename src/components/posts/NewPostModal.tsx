@@ -1,3 +1,4 @@
+
 import type {
   NewPostModalProps,
   NewPostStep,
@@ -6,11 +7,10 @@ import type {
 } from "@/types/newpost";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import SizeStep from "./SizeStep";
-// import MediaStep from "./MediaStep";
-// import DescriptionStep from "./DescriptionStep";
+import MediaStep from "./MediaStep";
 
 import { getCroppedImage } from "@/utils/cropImage";
 
@@ -78,7 +78,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         );
 
         setEditedImages(croppedImages);
-
         setCurrentStep("description");
       } catch (error) {
         console.error("Failed to crop images:", error);
@@ -110,7 +109,11 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               type="button"
               className="continue-button"
               onClick={handleNextStep}
-              disabled={isCropping || currentStep === "description"}
+              disabled={
+                isCropping ||
+                currentStep === "description" ||
+                (currentStep === "media" && selectedImages.length === 0)
+              }
             >
               {isCropping ? "در حال برش..." : "ادامه"}
             </button>
@@ -231,8 +234,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         )}
 
         {/* Step content */}
-        {/* Step Content
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {currentStep === "media" ? (
             <MediaStep
               selectedImages={selectedImages}
@@ -246,26 +248,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               slideEdits={slideEdits}
               setSlideEdits={setSlideEdits}
             />
-          ) : (
-            <DescriptionStep
-              editedImages={editedImages}
-            />
-          )}
-        </div> */}
-
-        {
-          currentStep === "media" ? null : currentStep === "size" ? (
-            <SizeStep
-              selectedImages={selectedImages}
-              currentSlide={currentSlide}
-              setCurrentSlide={setCurrentSlide}
-              slideEdits={slideEdits}
-              setSlideEdits={setSlideEdits}
-            />
-          ) : null
-          // <MediaStep />
-          // <DescriptionStep />
-        }
+          ) : null}
+        </div>
       </DialogContent>
     </Dialog>
   );
