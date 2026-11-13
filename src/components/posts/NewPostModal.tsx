@@ -2,25 +2,98 @@ import type {
   NewPostModalProps,
   NewPostStep,
   EditedImage,
+  SlideEdit,
 } from "@/types/newpost";
+
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import SizeStep from "./SizeStep";
 // import MediaStep from "./MediaStep";
 // import DescriptionStep from "./DescriptionStep";
+
+import { getCroppedImage } from "@/utils/cropImage";
+
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
-  const [currentStep, setCurrentStep] = useState<NewPostStep>("size");
-  const [selectedImages] = useState<File[]>([]);
+  const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
+
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+
   const [editedImages, setEditedImages] = useState<EditedImage[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [slideEdits, setSlideEdits] = useState<Record<number, SlideEdit>>({});
 
-  function handleNextStep() {
+  const [isCropping, setIsCropping] = useState(false);
+  const [cropError, setCropError] = useState("");
+
+  const defaultSlideEdit: SlideEdit = {
+    crop: { x: 0, y: 0 },
+    zoom: 1,
+    rotation: 0,
+    aspectRatio: 1,
+    croppedAreaPixels: null,
+  };
+
+  async function handleNextStep() {
+    if (isCropping) return;
+
     if (currentStep === "media") {
       setCurrentStep("size");
-    } else if (currentStep === "size") {
-      setCurrentStep("description");
+      return;
+    }
+
+    if (currentStep === "size") {
+      if (selectedImages.length === 0) {
+        setCropError("ابتدا حداقل یک تصویر انتخاب کن.");
+        return;
+      }
+
+      setIsCropping(true);
+      setCropError("");
+
+      try {
+        const croppedImages = await Promise.all(
+          selectedImages.map(async (image, index) => {
+            const edit = slideEdits[index] ?? defaultSlideEdit;
+
+            if (!edit.croppedAreaPixels) {
+              throw new Error(`Crop area for slide ${index + 1} is not ready`);
+            }
+
+            const croppedFile = await getCroppedImage(
+              image,
+              edit.croppedAreaPixels,
+              edit.rotation,
+            );
+
+            return {
+              file: croppedFile,
+              zoom: edit.zoom,
+              positionX: edit.crop.x,
+              positionY: edit.crop.y,
+              aspectRatio: edit.aspectRatio === 4 / 5 ? "4:5" : "1:1",
+              rotation: edit.rotation,
+            };
+          }),
+        );
+
+        setEditedImages(croppedImages);
+
+        setCurrentStep("description");
+      } catch (error) {
+        console.error("Failed to crop images:", error);
+
+        setCropError(
+          error instanceof Error
+            ? error.message
+            : "برش تصاویر با خطا مواجه شد.",
+        );
+      } finally {
+        setIsCropping(false);
+      }
     }
   }
+
   return (
     <Dialog
       open={isOpen}
@@ -37,11 +110,13 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               type="button"
               className="continue-button"
               onClick={handleNextStep}
+              disabled={isCropping || currentStep === "description"}
             >
-              ادامه
+              {isCropping ? "در حال برش..." : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
+
             <div className="studio-title">
               <h2>پست تازه</h2>
               <p>
@@ -49,7 +124,22 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
                 ذخیره خودکار در پیش‌نویس
               </p>
             </div>
-            <span className="header-chevron">›</span>
+
+            <button
+              type="button"
+              className="header-chevron"
+              onClick={() => {
+                if (currentStep === "description") {
+                  setCurrentStep("size");
+                } else if (currentStep === "size") {
+                  setCurrentStep("media");
+                }
+              }}
+              aria-label="بازگشت به مرحله قبل"
+            >
+              ›
+            </button>
+
             <button
               type="button"
               className="header-close"
@@ -59,13 +149,29 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               ×
             </button>
           </div>
+
           <div className="stepper">
             {/* MediaStep */}
             <div className="step-item">
-              <div className="step-bar completed-bar" />
-              <div className="step-label completed-label">
-                <span>انتخاب تصویر</span>
-                <span className="step-check">✓</span>
+              <div
+                className={`step-bar ${
+                  currentStep === "media"
+                    ? "current-bar"
+                    : currentStep === "size" || currentStep === "description"
+                      ? "completed-bar"
+                      : "future-bar"
+                }`}
+              />
+
+              <div
+                className={`step-label ${
+                  currentStep === "media" ? "current-label" : "completed-label"
+                }`}
+              >
+                انتخاب تصویر
+                {currentStep !== "media" && (
+                  <span className="step-check">✓</span>
+                )}
               </div>
             </div>
 
@@ -80,9 +186,14 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
                       : "future-bar"
                 }`}
               />
+
               <div
                 className={`step-label ${
-                  currentStep === "size" ? "current-label" : "completed-label"
+                  currentStep === "size"
+                    ? "current-label"
+                    : currentStep === "description"
+                      ? "completed-label"
+                      : "future-label"
                 }`}
               >
                 اندازه
@@ -99,6 +210,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
                   currentStep === "description" ? "current-bar" : "future-bar"
                 }`}
               />
+
               <div
                 className={`step-label ${
                   currentStep === "description"
@@ -112,29 +224,48 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </div>
         </div>
 
-        {/* {currentStep === "media" ? (
-          <MediaStep />
-        ) : currentStep === "size" ? (
-          <SizeStep
-            selectedImages={selectedImages}
-            editedImages={editedImages}
-            setEditedImages={setEditedImages}
-            currentSlide={currentSlide}
-            setCurrentSlide={setCurrentSlide}
-            onNext={handleNextStep}
-          />
-        ) : (
-          <DescriptionStep />
-        )} */}
+        {cropError && (
+          <p role="alert" className="px-4 py-2 text-sm text-red-600">
+            {cropError}
+          </p>
+        )}
 
-        <SizeStep
-          selectedImages={selectedImages}
-          editedImages={editedImages}
-          setEditedImages={setEditedImages}
-          currentSlide={currentSlide}
-          setCurrentSlide={setCurrentSlide}
-          onNext={handleNextStep}
-        />
+        {/* Step content */}
+        {/* Step Content
+        <div className="flex-1 overflow-y-auto">
+          {currentStep === "media" ? (
+            <MediaStep
+              selectedImages={selectedImages}
+              setSelectedImages={setSelectedImages}
+            />
+          ) : currentStep === "size" ? (
+            <SizeStep
+              selectedImages={selectedImages}
+              currentSlide={currentSlide}
+              setCurrentSlide={setCurrentSlide}
+              slideEdits={slideEdits}
+              setSlideEdits={setSlideEdits}
+            />
+          ) : (
+            <DescriptionStep
+              editedImages={editedImages}
+            />
+          )}
+        </div> */}
+
+        {
+          currentStep === "media" ? null : currentStep === "size" ? (
+            <SizeStep
+              selectedImages={selectedImages}
+              currentSlide={currentSlide}
+              setCurrentSlide={setCurrentSlide}
+              slideEdits={slideEdits}
+              setSlideEdits={setSlideEdits}
+            />
+          ) : null
+          // <MediaStep />
+          // <DescriptionStep />
+        }
       </DialogContent>
     </Dialog>
   );

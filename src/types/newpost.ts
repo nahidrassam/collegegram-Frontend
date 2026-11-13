@@ -1,4 +1,5 @@
 import type { ReactNode, Dispatch, SetStateAction } from "react";
+import type { Area } from "react-easy-crop";
 
 export interface NewPostModalProps {
   isOpen: boolean;
@@ -23,17 +24,25 @@ export interface EditedImage {
   positionX: number;
   positionY: number;
   aspectRatio: string;
+  rotation?: number;
 }
 
 export type NewPostStep = "media" | "size" | "description";
 
+export type SlideEdit = {
+  crop: { x: number; y: number };
+  zoom: number;
+  rotation: number;
+  aspectRatio: number;
+  croppedAreaPixels: Area | null;
+};
+
 export interface SizeStepProps {
   selectedImages: File[];
-  editedImages: EditedImage[];
-  setEditedImages: Dispatch<SetStateAction<EditedImage[]>>;
   currentSlide: number;
   setCurrentSlide: Dispatch<SetStateAction<number>>;
-  onNext: () => void;
+  slideEdits: Record<number, SlideEdit>;
+  setSlideEdits: Dispatch<SetStateAction<Record<number, SlideEdit>>>;
 }
 
 

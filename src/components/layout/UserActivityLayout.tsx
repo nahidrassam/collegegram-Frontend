@@ -17,7 +17,7 @@ export function UserActivityLayout() {
             <div className="relative flex min-h-dvh w-full flex-col bg-white pb-20">
               <Navbar />
               <main className="flex flex-1 flex-col">
-                <Outlet  context={{ openModal }}/>
+                <Outlet context={{ openModal }} />
               </main>
               <BottomNavigation />
             </div>
@@ -28,7 +28,7 @@ export function UserActivityLayout() {
           <SidebarProvider className="h-svh justify-center gap-10 bg-white">
             <AppSidebar onCreatePost={openModal} />
             <main className="flex flex-col py-5 min-w-0 max-w-[698px] flex-1">
-              <Outlet  context={{ openModal }}/>
+              <Outlet context={{ openModal }} />
             </main>
           </SidebarProvider>
         );
