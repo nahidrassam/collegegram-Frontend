@@ -16,6 +16,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/signup" replace />} />
+        <Route path="*" element={<Navigate to="/signup" replace />} />
 
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />

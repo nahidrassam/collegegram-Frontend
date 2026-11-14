@@ -4,27 +4,32 @@ import type {
   EditedImage,
   SlideEdit,
 } from "@/types/newpost";
+
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useState } from "react";
+
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
-import { createPost } from "@/api/posts";
+import DescriptionStep from "./DescriptionStep";
+
 import { getCroppedImage } from "@/utils/cropImage";
 
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  // Start from Media step
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-
   const [editedImages, setEditedImages] = useState<EditedImage[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slideEdits, setSlideEdits] = useState<Record<number, SlideEdit>>({});
 
   const [isCropping, setIsCropping] = useState(false);
   const [cropError, setCropError] = useState("");
+
+  // DescriptionStep states
+  const [caption, setCaption] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [isCloseFriends, setIsCloseFriends] = useState(false);
+  const [commentsDisabled, setCommentsDisabled] = useState(false);
 
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
@@ -34,7 +39,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     croppedAreaPixels: null,
   };
 
-  // Handle next step
   async function handleNextStep() {
     if (isCropping) return;
 
@@ -58,7 +62,9 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             const edit = slideEdits[index] ?? defaultSlideEdit;
 
             if (!edit.croppedAreaPixels) {
-              throw new Error(`Crop area for slide ${index + 1} is not ready`);
+              throw new Error(
+                `ناحیهٔ برش اسلاید ${index + 1} هنوز آماده نیست. لطفاً اسلاید را یک بار باز کن و دوباره ادامه بده.`,
+              );
             }
 
             const croppedFile = await getCroppedImage(
@@ -79,6 +85,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         );
 
         setEditedImages(croppedImages);
+
         setCurrentStep("description");
       } catch (error) {
         console.error("Failed to crop images:", error);
@@ -94,7 +101,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     }
   }
 
-  // Handle previous step
   function handleBackStep() {
     if (currentStep === "description") {
       setCurrentStep("size");
@@ -103,11 +109,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     }
   }
 
-  // Get step bar class
   function getStepBarClass(step: NewPostStep) {
-    if (currentStep === step) {
-      return "current-bar";
-    }
+    if (currentStep === step) return "current-bar";
 
     if (
       (step === "media" && currentStep !== "media") ||
@@ -119,11 +122,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     return "future-bar";
   }
 
-  // Get step label class
   function getStepLabelClass(step: NewPostStep) {
-    if (currentStep === step) {
-      return "current-label";
-    }
+    if (currentStep === step) return "current-label";
 
     if (
       (step === "media" && currentStep !== "media") ||
@@ -135,7 +135,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     return "future-label";
   }
 
-  // Render current step content
   function renderStepContent() {
     if (currentStep === "media") {
       return (
@@ -158,7 +157,19 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
       );
     }
 
-    return null;
+    return (
+      <DescriptionStep
+        editedImages={editedImages}
+        caption={caption}
+        setCaption={setCaption}
+        tags={tags}
+        setTags={setTags}
+        isCloseFriends={isCloseFriends}
+        setIsCloseFriends={setIsCloseFriends}
+        commentsDisabled={commentsDisabled}
+        setCommentsDisabled={setCommentsDisabled}
+      />
+    );
   }
 
   return (
@@ -216,7 +227,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </div>
 
           <div className="stepper">
-            {/* MediaStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("media")}`} />
 
@@ -228,7 +238,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* SizeStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("size")}`} />
 
@@ -240,7 +249,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* DescriptionStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("description")}`} />
 
@@ -257,8 +265,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </p>
         )}
 
-        {/* Step content */}
-        <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-col flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
           {renderStepContent()}
         </div>
       </DialogContent>
