@@ -28,25 +28,27 @@ export function PostContainer({ posts }: Props) {
       );
     } else {
       return (
-        <div className="grid grid-cols-3 gap-3">
-          {posts.data.map((post) => {
-            const cover = post.media[0]?.image_url;
-            return cover ? (
-              <img
-                key={post.id}
-                src={cover}
-                alt={post.caption}
-                className="aspect-square w-full object-cover"
-              />
-            ) : null;
-          })}
+        <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
+          <div  className="grid grid-cols-3 gap-3">
+            {posts.data.map((post) => {
+              const cover = post.media[0]?.image_url;
+              return cover ? (
+                <img
+                  key={post.id}
+                  src={cover}
+                  alt={post.caption}
+                  className="aspect-square w-full object-cover"
+                />
+              ) : null;
+            })}
+          </div>
         </div>
       );
     }
   };
 
   return (
-    <section className="flex flex-1 flex-col">
+    <section className="flex flex-1 flex-col min-h-0">
       <div className="flex flex-row w- max-w-[698px] justify-around space-x-2 py-4">
         <a
           href="#"

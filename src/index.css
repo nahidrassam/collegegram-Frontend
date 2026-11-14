@@ -3,6 +3,16 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+//hide vertical scroll
+
+@utility scrollbar-hide {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* Edge قدیمی */
+  &::-webkit-scrollbar {
+    display: none;                /* Chrome, Safari */
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
