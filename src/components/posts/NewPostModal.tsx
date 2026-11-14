@@ -17,6 +17,7 @@ import { getCroppedImage } from "@/utils/cropImage";
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
@@ -33,6 +34,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
   const [tags, setTags] = useState<string[]>([]);
   const [isCloseFriends, setIsCloseFriends] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
+
+  // Reset form when modal closes
   useEffect(() => {
     if (!isOpen) {
       setCurrentStep("media");
@@ -53,8 +56,10 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
 
       setIsSubmitting(false);
       setSubmitError("");
+      setSubmitSuccess(false);
     }
   }, [isOpen]);
+
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
     zoom: 1,
@@ -109,7 +114,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         );
 
         setEditedImages(croppedImages);
-
         setCurrentStep("description");
       } catch (error) {
         console.error("Failed to crop images:", error);
@@ -122,6 +126,34 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
       } finally {
         setIsCropping(false);
       }
+    }
+  }
+
+  async function handlePublish() {
+    if (isSubmitting || isCropping || submitSuccess) return;
+
+    setIsSubmitting(true);
+    setSubmitError("");
+    setSubmitSuccess(false);
+
+    try {
+      await createPost(
+        caption,
+        editedImages,
+        tags,
+        isCloseFriends,
+        commentsDisabled,
+      );
+
+      setSubmitSuccess(true);
+    } catch (error) {
+      console.error("Failed to create post:", error);
+
+      setSubmitError(
+        error instanceof Error ? error.message : "انتشار پست با خطا مواجه شد.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -215,14 +247,23 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             <button
               type="button"
               className="continue-button"
-              onClick={handleNextStep}
+              onClick={
+                currentStep === "description" ? handlePublish : handleNextStep
+              }
               disabled={
                 isCropping ||
                 isSubmitting ||
+                submitSuccess ||
                 (currentStep === "media" && selectedImages.length === 0)
               }
             >
-              {currentStep === "description" ? "انتشار پست" : "ادامه"}
+              {isSubmitting
+                ? "در حال انتشار..."
+                : submitSuccess
+                  ? "منتشر شد"
+                  : currentStep === "description"
+                    ? "انتشار پست"
+                    : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
@@ -298,6 +339,13 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             {submitError}
           </p>
         )}
+
+        {submitSuccess && (
+          <p role="status" className="px-4 py-2 text-sm text-green-600">
+            پست با موفقیت منتشر شد.
+          </p>
+        )}
+
         <div className="flex flex-col flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
           {renderStepContent()}
         </div>
