@@ -6,15 +6,18 @@ import type {
 } from "@/types/newpost";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
 import DescriptionStep from "./DescriptionStep";
 
+import { createPost } from "@/api/posts";
 import { getCroppedImage } from "@/utils/cropImage";
 
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
@@ -30,7 +33,28 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
   const [tags, setTags] = useState<string[]>([]);
   const [isCloseFriends, setIsCloseFriends] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
+  useEffect(() => {
+    if (!isOpen) {
+      setCurrentStep("media");
 
+      setSelectedImages([]);
+      setEditedImages([]);
+
+      setCurrentSlide(0);
+      setSlideEdits({});
+
+      setIsCropping(false);
+      setCropError("");
+
+      setCaption("");
+      setTags([]);
+      setIsCloseFriends(false);
+      setCommentsDisabled(false);
+
+      setIsSubmitting(false);
+      setSubmitError("");
+    }
+  }, [isOpen]);
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
     zoom: 1,
@@ -157,19 +181,23 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
       );
     }
 
-    return (
-      <DescriptionStep
-        editedImages={editedImages}
-        caption={caption}
-        setCaption={setCaption}
-        tags={tags}
-        setTags={setTags}
-        isCloseFriends={isCloseFriends}
-        setIsCloseFriends={setIsCloseFriends}
-        commentsDisabled={commentsDisabled}
-        setCommentsDisabled={setCommentsDisabled}
-      />
-    );
+    if (currentStep === "description") {
+      return (
+        <DescriptionStep
+          editedImages={editedImages}
+          caption={caption}
+          setCaption={setCaption}
+          tags={tags}
+          setTags={setTags}
+          isCloseFriends={isCloseFriends}
+          setIsCloseFriends={setIsCloseFriends}
+          commentsDisabled={commentsDisabled}
+          setCommentsDisabled={setCommentsDisabled}
+        />
+      );
+    }
+
+    return null;
   }
 
   return (
@@ -190,11 +218,11 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               onClick={handleNextStep}
               disabled={
                 isCropping ||
-                currentStep === "description" ||
+                isSubmitting ||
                 (currentStep === "media" && selectedImages.length === 0)
               }
             >
-              {isCropping ? "در حال برش..." : "ادامه"}
+              {currentStep === "description" ? "انتشار پست" : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
@@ -265,6 +293,11 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </p>
         )}
 
+        {submitError && (
+          <p role="alert" className="px-4 py-2 text-sm text-red-600">
+            {submitError}
+          </p>
+        )}
         <div className="flex flex-col flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
           {renderStepContent()}
         </div>

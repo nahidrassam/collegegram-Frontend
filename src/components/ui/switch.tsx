@@ -1,5 +1,4 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-
 import { cn } from "@/lib/utils";
 
 interface SwitchProps {
@@ -23,7 +22,7 @@ function Switch({ checked, onCheckedChange, className }: SwitchProps) {
       <SwitchPrimitive.Thumb
         className={cn(
           "pointer-events-none block size-5 rounded-full bg-background shadow-lg ring-0 transition-transform",
-          "data-[checked]:translate-x-5 data-[unchecked]:translate-x-0",
+          "data-[checked]:-translate-x-5 data-[unchecked]:-translate-x-0",
         )}
       />
     </SwitchPrimitive.Root>
