@@ -1,4 +1,6 @@
 export interface ProfileFields {
+  id?: number;
+  client_id?: number;
   display_name: string | null;
   bio: string | null;
   link: string | null;
@@ -44,7 +46,7 @@ interface Hashtags {
   };
 }
 
-interface PostDetails {
+export interface PostDetails {
   id: number;
   user_id: number;
   caption: string;
@@ -65,3 +67,32 @@ export interface PostsInfo {
     limit: number;
   };
 }
+
+export interface User {
+  id: number;
+  user_name: string;
+  isPrivate: boolean;
+  followStatus: FollowStatus | null;
+  postsCount: number; 
+  isBlocked: boolean;
+  profile: ProfileFields | null;
+  followersCount: number;
+  followingCount: number;
+}
+
+export interface GetUserProfileResponse {
+  success: boolean;
+  message: string;
+  user: User;
+  posts: PostDetails[];
+}
+
+export type ProfileViewMode =
+  | "owner"
+  | "public"
+  | "locked"
+  | "requested"
+  | "blocked"
+  | "following";
+
+export type FollowStatus = "PENDING" | "ACCEPTED";

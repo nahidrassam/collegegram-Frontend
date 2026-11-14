@@ -10,6 +10,7 @@ import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm
 import MobileLayout from "./components/layout/mobile/MobileLayout";
 import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/auth/UserPage";
+import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
         />
         <Route element={<UserActivityLayout />}>
           <Route path="/profile" element={<UserPage />} />
+          <Route path="/profile/:username" element={<ViewOtherProfile />} />
         </Route>
       </Routes>
     </BrowserRouter>

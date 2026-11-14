@@ -1,4 +1,4 @@
-import type { UserProfileInfo } from "@/types/profile";
+import type { UserProfileInfo , User , ProfileViewMode} from "@/types/profile";
 
 export function readProfile(p: UserProfileInfo) {
   const profileFields = p.profile.rest ?? p.profile.newProfile;
@@ -12,4 +12,17 @@ export function readProfile(p: UserProfileInfo) {
       ? `http://localhost:3000/${profileFields.profile_pic}`
       : undefined,
   };
+}
+
+
+export function getProfileViewMode(
+  user: User,
+  currentUserName?: string
+): ProfileViewMode {
+  if (currentUserName && user.user_name === currentUserName) return "owner";
+  if (user.isBlocked) return "blocked";
+  if (user.followStatus === "ACCEPTED") return "following";
+  if (user.followStatus === "PENDING") return "requested";
+  if (user.isPrivate) return "locked";
+  return "public";
 }
