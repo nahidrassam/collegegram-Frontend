@@ -1,3 +1,4 @@
+
 import type {
   NewPostModalProps,
   NewPostStep,
@@ -40,6 +41,32 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     aspectRatio: 1,
     croppedAreaPixels: null,
   };
+
+  // Reset all form states when the modal closes
+  function resetForm() {
+    setIsSubmitting(false);
+    setSubmitError("");
+
+    setCurrentStep("media");
+
+    setSelectedImages([]);
+    setEditedImages([]);
+    setCurrentSlide(0);
+    setSlideEdits({});
+
+    setIsCropping(false);
+    setCropError("");
+
+    setCaption("");
+    setTags([]);
+    setIsCloseFriends(false);
+    setCommentsDisabled(false);
+  }
+
+  function handleClose() {
+    resetForm();
+    onClose();
+  }
 
   async function handleNextStep() {
     if (isCropping) return;
@@ -184,7 +211,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) {
-          onClose();
+          handleClose();
         }
       }}
     >
@@ -226,7 +253,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             <button
               type="button"
               className="header-close"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="بستن"
             >
               ×

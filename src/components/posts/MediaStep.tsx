@@ -1,3 +1,4 @@
+
 import type { MediaStepProps } from "@/types/newpost";
 import { useEffect, useRef, useState } from "react";
 
@@ -48,7 +49,11 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
   }
 
   return (
-    <div className="media-step-container">
+    <div
+      className={`media-step-container ${
+        previewUrls.length > 0 ? "bg-[#0B0B0D]" : "bg-white"
+      }`}
+    >
       <input
         type="file"
         multiple
@@ -62,25 +67,21 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
         }}
       />
 
-      {error && (
-        <div className="mb-4 p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md w-full max-w-md text-center">
-          {error}
-        </div>
-      )}
+      {error && <div className="media-error">{error}</div>}
 
       {previewUrls.length === 0 ? (
         <div
           className="media-dropzone"
           onClick={() => fileInputRef.current?.click()}
         >
-          <div className="w-16 h-16 mb-4 text-zinc-400 flex items-center justify-center">
+          <div className="media-dropzone-icon">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth={1.5}
               stroke="currentColor"
-              className="w-12 h-12"
+              className="media-upload-svg"
             >
               <path
                 strokeLinecap="round"
@@ -89,59 +90,59 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
               />
             </svg>
           </div>
-          <p className="text-lg font-medium text-zinc-800 mb-1">
+
+          <p className="media-dropzone-title">
             عکس یا ویدیو را اینجا رها کن
           </p>
-          <p className="text-sm text-zinc-500 mb-6">
+
+          <p className="media-dropzone-description">
             تا ۱۰ عکس برای پست چرخ‌فلکی؛ ویدیو تک‌فایلی است.
           </p>
-          <button
-            type="button"
-            className="px-6 py-2.5 bg-[#D43A0C] text-white font-medium rounded-lg shadow hover:bg-[#b94418] transition-colors"
-          >
+
+          <button type="button" className="media-select-button">
             انتخاب از دستگاه
           </button>
         </div>
       ) : (
-        <div className="flex flex-col w-full h-full max-w-4xl mx-auto gap-4">
-          {" "}
+        <div className="media-gallery" dir="rtl">
           <div className="media-preview-stage">
             <img
               src={previewUrls[activeImageIndex]}
               alt="Active preview"
-              className="max-h-full max-w-full object-contain"
+              className="media-preview-image"
             />
-            <div className="absolute top-4 left-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-md">
+
+            <div className="media-slide-counter">
               اسلاید {activeImageIndex + 1} از {previewUrls.length}
             </div>
           </div>
-          <div className="media-thumbnail-list">
+
+          <div className="media-thumbnails">
             {previewUrls.map((url, index) => (
               <div
                 key={index}
                 onClick={() => setActiveImageIndex(index)}
-                className={`media-thumbnail-item ${
-                  index === activeImageIndex
-                    ? "media-thumbnail-active"
-                    : "opacity-70 hover:opacity-100"
+                className={`media-thumbnail ${
+                  index === activeImageIndex ? "active" : ""
                 }`}
               >
                 <img
                   src={url}
                   alt={`Thumbnail ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className="media-thumbnail-image"
                 />
+
                 <button
                   type="button"
                   onClick={(e) => handleRemoveImage(index, e)}
-                  className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                  className="media-remove-button"
                   title="حذف تصویر"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
                     fill="currentColor"
-                    className="w-3.5 h-3.5"
+                    className="media-remove-icon"
                   >
                     <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
                   </svg>
@@ -153,10 +154,10 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="media-add-btn"
+                className="media-add-button"
                 title="افزودن تصویر جدید"
               >
-                <span className="text-2xl font-light">+</span>
+                <span>+</span>
               </button>
             )}
           </div>
