@@ -140,7 +140,7 @@ function SizeStep({
       </div>
 
       <div className="size-stage">
-        <div className="crop-container">
+        <div className="crop-container relative">
           {thumbnailUrls[currentSlide] && (
             <Cropper
               showGrid={true}
@@ -160,6 +160,14 @@ function SizeStep({
               }
             />
           )}
+
+          <div className="absolute top-4 left-4 z-20 bg-black/60 text-white text-xs px-3 py-1.5 rounded-md pointer-events-none">
+            {currentSlideEdit.aspectRatio === 4 / 5 ? "4:5" : "1:1"}
+          </div>
+
+          <div className="absolute top-4 right-4 z-20 bg-black/60 text-white text-xs px-3 py-1.5 rounded-md pointer-events-none">
+            اسلاید {currentSlide + 1} از {selectedImages.length}
+          </div>
         </div>
 
         <div className="thumbnail-list">
