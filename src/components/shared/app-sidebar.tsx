@@ -9,8 +9,8 @@ import MenuItem from "./MenuItem";
 import { useState } from "react";
 import { navigationDesktopItems } from "./navigationDesktopItems";
 import { useNavigate, useLocation } from "react-router";
-
-export function AppSidebar() {
+import type { AppSidebarProps } from "@/types/newpost";
+export function AppSidebar({ onCreatePost }: AppSidebarProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   return (
@@ -38,7 +38,7 @@ export function AppSidebar() {
             {navigationDesktopItems.map((item) => {
               return (
                 <MenuItem
-                    key={item.path}
+                  key={item.path}
                   title={item.title}
                   icon={item.icon}
                   isSelected={pathname === item.path}
@@ -70,6 +70,7 @@ export function AppSidebar() {
 
           <button
             type="button"
+            onClick={onCreatePost}
             className="flex h-[47px] w-full items-center justify-center gap-2 rounded-full bg-[#BC4318] text-sm font-bold text-white"
           >
             <span>+</span>
