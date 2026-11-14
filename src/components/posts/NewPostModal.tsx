@@ -1,4 +1,3 @@
-
 import type {
   NewPostModalProps,
   NewPostStep,
@@ -65,9 +64,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             const edit = slideEdits[index] ?? defaultSlideEdit;
 
             if (!edit.croppedAreaPixels) {
-              throw new Error(
-                `Crop area for slide ${index + 1} is not ready`,
-              );
+              throw new Error(`Crop area for slide ${index + 1} is not ready`);
             }
 
             const croppedFile = await getCroppedImage(
@@ -200,11 +197,11 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               onClick={handleNextStep}
               disabled={
                 isCropping ||
-                currentStep === "description" ||
+                isSubmitting ||
                 (currentStep === "media" && selectedImages.length === 0)
               }
             >
-              {isCropping ? "در حال برش..." : "ادامه"}
+              {currentStep === "description" ? "انتشار پست" : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
@@ -260,13 +257,9 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             </div>
 
             <div className="step-item">
-              <div
-                className={`step-bar ${getStepBarClass("description")}`}
-              />
+              <div className={`step-bar ${getStepBarClass("description")}`} />
 
-              <div
-                className={`step-label ${getStepLabelClass("description")}`}
-              >
+              <div className={`step-label ${getStepLabelClass("description")}`}>
                 توضیحات
               </div>
             </div>

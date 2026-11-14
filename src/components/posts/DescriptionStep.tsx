@@ -41,13 +41,55 @@ export default function DescriptionStep({
     setTagInput("");
   }
 
+  function handleRemoveTag(tagToRemove: string) {
+    setTags((prev) => prev.filter((tag) => tag !== tagToRemove));
+  }
+
   return (
     <div className="description-step-container">
+      <div className="description-preview-panel">
+        {previewUrls.length > 0 ? (
+          <div className="description-main-preview">
+            <img
+              src={previewUrls[activeImageIndex] ?? previewUrls[0]}
+              alt="Preview"
+              className="description-main-image"
+            />
+
+            <div className="description-slide-counter">
+              اسلاید {activeImageIndex + 1} از {previewUrls.length}
+            </div>
+          </div>
+        ) : (
+          <div className="description-empty-preview">تصویری موجود نیست</div>
+        )}
+
+        <div className="description-thumbnails">
+          {previewUrls.map((url, index) => (
+            <div
+              key={index}
+              onClick={() => setActiveImageIndex(index)}
+              className={`description-thumbnail ${
+                index === activeImageIndex
+                  ? "description-thumbnail-active"
+                  : "description-thumbnail-inactive"
+              }`}
+            >
+              <img
+                src={url}
+                alt="Thumbnail"
+                className="description-thumbnail-image"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="description-form-panel">
         <div className="description-field-group">
-          <div className="flex justify-between items-center">
+          <div className="description-field-header">
             <label className="description-label">توضیح پست</label>
-            <span className="text-xs text-[#78716C]">
+            <span className="description-caption-counter">
               {caption.length} از ۲۲۰۰
             </span>
           </div>
@@ -57,7 +99,7 @@ export default function DescriptionStep({
             onChange={(e) => setCaption(e.target.value)}
             maxLength={2200}
             placeholder="نوشتن کپشن..."
-            className="resize-none min-h-[120px]"
+            className="description-caption-input"
           />
         </div>
 
@@ -68,6 +110,15 @@ export default function DescriptionStep({
             {tags.map((tag) => (
               <span key={tag} className="description-tag-chip">
                 {tag}
+
+                <button
+                  type="button"
+                  onClick={() => handleRemoveTag(tag)}
+                  className="description-tag-remove"
+                  aria-label={`حذف ${tag}`}
+                >
+                  ×
+                </button>
               </span>
             ))}
 
@@ -80,7 +131,7 @@ export default function DescriptionStep({
                   handleAddTag();
                 }
               }}
-              placeholder="#hashtag"
+              placeholder="#Test"
               className="description-tag-input"
             />
           </div>
@@ -114,46 +165,6 @@ export default function DescriptionStep({
               onCheckedChange={setCommentsDisabled}
             />
           </div>
-        </div>
-      </div>
-
-      <div className="description-preview-panel">
-        {previewUrls.length > 0 ? (
-          <div className="relative flex-1 w-full flex items-center justify-center overflow-hidden">
-            <img
-              src={previewUrls[activeImageIndex] ?? previewUrls[0]}
-              alt="Preview"
-              className="max-h-full max-w-full object-contain"
-            />
-
-            <div className="absolute top-4 left-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-md">
-              اسلاید {activeImageIndex + 1} از {previewUrls.length}
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center flex-1 text-zinc-500">
-            تصویری موجود نیست
-          </div>
-        )}
-
-        <div className="flex flex-row items-center gap-2 overflow-x-auto w-full pt-4">
-          {previewUrls.map((url, index) => (
-            <div
-              key={index}
-              onClick={() => setActiveImageIndex(index)}
-              className={`w-16 h-16 rounded-xl overflow-hidden cursor-pointer border-2 transition-all flex-shrink-0 ${
-                index === activeImageIndex
-                  ? "border-[#D43A0C]"
-                  : "border-transparent opacity-70 hover:opacity-100"
-              }`}
-            >
-              <img
-                src={url}
-                alt="Thumbnail"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ))}
         </div>
       </div>
     </div>
