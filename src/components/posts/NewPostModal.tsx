@@ -11,6 +11,7 @@ import { useState } from "react";
 
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
+import DescriptionStep from "./DescriptionStep";
 
 import { getCroppedImage } from "@/utils/cropImage";
 
@@ -25,6 +26,14 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
 
   const [isCropping, setIsCropping] = useState(false);
   const [cropError, setCropError] = useState("");
+
+
+  const [caption, setCaption] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [isCloseFriends, setIsCloseFriends] = useState(false);
+  const [commentsDisabled, setCommentsDisabled] = useState(false);
+
+
 
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
@@ -248,7 +257,19 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               slideEdits={slideEdits}
               setSlideEdits={setSlideEdits}
             />
-          ) : null}
+          ) : (
+              <DescriptionStep
+                editedImages={editedImages}
+                caption={caption}
+                setCaption={setCaption}
+                tags={tags}
+                setTags={setTags}
+                isCloseFriends={isCloseFriends}
+                setIsCloseFriends={setIsCloseFriends}
+                commentsDisabled={commentsDisabled}
+                setCommentsDisabled={setCommentsDisabled}
+              />
+            )}
         </div>
       </DialogContent>
     </Dialog>
