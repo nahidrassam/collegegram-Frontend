@@ -618,3 +618,55 @@
     }
     
 }
+
+
+
+/* Description Step Styles */
+  .description-step-container {
+    @apply flex flex-row w-full h-full bg-white rounded-xl overflow-hidden;
+    direction: rtl;
+  }
+
+  .description-form-panel {
+    @apply flex flex-col flex-1 p-6 gap-6 overflow-y-auto;
+  }
+
+  .description-field-group {
+    @apply flex flex-col gap-2;
+  }
+
+  .description-label {
+    @apply text-[13px] font-semibold text-[#1C1917];
+  }
+
+  .description-tags-box {
+    @apply flex flex-wrap items-center gap-2 p-2 border border-[#dcd0c7] rounded-xl bg-[#faf5f0];
+  }
+
+  .description-tag-chip {
+    @apply bg-zinc-200 text-zinc-800 text-xs px-2.5 py-1 rounded-md;
+  }
+
+  .description-tag-input {
+    @apply border-none shadow-none focus-visible:ring-0 bg-transparent h-8 flex-1 min-w-[120px];
+  }
+
+  .description-switches-box {
+    @apply flex flex-col gap-5 pt-2 border-t border-[#EBE9E4];
+  }
+
+  .description-switch-row {
+    @apply flex items-center justify-between;
+  }
+
+  .description-switch-info {
+    @apply flex flex-col;
+  }
+
+  .description-switch-desc {
+    @apply text-xs text-[#78716C];
+  }
+
+  .description-preview-panel {
+    @apply flex flex-col w-[520px] bg-[#0B0B0D] p-4 items-center justify-between shrink-0;
+  }
