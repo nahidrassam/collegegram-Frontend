@@ -8,14 +8,16 @@ import type {
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useState } from "react";
-
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
 import DescriptionStep from "./DescriptionStep";
-
+import { createPost } from "@/api/posts";
 import { getCroppedImage } from "@/utils/cropImage";
 
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
@@ -27,13 +29,10 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
   const [isCropping, setIsCropping] = useState(false);
   const [cropError, setCropError] = useState("");
 
-
   const [caption, setCaption] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [isCloseFriends, setIsCloseFriends] = useState(false);
   const [commentsDisabled, setCommentsDisabled] = useState(false);
-
-
 
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
@@ -66,7 +65,9 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             const edit = slideEdits[index] ?? defaultSlideEdit;
 
             if (!edit.croppedAreaPixels) {
-              throw new Error(`Crop area for slide ${index + 1} is not ready`);
+              throw new Error(
+                `Crop area for slide ${index + 1} is not ready`,
+              );
             }
 
             const croppedFile = await getCroppedImage(
@@ -100,6 +101,85 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         setIsCropping(false);
       }
     }
+  }
+
+  function handleBackStep() {
+    if (currentStep === "description") {
+      setCurrentStep("size");
+    } else if (currentStep === "size") {
+      setCurrentStep("media");
+    }
+  }
+
+  function getStepBarClass(step: NewPostStep) {
+    if (currentStep === step) {
+      return "current-bar";
+    }
+
+    if (
+      (step === "media" && currentStep !== "media") ||
+      (step === "size" && currentStep === "description")
+    ) {
+      return "completed-bar";
+    }
+
+    return "future-bar";
+  }
+
+  function getStepLabelClass(step: NewPostStep) {
+    if (currentStep === step) {
+      return "current-label";
+    }
+
+    if (
+      (step === "media" && currentStep !== "media") ||
+      (step === "size" && currentStep === "description")
+    ) {
+      return "completed-label";
+    }
+
+    return "future-label";
+  }
+
+  function renderStepContent() {
+    if (currentStep === "media") {
+      return (
+        <MediaStep
+          selectedImages={selectedImages}
+          setSelectedImages={setSelectedImages}
+        />
+      );
+    }
+
+    if (currentStep === "size") {
+      return (
+        <SizeStep
+          selectedImages={selectedImages}
+          currentSlide={currentSlide}
+          setCurrentSlide={setCurrentSlide}
+          slideEdits={slideEdits}
+          setSlideEdits={setSlideEdits}
+        />
+      );
+    }
+
+    if (currentStep === "description") {
+      return (
+        <DescriptionStep
+          editedImages={editedImages}
+          caption={caption}
+          setCaption={setCaption}
+          tags={tags}
+          setTags={setTags}
+          isCloseFriends={isCloseFriends}
+          setIsCloseFriends={setIsCloseFriends}
+          commentsDisabled={commentsDisabled}
+          setCommentsDisabled={setCommentsDisabled}
+        />
+      );
+    }
+
+    return null;
   }
 
   return (
@@ -140,13 +220,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             <button
               type="button"
               className="header-chevron"
-              onClick={() => {
-                if (currentStep === "description") {
-                  setCurrentStep("size");
-                } else if (currentStep === "size") {
-                  setCurrentStep("media");
-                }
-              }}
+              onClick={handleBackStep}
               aria-label="بازگشت به مرحله قبل"
             >
               ›
@@ -163,23 +237,10 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </div>
 
           <div className="stepper">
-            {/* MediaStep */}
             <div className="step-item">
-              <div
-                className={`step-bar ${
-                  currentStep === "media"
-                    ? "current-bar"
-                    : currentStep === "size" || currentStep === "description"
-                      ? "completed-bar"
-                      : "future-bar"
-                }`}
-              />
+              <div className={`step-bar ${getStepBarClass("media")}`} />
 
-              <div
-                className={`step-label ${
-                  currentStep === "media" ? "current-label" : "completed-label"
-                }`}
-              >
+              <div className={`step-label ${getStepLabelClass("media")}`}>
                 انتخاب تصویر
                 {currentStep !== "media" && (
                   <span className="step-check">✓</span>
@@ -187,27 +248,10 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* SizeStep */}
             <div className="step-item">
-              <div
-                className={`step-bar ${
-                  currentStep === "size"
-                    ? "current-bar"
-                    : currentStep === "description"
-                      ? "completed-bar"
-                      : "future-bar"
-                }`}
-              />
+              <div className={`step-bar ${getStepBarClass("size")}`} />
 
-              <div
-                className={`step-label ${
-                  currentStep === "size"
-                    ? "current-label"
-                    : currentStep === "description"
-                      ? "completed-label"
-                      : "future-label"
-                }`}
-              >
+              <div className={`step-label ${getStepLabelClass("size")}`}>
                 اندازه
                 {currentStep === "description" && (
                   <span className="step-check">✓</span>
@@ -215,20 +259,13 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* DescriptionStep */}
             <div className="step-item">
               <div
-                className={`step-bar ${
-                  currentStep === "description" ? "current-bar" : "future-bar"
-                }`}
+                className={`step-bar ${getStepBarClass("description")}`}
               />
 
               <div
-                className={`step-label ${
-                  currentStep === "description"
-                    ? "current-label"
-                    : "future-label"
-                }`}
+                className={`step-label ${getStepLabelClass("description")}`}
               >
                 توضیحات
               </div>
@@ -242,34 +279,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </p>
         )}
 
-        {/* Step content */}
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          {currentStep === "media" ? (
-            <MediaStep
-              selectedImages={selectedImages}
-              setSelectedImages={setSelectedImages}
-            />
-          ) : currentStep === "size" ? (
-            <SizeStep
-              selectedImages={selectedImages}
-              currentSlide={currentSlide}
-              setCurrentSlide={setCurrentSlide}
-              slideEdits={slideEdits}
-              setSlideEdits={setSlideEdits}
-            />
-          ) : (
-              <DescriptionStep
-                editedImages={editedImages}
-                caption={caption}
-                setCaption={setCaption}
-                tags={tags}
-                setTags={setTags}
-                isCloseFriends={isCloseFriends}
-                setIsCloseFriends={setIsCloseFriends}
-                commentsDisabled={commentsDisabled}
-                setCommentsDisabled={setCommentsDisabled}
-              />
-            )}
+        <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          {renderStepContent()}
         </div>
       </DialogContent>
     </Dialog>

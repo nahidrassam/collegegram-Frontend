@@ -104,6 +104,7 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
         </div>
       ) : (
         <div className="flex flex-col w-full h-full max-w-4xl mx-auto gap-4">
+          {" "}
           <div className="media-preview-stage">
             <img
               src={previewUrls[activeImageIndex]}
@@ -114,7 +115,6 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
               اسلاید {activeImageIndex + 1} از {previewUrls.length}
             </div>
           </div>
-
           <div className="media-thumbnail-list">
             {previewUrls.map((url, index) => (
               <div
