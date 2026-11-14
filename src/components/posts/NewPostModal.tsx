@@ -14,7 +14,7 @@ import DescriptionStep from "./DescriptionStep";
 import { createPost } from "@/api/posts";
 import { getCroppedImage } from "@/utils/cropImage";
 
-function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
+function NewPostModal({ isOpen, onClose, onPostCreated }: NewPostModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -144,7 +144,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         isCloseFriends,
         commentsDisabled,
       );
-
+      onPostCreated?.();
       onClose();
     } catch (error) {
       console.error("Failed to create post:", error);

@@ -5,8 +5,12 @@ import { useEffect, useState } from "react";
 import type { UserProfileInfo, PostsInfo } from "@/types/profile";
 import { userProfileInfo, getPosts } from "@/api/profile";
 import { PostContainer } from "../shared/PostsContaner";
+import { useOutletContext } from "react-router";
+import type { NewPostOutletContext } from "@/types/newpost";
 
 export function UserPage() {
+  const { postsVersion } = useOutletContext<NewPostOutletContext>();
+
   const [profile, setProfile] = useState<UserProfileInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,14 +37,23 @@ export function UserPage() {
 
   useEffect(() => {
     let ignore = false;
-
-   getPosts()
-    .then((data) => { if (!ignore) setPost(data); })
-    .catch(() => { if (!ignore) setPost({
-      success: false, message: "", data: [], pagination: { page: 1, limit: 0 },
-    }); });
-  return () => { ignore = true; };
-  }, []);
+    getPosts()
+      .then((data) => {
+        if (!ignore) setPost(data);
+      })
+      .catch(() => {
+        if (!ignore)
+          setPost({
+            success: false,
+            message: "",
+            data: [],
+            pagination: { page: 1, limit: 0 },
+          });
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [postsVersion]);
 
   const refreshProfile = async () => {
     try {
@@ -55,7 +68,7 @@ export function UserPage() {
   if (error) return <p className="p-8 text-red-600">{error}</p>;
   if (!profile) return null;
   return (
-    <div className="relative w-full flex flex-1 flex-col">
+    <div className="relative w-full flex flex-1 flex-col min-h-0">
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <UserProfielInfo profile={profile} />
         <EditProfileModal

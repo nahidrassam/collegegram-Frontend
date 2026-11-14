@@ -4,10 +4,11 @@ import type { Area } from "react-easy-crop";
 export interface NewPostModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onPostCreated?: () => void;
 }
 
 export interface NewPostManagerProps {
-  children: (openModal: () => void) => ReactNode;
+  children: (openModal: () => void, postsVersion: number) => ReactNode;
 }
 
 export interface AppSidebarProps {
@@ -16,6 +17,7 @@ export interface AppSidebarProps {
 
 export interface NewPostOutletContext {
   openModal: () => void;
+  postsVersion: number;
 }
 
 export interface EditedImage {

@@ -3,6 +3,7 @@ import NewPostModal from "./NewPostModal";
 import type { NewPostManagerProps } from "@/types/newpost";
 function NewPostManager({ children }: NewPostManagerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [postsVersion, setPostsVersion] = useState(0);
 
   function openModal() {
     setIsOpen(true);
@@ -13,8 +14,8 @@ function NewPostManager({ children }: NewPostManagerProps) {
   }
   return (
     <>
-      {children(openModal)}
-      <NewPostModal isOpen={isOpen} onClose={closeModal} />
+      {children(openModal, postsVersion)}
+      <NewPostModal isOpen={isOpen} onClose={closeModal} onPostCreated={() => setPostsVersion((v) => v + 1)} />
     </>
   );
 }

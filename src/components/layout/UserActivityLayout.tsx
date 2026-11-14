@@ -11,13 +11,13 @@ export function UserActivityLayout() {
 
   return (
     <NewPostManager>
-      {(openModal) => {
+      {(openModal, postsVersion) => {
         if (isMobile) {
           return (
             <div className="relative flex min-h-dvh w-full flex-col bg-white pb-20">
               <Navbar />
               <main className="flex flex-1 flex-col">
-                <Outlet context={{ openModal }} />
+                <Outlet context={{ openModal, postsVersion }} />
               </main>
               <BottomNavigation />
             </div>
@@ -27,8 +27,8 @@ export function UserActivityLayout() {
         return (
           <SidebarProvider className="h-svh justify-center gap-10 bg-white">
             <AppSidebar onCreatePost={openModal} />
-            <main className="flex flex-col py-5 min-w-0 max-w-[698px] flex-1">
-              <Outlet context={{ openModal }} />
+            <main className="flex flex-col py-5 min-w-0 max-w-[698px] flex-1 min-h-0">
+              <Outlet context={{ openModal, postsVersion }} />
             </main>
           </SidebarProvider>
         );
