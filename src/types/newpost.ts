@@ -50,3 +50,21 @@ export interface MediaStepProps {
   selectedImages: File[];
   setSelectedImages: Dispatch<SetStateAction<File[]>>;
 }
+
+
+
+export interface DescriptionStepProps {
+  editedImages: EditedImage[];
+
+  caption: string;
+  setCaption: Dispatch<SetStateAction<string>>;
+
+  tags: string[];
+  setTags: Dispatch<SetStateAction<string[]>>;
+
+  isCloseFriends: boolean;
+  setIsCloseFriends: Dispatch<SetStateAction<boolean>>;
+
+  commentsDisabled: boolean;
+  setCommentsDisabled: Dispatch<SetStateAction<boolean>>;
+}

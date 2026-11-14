@@ -7,6 +7,11 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [error, setError] = useState("");
 
+  const MAX_IMAGES = 10;
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
   useEffect(() => {
     const urls = selectedImages.map((file) => URL.createObjectURL(file));
     setPreviewUrls(urls);
@@ -17,21 +22,51 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
   }, [selectedImages]);
 
   function handleAddImages(files: File[]) {
-    const imageFiles = files.filter((file) => file.type.startsWith("image/"));
-    const remainingSlots = 10 - selectedImages.length;
-    const newFiles = imageFiles.slice(0, remainingSlots);
+    const remainingSlots = MAX_IMAGES - selectedImages.length;
 
-    if (newFiles.length > 0) {
-      setSelectedImages((previousImages) => [...previousImages, ...newFiles]);
+    const validFiles: File[] = [];
+    let hasInvalidFormat = false;
+    let hasInvalidSize = false;
+    let hasTooManyFiles = false;
+
+    files.forEach((file) => {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        hasInvalidFormat = true;
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        hasInvalidSize = true;
+        return;
+      }
+
+      if (validFiles.length >= remainingSlots) {
+        hasTooManyFiles = true;
+        return;
+      }
+
+      validFiles.push(file);
+    });
+
+    if (validFiles.length > 0) {
+      setSelectedImages((previousImages) => [...previousImages, ...validFiles]);
     }
 
-    if (imageFiles.length !== files.length) {
-      setError("فقط فایل‌های تصویری قابل انتخاب هستند.");
-    } else if (imageFiles.length > remainingSlots) {
-      setError("حداکثر می‌توانید ۱۰ تصویر انتخاب کنید.");
-    } else {
-      setError("");
+    const errors: string[] = [];
+
+    if (hasInvalidFormat) {
+      errors.push("فقط تصاویر JPEG، PNG و WebP قابل انتخاب هستند.");
     }
+
+    if (hasInvalidSize) {
+      errors.push("حجم هر تصویر نباید بیشتر از ۵ مگابایت باشد.");
+    }
+
+    if (hasTooManyFiles) {
+      errors.push("حداکثر می‌توانید ۱۰ تصویر انتخاب کنید.");
+    }
+
+    setError(errors.join(" "));
   }
 
   function handleRemoveImage(index: number, event: React.MouseEvent) {
@@ -52,7 +87,7 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
       <input
         type="file"
         multiple
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         ref={fileInputRef}
         className="hidden"
         onChange={(event) => {
@@ -89,12 +124,15 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
               />
             </svg>
           </div>
+
           <p className="text-lg font-medium text-zinc-800 mb-1">
             عکس یا ویدیو را اینجا رها کن
           </p>
+
           <p className="text-sm text-zinc-500 mb-6">
-            تا ۱۰ عکس برای پست چرخ‌فلکی؛ ویدیو تک‌فایلی است.
+            حداکثر ۱۰ تصویر با فرمت JPEG، PNG یا WebP
           </p>
+
           <button
             type="button"
             className="px-6 py-2.5 bg-[#D43A0C] text-white font-medium rounded-lg shadow hover:bg-[#b94418] transition-colors"
@@ -104,17 +142,18 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
         </div>
       ) : (
         <div className="flex flex-col w-full h-full max-w-4xl mx-auto gap-4">
-          {" "}
           <div className="media-preview-stage">
             <img
               src={previewUrls[activeImageIndex]}
               alt="Active preview"
               className="max-h-full max-w-full object-contain"
             />
+
             <div className="absolute top-4 left-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-md">
               اسلاید {activeImageIndex + 1} از {previewUrls.length}
             </div>
           </div>
+
           <div className="media-thumbnail-list">
             {previewUrls.map((url, index) => (
               <div
@@ -131,9 +170,10 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
                   alt={`Thumbnail ${index + 1}`}
                   className="w-full h-full object-cover"
                 />
+
                 <button
                   type="button"
-                  onClick={(e) => handleRemoveImage(index, e)}
+                  onClick={(event) => handleRemoveImage(index, event)}
                   className="absolute top-1 right-1 bg-black/70 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
                   title="حذف تصویر"
                 >
@@ -149,7 +189,7 @@ function MediaStep({ selectedImages, setSelectedImages }: MediaStepProps) {
               </div>
             ))}
 
-            {selectedImages.length < 10 && (
+            {selectedImages.length < MAX_IMAGES && (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}

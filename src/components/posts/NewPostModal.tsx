@@ -6,25 +6,59 @@ import type {
 } from "@/types/newpost";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
+import DescriptionStep from "./DescriptionStep";
 
+import { createPost } from "@/api/posts";
 import { getCroppedImage } from "@/utils/cropImage";
 
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
-  // Start from Media step
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
-
   const [editedImages, setEditedImages] = useState<EditedImage[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slideEdits, setSlideEdits] = useState<Record<number, SlideEdit>>({});
 
   const [isCropping, setIsCropping] = useState(false);
   const [cropError, setCropError] = useState("");
+
+  // DescriptionStep states
+  const [caption, setCaption] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [isCloseFriends, setIsCloseFriends] = useState(false);
+  const [commentsDisabled, setCommentsDisabled] = useState(false);
+
+  // Reset form when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      setCurrentStep("media");
+
+      setSelectedImages([]);
+      setEditedImages([]);
+
+      setCurrentSlide(0);
+      setSlideEdits({});
+
+      setIsCropping(false);
+      setCropError("");
+
+      setCaption("");
+      setTags([]);
+      setIsCloseFriends(false);
+      setCommentsDisabled(false);
+
+      setIsSubmitting(false);
+      setSubmitError("");
+      setSubmitSuccess(false);
+    }
+  }, [isOpen]);
 
   const defaultSlideEdit: SlideEdit = {
     crop: { x: 0, y: 0 },
@@ -34,7 +68,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     croppedAreaPixels: null,
   };
 
-  // Handle next step
   async function handleNextStep() {
     if (isCropping) return;
 
@@ -58,7 +91,9 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             const edit = slideEdits[index] ?? defaultSlideEdit;
 
             if (!edit.croppedAreaPixels) {
-              throw new Error(`Crop area for slide ${index + 1} is not ready`);
+              throw new Error(
+                `ناحیهٔ برش اسلاید ${index + 1} هنوز آماده نیست. لطفاً اسلاید را یک بار باز کن و دوباره ادامه بده.`,
+              );
             }
 
             const croppedFile = await getCroppedImage(
@@ -94,7 +129,34 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     }
   }
 
-  // Handle previous step
+  async function handlePublish() {
+    if (isSubmitting || isCropping || submitSuccess) return;
+
+    setIsSubmitting(true);
+    setSubmitError("");
+    setSubmitSuccess(false);
+
+    try {
+      await createPost(
+        caption,
+        editedImages,
+        tags,
+        isCloseFriends,
+        commentsDisabled,
+      );
+
+      setSubmitSuccess(true);
+    } catch (error) {
+      console.error("Failed to create post:", error);
+
+      setSubmitError(
+        error instanceof Error ? error.message : "انتشار پست با خطا مواجه شد.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   function handleBackStep() {
     if (currentStep === "description") {
       setCurrentStep("size");
@@ -103,11 +165,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     }
   }
 
-  // Get step bar class
   function getStepBarClass(step: NewPostStep) {
-    if (currentStep === step) {
-      return "current-bar";
-    }
+    if (currentStep === step) return "current-bar";
 
     if (
       (step === "media" && currentStep !== "media") ||
@@ -119,11 +178,8 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     return "future-bar";
   }
 
-  // Get step label class
   function getStepLabelClass(step: NewPostStep) {
-    if (currentStep === step) {
-      return "current-label";
-    }
+    if (currentStep === step) return "current-label";
 
     if (
       (step === "media" && currentStep !== "media") ||
@@ -135,7 +191,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
     return "future-label";
   }
 
-  // Render current step content
   function renderStepContent() {
     if (currentStep === "media") {
       return (
@@ -158,6 +213,22 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
       );
     }
 
+    if (currentStep === "description") {
+      return (
+        <DescriptionStep
+          editedImages={editedImages}
+          caption={caption}
+          setCaption={setCaption}
+          tags={tags}
+          setTags={setTags}
+          isCloseFriends={isCloseFriends}
+          setIsCloseFriends={setIsCloseFriends}
+          commentsDisabled={commentsDisabled}
+          setCommentsDisabled={setCommentsDisabled}
+        />
+      );
+    }
+
     return null;
   }
 
@@ -176,14 +247,23 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
             <button
               type="button"
               className="continue-button"
-              onClick={handleNextStep}
+              onClick={
+                currentStep === "description" ? handlePublish : handleNextStep
+              }
               disabled={
                 isCropping ||
-                currentStep === "description" ||
+                isSubmitting ||
+                submitSuccess ||
                 (currentStep === "media" && selectedImages.length === 0)
               }
             >
-              {isCropping ? "در حال برش..." : "ادامه"}
+              {isSubmitting
+                ? "در حال انتشار..."
+                : submitSuccess
+                  ? "منتشر شد"
+                  : currentStep === "description"
+                    ? "انتشار پست"
+                    : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
@@ -216,7 +296,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </div>
 
           <div className="stepper">
-            {/* MediaStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("media")}`} />
 
@@ -228,7 +307,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* SizeStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("size")}`} />
 
@@ -240,7 +318,6 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
               </div>
             </div>
 
-            {/* DescriptionStep */}
             <div className="step-item">
               <div className={`step-bar ${getStepBarClass("description")}`} />
 
@@ -257,8 +334,19 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
           </p>
         )}
 
-        {/* Step content */}
-        <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+        {submitError && (
+          <p role="alert" className="px-4 py-2 text-sm text-red-600">
+            {submitError}
+          </p>
+        )}
+
+        {submitSuccess && (
+          <p role="status" className="px-4 py-2 text-sm text-green-600">
+            پست با موفقیت منتشر شد.
+          </p>
+        )}
+
+        <div className="flex flex-col flex-1 min-h-0 overflow-x-hidden overflow-y-auto">
           {renderStepContent()}
         </div>
       </DialogContent>
