@@ -145,7 +145,7 @@ function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
         commentsDisabled,
       );
 
-      setSubmitSuccess(true);
+      onClose();
     } catch (error) {
       console.error("Failed to create post:", error);
 
