@@ -4,16 +4,16 @@ import type {
   EditedImage,
   SlideEdit,
 } from "@/types/newpost";
-
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useState } from "react";
-
 import SizeStep from "./SizeStep";
 import MediaStep from "./MediaStep";
-
+import { createPost } from "@/api/posts";
 import { getCroppedImage } from "@/utils/cropImage";
 
 function NewPostModal({ isOpen, onClose }: NewPostModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   // Start from Media step
   const [currentStep, setCurrentStep] = useState<NewPostStep>("media");
 
