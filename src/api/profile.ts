@@ -1,8 +1,8 @@
 import type {
   UserProfileInfo,
   UpdateProfileRequest,
-  UpdateProfileResponse,
   PostsInfo,
+  GetUserProfileResponse,
 } from "../types/profile";
 
 const getTocken = function () {
@@ -15,7 +15,6 @@ const getTocken = function () {
 import { handleResponse } from "./auth";
 
 export async function userProfileInfo(): Promise<UserProfileInfo> {
-
   const response = await fetch("/api/profile", {
     method: "GET",
     headers: {
@@ -28,8 +27,6 @@ export async function userProfileInfo(): Promise<UserProfileInfo> {
 }
 
 export async function getPosts(): Promise<PostsInfo> {
-  
-
   const response = await fetch("/api/users/me/posts", {
     method: "GET",
     headers: {
@@ -63,4 +60,16 @@ export async function updateProfile(
   });
 
   return handleResponse<UserProfileInfo>(response);
+}
+
+export async function getUserProfileResponse(username: string): Promise<GetUserProfileResponse> {
+  const response = await fetch(`/api/profile/${encodeURIComponent(username)}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getTocken()}`,
+    },
+  });
+  
+  return handleResponse<GetUserProfileResponse>(response);
 }

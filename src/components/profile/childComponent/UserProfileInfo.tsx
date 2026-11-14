@@ -1,0 +1,126 @@
+import { Link } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import type { User, ProfileViewMode } from "@/types/profile";
+
+import { OwnerProfileBtn } from "../littleComponent/OwnerProfileBtn";
+import { BlockedProfileBtn } from "../littleComponent/BlockedProfileBtn";
+import { PendingProfileBtn } from "../littleComponent/PendingProfileBtn";
+import { RequestProfileBtn } from "../littleComponent/RequestProfileBtn";
+import { UnfollowProfileBtn } from "../littleComponent/unfollowProfileBtn";
+
+import { OwnerFollowBox } from "../littleComponent/OwnerFollowBox";
+import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
+import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
+
+interface Props {
+  p: User;
+  postCount: number;
+  mode: ProfileViewMode;
+}
+export function UserProfielInfo({ p, postCount, mode }: Props) {
+  const renderProfileButtons = () => {
+    switch (mode) {
+      case "owner":
+        return <OwnerProfileBtn />;
+      case "public":
+      case "locked":
+        return <RequestProfileBtn />;
+      case "requested":
+        return <PendingProfileBtn />;
+      case "following":
+        return <UnfollowProfileBtn />;
+      case "blocked":
+        return <BlockedProfileBtn />;
+    }
+  };
+
+  const renderFollowBox = () => {
+    switch (mode) {
+      case "owner":
+        return <OwnerFollowBox p={p} postCount={postCount} />;
+      case "public":
+      case "following":
+        return <FollowedFollowBox p={p} postCount={postCount} />;
+      case "locked":
+      case "requested":
+      case "blocked":
+        return <PrivateFollowBox p={p} postCount={postCount} />;
+    }
+  };
+
+  const isMobile = useIsMobile();
+  if (isMobile) {
+    return (
+      <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
+        <div className="flex flex-row items-center justify-between">
+          <img
+            src={
+              p.profile?.profile_pic
+                ? p.profile?.profile_pic
+                : "/src/assets/unknown-face.jpg"
+            }
+            alt="profilpic"
+            className="w-[80px] h-[80px] rounded-full"
+          />
+          <ul className="profilInfo w-[60%]">{renderFollowBox()}</ul>
+        </div>
+
+        <div className="flex flex-col space-y-2">
+          <h3 className="text-[13px] text-[#57534E]">@{p.user_name}</h3>
+          <h1 className="text-[20px] font-bold">
+            {p.profile?.display_name ? p.profile?.display_name : p.user_name}
+          </h1>
+          <p className="text-[14px] text-[#57534E]">
+            {p.profile?.bio ? p.profile?.bio : "هنوز بیویی نوشته نشده"}
+          </p>
+          <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
+            {p.profile?.link ? (
+              <Link className="w-[13px]" stroke-width="3" />
+            ) : (
+              ""
+            )}
+            <a href="#">{p.profile?.link ? p.profile.link : ""}</a>
+          </div>
+        </div>
+        {renderProfileButtons()}
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[200px] border-b ">
+      <div className="flex flex-row space-x-10 items-center">
+        <img
+          src={
+            p.profile?.profile_pic
+              ? p.profile?.profile_pic
+              : "/src/assets/unknown-face.jpg"
+          }
+          alt="profilpic"
+          className="w-[80px] h-[80px] rounded-full"
+        />
+
+        <div className="space-y-2 w-full max-w-[219px]">
+          <h3 className="text-[13px] text-[#57534E]">@{p.user_name}</h3>
+          <h1 className="text-[20px] font-bold">
+            {p.profile?.display_name ? p.profile?.display_name : p.user_name}
+          </h1>
+          <ul className="profilInfo">{renderFollowBox()}</ul>
+          <p className="text-[14px] text-[#57534E]">
+            {p.profile?.bio ? p.profile?.bio : "هنوز بیویی ننوشته ای"}
+          </p>
+          <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
+            {p.profile?.link ? (
+              <Link className="w-[13px]" stroke-width="3" />
+            ) : (
+              ""
+            )}
+            <a href="#">{p.profile?.link ? p.profile.link : ""}</a>
+          </div>
+        </div>
+      </div>
+
+      {renderProfileButtons()}
+    </section>
+  );
+}
