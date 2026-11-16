@@ -11,6 +11,7 @@ import { UnfollowProfileBtn } from "../littleComponent/unfollowProfileBtn";
 import { OwnerFollowBox } from "../littleComponent/OwnerFollowBox";
 import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
+import FollowManagementModal from "../FollowManagementModal";
 
 interface Props {
   p: User;
@@ -82,6 +83,7 @@ export function UserProfielInfo({ p, postCount, mode }: Props) {
             <a href="#">{p.profile?.link ? p.profile.link : ""}</a>
           </div>
         </div>
+        <FollowManagementModal userName={p.user_name} isCloseFriend={false} />
         {renderProfileButtons()}
       </section>
     );
@@ -121,6 +123,7 @@ export function UserProfielInfo({ p, postCount, mode }: Props) {
       </div>
 
       {renderProfileButtons()}
+      <FollowManagementModal userName={p.user_name} isCloseFriend={true} />
     </section>
   );
 }
