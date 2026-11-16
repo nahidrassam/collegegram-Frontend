@@ -104,7 +104,7 @@ export function UserProfielInfo({
           open={FollowManagementIsOpen}
           onOpenChange={setFollowManagementIsOpen}
           user={p}
-          isCloseFriend={false}
+          isCloseFriend={p.closeFriendStatus}
         />
         {renderProfileButtons()}
       </section>
@@ -149,7 +149,7 @@ export function UserProfielInfo({
         open={FollowManagementIsOpen}
         onOpenChange={setFollowManagementIsOpen}
         user={p}
-        isCloseFriend={true}
+        isCloseFriend={p.closeFriendStatus}
       />
     </section>
   );

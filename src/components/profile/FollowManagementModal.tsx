@@ -1,4 +1,5 @@
 import { blockRequest } from "@/api/block";
+import { closeFriendRequest, uncloseFriendRequest } from "@/api/closeFriend";
 import { unfollowRequest } from "@/api/follow";
 import {
   Dialog,
@@ -26,7 +27,10 @@ function FollowManagementModal({
 }: Props) {
   const closeFriendHandler = async () => {
     try {
+      if (!user.closeFriendStatus) await closeFriendRequest(user.id);
+      else uncloseFriendRequest(user.id);
       onOpenChange(false);
+      window.location.reload();
     } catch (error) {
       console.error(error);
     }
@@ -51,7 +55,6 @@ function FollowManagementModal({
     } catch (error) {
       console.error(error);
     }
-    console.log("Block clicked");
   };
 
   return (
