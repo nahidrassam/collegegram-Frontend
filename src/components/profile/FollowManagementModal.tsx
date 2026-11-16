@@ -7,21 +7,23 @@ import {
 } from "@/components/ui/dialog";
 
 import { Star, UserRound, Shield, X } from "lucide-react";
-import { useState } from "react";
 
 interface Props {
-  // open: boolean;
-  // onOpenChange: (open: boolean) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   userName: string;
   isCloseFriend: boolean;
 }
 
-function FollowManagementModal({ userName, isCloseFriend }: Props) {
-  const [open, setOpen] = useState(false);
-
+function FollowManagementModal({
+  open,
+  onOpenChange,
+  userName,
+  isCloseFriend,
+}: Props) {
   const closeFriendHandler = async () => {
     try {
-      setOpen(false);
+      onOpenChange(false);
     } catch (error) {
       console.error(error);
     }
@@ -30,7 +32,7 @@ function FollowManagementModal({ userName, isCloseFriend }: Props) {
 
   const UnfollowHandler = async () => {
     try {
-      setOpen(false);
+      onOpenChange(false);
     } catch (error) {
       console.error(error);
     }
@@ -39,7 +41,7 @@ function FollowManagementModal({ userName, isCloseFriend }: Props) {
 
   const blockHandler = async () => {
     try {
-      setOpen(false);
+      onOpenChange(false);
     } catch (error) {
       console.error(error);
     }
@@ -48,8 +50,7 @@ function FollowManagementModal({ userName, isCloseFriend }: Props) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)}>تست باز شدن Modal</button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           dir="rtl"
           className="

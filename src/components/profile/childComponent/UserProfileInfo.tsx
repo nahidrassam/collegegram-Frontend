@@ -12,6 +12,7 @@ import { OwnerFollowBox } from "../littleComponent/OwnerFollowBox";
 import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
 import FollowManagementModal from "../FollowManagementModal";
+import { useState } from "react";
 
 interface Props {
   p: User;
@@ -27,6 +28,8 @@ export function UserProfielInfo({
   followUser,
   unfollowUser,
 }: Props) {
+  const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
+
   const renderProfileButtons = () => {
     switch (mode) {
       case "owner":
@@ -37,7 +40,13 @@ export function UserProfielInfo({
       case "requested":
         return <PendingProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "following":
-        return <UnfollowProfileBtn p={p} unfollowUser={unfollowUser} />;
+        return (
+          <UnfollowProfileBtn
+            p={p}
+            unfollowUser={unfollowUser}
+            setFollowManagementIsOpen={setFollowManagementIsOpen}
+          />
+        );
       case "blocked":
         return <BlockedProfileBtn />;
     }
@@ -91,7 +100,12 @@ export function UserProfielInfo({
             <a href="#">{p.profile?.link ? p.profile.link : ""}</a>
           </div>
         </div>
-        <FollowManagementModal userName={p.user_name} isCloseFriend={false} />
+        <FollowManagementModal
+          open={FollowManagementIsOpen}
+          onOpenChange={setFollowManagementIsOpen}
+          userName={p.user_name}
+          isCloseFriend={false}
+        />
         {renderProfileButtons()}
       </section>
     );
@@ -131,7 +145,12 @@ export function UserProfielInfo({
       </div>
 
       {renderProfileButtons()}
-      <FollowManagementModal userName={p.user_name} isCloseFriend={true} />
+      <FollowManagementModal
+        open={FollowManagementIsOpen}
+        onOpenChange={setFollowManagementIsOpen}
+        userName={p.user_name}
+        isCloseFriend={true}
+      />
     </section>
   );
 }
