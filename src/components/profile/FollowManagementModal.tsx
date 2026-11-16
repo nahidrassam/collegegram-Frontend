@@ -1,3 +1,4 @@
+import { blockRequest } from "@/api/block";
 import { unfollowRequest } from "@/api/follow";
 import {
   Dialog,
@@ -44,7 +45,9 @@ function FollowManagementModal({
 
   const blockHandler = async () => {
     try {
+      await blockRequest(user.id);
       onOpenChange(false);
+      window.location.reload();
     } catch (error) {
       console.error(error);
     }
