@@ -36,7 +36,11 @@ function LoginWithEmailOTP() {
         },
       });
     } catch (error) {
-      setErrorMessage("خطایی رخ داد. لطفاً دوباره تلاش کن.");
+      setErrorMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "خطایی رخ داد. لطفاً دوباره تلاش کن.",
+      );
       console.error(error);
     } finally {
       setIsLoading(false);
