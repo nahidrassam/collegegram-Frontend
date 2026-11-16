@@ -1,3 +1,5 @@
+import { handleResponse } from "./auth";
+import { authFetch } from "./authFetch";
 import type {
   UserProfileInfo,
   UpdateProfileRequest,
@@ -5,21 +7,13 @@ import type {
   GetUserProfileResponse,
 } from "../types/profile";
 
-const getTocken = function () {
-  return document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("token="))
-    ?.split("=")[1];
-};
 
-import { handleResponse } from "./auth";
 
 export async function userProfileInfo(): Promise<UserProfileInfo> {
-  const response = await fetch("/api/profile", {
+  const response = await authFetch("/api/profile", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getTocken()}`,
     },
   });
 
@@ -27,11 +21,10 @@ export async function userProfileInfo(): Promise<UserProfileInfo> {
 }
 
 export async function getPosts(): Promise<PostsInfo> {
-  const response = await fetch("/api/users/me/posts", {
+  const response = await authFetch("/api/users/me/posts", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getTocken()}`,
     },
   });
 
@@ -51,10 +44,9 @@ export async function updateProfile(
     formData.append("profile_pic", data.profile_pic);
   }
 
-  const response = await fetch("/api/profile", {
+  const response = await authFetch("/api/profile", {
     method: "PUT",
     headers: {
-      Authorization: `Bearer ${getTocken()}`,
     },
     body: formData,
   });
@@ -63,11 +55,10 @@ export async function updateProfile(
 }
 
 export async function getUserProfileResponse(username: string): Promise<GetUserProfileResponse> {
-  const response = await fetch(`/api/profile/${encodeURIComponent(username)}`, {
+  const response = await authFetch(`/api/profile/${encodeURIComponent(username)}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getTocken()}`,
     },
   });
   

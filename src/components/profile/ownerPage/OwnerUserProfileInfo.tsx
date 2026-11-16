@@ -7,9 +7,18 @@ import { readProfile } from "@/lib/utils";
 interface Props {
   profile: UserProfileInfo;
 }
-export function UserProfielInfo({ profile }: Props) {
+export function OwnerUserProfielInfo({ profile }: Props) {
   const isMobile = useIsMobile();
-  const { userName, displayName, bio, picture, link } = readProfile(profile);
+  const {
+    userName,
+    displayName,
+    bio,
+    picture,
+    link,
+    followersCount,
+    followingsCont,
+    postCount,
+  } = readProfile(profile);
   if (isMobile) {
     return (
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
@@ -20,9 +29,9 @@ export function UserProfielInfo({ profile }: Props) {
             className="w-[80px] h-[80px] rounded-full"
           />
           <ul className="profilInfo w-[60%]">
-            <li>۰ پست</li>
-            <li>۰ دنبال کننده</li>
-            <li>۰ دنبال شده</li>
+            <li>{postCount} پست</li>
+            <li>{followersCount} دنبال کننده</li>
+            <li>{followingsCont} دنبال شده</li>
           </ul>
         </div>
 
@@ -35,7 +44,7 @@ export function UserProfielInfo({ profile }: Props) {
             {bio ? bio : "هنوز بیویی ننوشته ای"}
           </p>
           <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
-            {link? <Link className="w-[13px]" stroke-width="3" /> : ""}
+            {link ? <Link className="w-[13px]" stroke-width="3" /> : ""}
             <a href="#">{link ? link : ""}</a>
           </div>
         </div>
@@ -73,15 +82,15 @@ export function UserProfielInfo({ profile }: Props) {
             {displayName ? displayName : userName}
           </h1>
           <ul className="profilInfo">
-            <li>۰ پست</li>
-            <li>۰ دنبال کننده</li>
-            <li>۰ دنبال شده</li>
+            <li>{postCount} پست</li>
+            <li>{followersCount} دنبال کننده</li>
+            <li>{followingsCont} دنبال شده</li>
           </ul>
           <p className="text-[14px] text-[#57534E]">
             {bio ? bio : "هنوز بیویی ننوشته ای"}
           </p>
           <div className="flex flex-row items-center gap-1 text-[13px] text-[#D43A0C] font-bold">
-            {link? <Link className="w-[13px]" stroke-width="3" /> : ""}
+            {link ? <Link className="w-[13px]" stroke-width="3" /> : ""}
             <a href="#">{link ? link : ""}</a>
           </div>
         </div>

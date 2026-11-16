@@ -9,5 +9,8 @@ export function readProfile(p: UserProfileInfo) {
     bio: hasProfileTable?.bio ?? "",
     link: hasProfileTable?.link ?? "",
     picture: hasProfileTable?.profile_pic ? `/${hasProfileTable.profile_pic}` : undefined,
+    postCount: p.profile.postCount,
+    followersCount: p.profile.followerCount,
+    followingsCont: p.profile.followingCount,
   };
 }

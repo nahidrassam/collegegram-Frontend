@@ -17,19 +17,27 @@ interface Props {
   p: User;
   postCount: number;
   mode: ProfileViewMode;
+  followUser: (user: User) => void;
+  unfollowUser: (user: User) => void;
 }
-export function UserProfielInfo({ p, postCount, mode }: Props) {
+export function UserProfielInfo({
+  p,
+  postCount,
+  mode,
+  followUser,
+  unfollowUser,
+}: Props) {
   const renderProfileButtons = () => {
     switch (mode) {
       case "owner":
         return <OwnerProfileBtn />;
       case "public":
       case "locked":
-        return <RequestProfileBtn />;
+        return <RequestProfileBtn p={p} followUser={followUser} />;
       case "requested":
-        return <PendingProfileBtn />;
+        return <PendingProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "following":
-        return <UnfollowProfileBtn />;
+        return <UnfollowProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "blocked":
         return <BlockedProfileBtn />;
     }
