@@ -9,7 +9,7 @@ import LoginWithEmailOTP from "./components/auth/LoginWithEmailOTP";
 import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm";
 import MobileLayout from "./components/layout/mobile/MobileLayout";
 import { UserActivityLayout } from "./components/layout/UserActivityLayout";
-import { UserPage } from "./components/auth/UserPage";
+import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 
 function App() {

@@ -1,10 +1,10 @@
-import { UserProfielInfo } from "../shared/UserProfileInfo";
-import EditProfileModal from "../profile/EditProfileModal";
+import { OwnerUserProfielInfo } from "./OwnerUserProfileInfo";
+import EditProfileModal from "../EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
 import type { UserProfileInfo, PostsInfo } from "@/types/profile";
 import { userProfileInfo, getPosts } from "@/api/profile";
-import { PostContainer } from "../shared/PostsContaner";
+import { OwnerPostContainer } from "./OwnerPostsContaner";
 import { useOutletContext } from "react-router";
 import type { NewPostOutletContext } from "@/types/newpost";
 
@@ -33,7 +33,7 @@ export function UserPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [postsVersion]);
 
   useEffect(() => {
     let ignore = false;
@@ -70,7 +70,7 @@ export function UserPage() {
   return (
     <div className="relative w-full flex flex-1 flex-col min-h-0">
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <UserProfielInfo profile={profile} />
+        <OwnerUserProfielInfo profile={profile} />
         <EditProfileModal
           profile={profile}
           onSuccess={async () => {
@@ -79,7 +79,7 @@ export function UserPage() {
           }}
           onClose={() => setIsEditOpen(false)}
         />
-        <PostContainer posts={post} />
+        <OwnerPostContainer posts={post} />
       </Dialog>
     </div>
   );

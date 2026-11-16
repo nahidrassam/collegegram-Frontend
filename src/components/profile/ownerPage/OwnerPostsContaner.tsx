@@ -1,5 +1,5 @@
 import { Bookmark, Tag, LayoutGrid, Image } from "lucide-react";
-import ButtonComponent from "./ButtonComponent";
+import ButtonComponent from "../../shared/ButtonComponent";
 import type { PostsInfo } from "@/types/profile";
 import { useOutletContext } from "react-router";
 import type { NewPostOutletContext } from "@/types/newpost";
@@ -8,7 +8,7 @@ interface Props {
   posts: PostsInfo | null;
 }
 
-export function PostContainer({ posts }: Props) {
+export function OwnerPostContainer({ posts }: Props) {
   const { openModal } = useOutletContext<NewPostOutletContext>();
   const renderPosts = function () {
     if (!posts || posts.data.length === 0) {
@@ -29,7 +29,7 @@ export function PostContainer({ posts }: Props) {
     } else {
       return (
         <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide">
-          <div  className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {posts.data.map((post) => {
               const cover = post.media[0]?.image_url;
               return cover ? (

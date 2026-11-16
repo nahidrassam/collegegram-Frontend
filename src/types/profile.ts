@@ -12,6 +12,9 @@ export interface UserProfileInfo {
   message: string;
   profile: {
     userName: string;
+    postCount:number;
+    followerCount:number;
+    followingCount: number;
     rest?: ProfileFields;
     newProfile?: ProfileFields;
   };
@@ -73,7 +76,7 @@ export interface User {
   user_name: string;
   isPrivate: boolean;
   followStatus: FollowStatus | null;
-  postsCount: number; 
+  postsCount: number;
   isBlocked: boolean;
   profile: ProfileFields | null;
   followersCount: number;
