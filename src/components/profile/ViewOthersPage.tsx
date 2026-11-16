@@ -1,19 +1,21 @@
-import { Dialog } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
 
 import { UserProfielInfo } from "./childComponent/UserProfileInfo";
 import { PostContainer } from "./childComponent/PostContainer";
-import type { GetUserProfileResponse } from "@/types/profile";
+import type {
+  GetUserProfileResponse,
+  User,
+} from "@/types/profile";
 import { getUserProfileResponse, userProfileInfo } from "@/api/profile";
 import { getProfileViewMode } from "@/lib/profile";
 import { useParams } from "react-router";
+import { followRequest, unfollowRequest } from "@/api/follow";
 
 export function ViewOtherProfile() {
   const { username } = useParams();
 
   const [info, setInfo] = useState<GetUserProfileResponse | null>(null);
   const [currentUserName, setCurrentUserName] = useState<string>();
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,6 +48,24 @@ export function ViewOtherProfile() {
   if (error) return <p className="p-8 text-red-600">{error}</p>;
   if (!info) return null;
 
+  const followUser = async function (user: User) {
+    try {
+      await followRequest(user.id);
+      if (username) setInfo(await getUserProfileResponse(username));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const unfollowUser = async function (user: User) {
+    try {
+      await unfollowRequest(user.id);
+      if (username) setInfo(await getUserProfileResponse(username));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const mode = getProfileViewMode(info.user, currentUserName);
 
   return (
@@ -54,6 +74,8 @@ export function ViewOtherProfile() {
         p={info.user}
         postCount={info.user.postsCount}
         mode={mode}
+        followUser={followUser}
+        unfollowUser = {unfollowUser}
       />
       <PostContainer posts={info.posts} mode={mode} />
     </div>
