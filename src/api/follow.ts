@@ -1,19 +1,13 @@
 import { handleResponse } from "./auth";
+import { authFetch } from "./authFetch";
 
-const getTocken = function () {
-  return document.cookie
-    .split("; ")
-    .find((item) => item.startsWith("token="))
-    ?.split("=")[1];
-};
 
 
 export async function followRequest(userId: number) {
-  const response = await fetch(`/api/users/${userId}/follow`, {
+  const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${getTocken()}`,
     },
   });
 
@@ -22,9 +16,8 @@ export async function followRequest(userId: number) {
 }
 
 export async function unfollowRequest(userId: number) {
-  const response = await fetch(`/api/users/${userId}/follow`, {
+  const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${getTocken()}` },
   });
   return handleResponse(response);
 }

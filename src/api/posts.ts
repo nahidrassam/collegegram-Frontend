@@ -1,4 +1,5 @@
 import { handleResponse } from "./auth";
+import { authFetch } from "./authFetch";
 import type { EditedImage } from "../types/newpost";
 export async function createPost(
   caption: string,
@@ -17,19 +18,8 @@ export async function createPost(
   });
   formData.append("isCloseFriends", String(isCloseFriends));
   formData.append("commentsDisabled", String(commentsDisabled));
-  const token = document.cookie
-    .split("; ")
-    .find((cookie) => cookie.startsWith("token="))
-    ?.split("=")[1];
-  if (!token) {
-    throw new Error("برای ساخت پست ابتدا وارد حساب کاربری شو.");
-  }
-
-  const response = await fetch("/api/posts", {
+  const response = await authFetch("/api/posts", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     body: formData,
   });
 

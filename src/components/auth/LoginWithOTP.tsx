@@ -101,7 +101,7 @@ function LoginWithOTP() {
 
       setVerifyStatus("success");
 
-      navigate("/home/desktop", { replace: true });
+      navigate("/profile", { replace: true });
     } catch (error) {
       setVerifyStatus("error");
 

@@ -7,6 +7,7 @@ import { userProfileInfo, getPosts } from "@/api/profile";
 import { OwnerPostContainer } from "./OwnerPostsContaner";
 import { useOutletContext } from "react-router";
 import type { NewPostOutletContext } from "@/types/newpost";
+import { notifyProfileUpdated } from "@/lib/profileEvents";
 
 export function UserPage() {
   const { postsVersion } = useOutletContext<NewPostOutletContext>();
@@ -59,6 +60,7 @@ export function UserPage() {
     try {
       const data = await userProfileInfo();
       setProfile(data);
+      notifyProfileUpdated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "خطا در دریافت پروفایل");
     }
