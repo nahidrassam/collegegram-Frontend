@@ -19,7 +19,7 @@ export function UserActivityLayout() {
               <main className="flex flex-1 flex-col">
                 <Outlet context={{ openModal, postsVersion }} />
               </main>
-              <BottomNavigation />
+              <BottomNavigation onCreatePost={openModal} />
             </div>
           );
         }

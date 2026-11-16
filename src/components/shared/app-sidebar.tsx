@@ -6,13 +6,48 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import MenuItem from "./MenuItem";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { navigationDesktopItems } from "./navigationDesktopItems";
 import { useNavigate, useLocation } from "react-router";
+import { LogOut } from "lucide-react";
 import type { AppSidebarProps } from "@/types/newpost";
+import { userProfileInfo } from "@/api/profile";
+import { readProfile } from "@/lib/utils";
+import { PROFILE_UPDATED_EVENT } from "@/lib/profileEvents";
+import { clearToken, LOGIN_PATH } from "@/lib/auth";
+import unknownFace from "@/assets/unknown-face.jpg";
+
+type SidebarUser = ReturnType<typeof readProfile>;
+
 export function AppSidebar({ onCreatePost }: AppSidebarProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [user, setUser] = useState<SidebarUser | null>(null);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const loadUser = () => {
+      userProfileInfo()
+        .then((data) => {
+          if (!ignore) setUser(readProfile(data));
+        })
+        .catch((err) => console.error(err));
+    };
+
+    loadUser();
+    window.addEventListener(PROFILE_UPDATED_EVENT, loadUser);
+
+    return () => {
+      ignore = true;
+      window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    clearToken();
+    navigate(LOGIN_PATH, { replace: true });
+  };
   return (
     <div className="mt-4 mr-4 flex h-[min(730px,calc(100vh-32px))] w-[244px] shrink-0 flex-col gap-1 overflow-hidden rounded-[32px] border p-3 bg-[#FFFFFF94]">
       {" "}
@@ -38,11 +73,13 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
             {navigationDesktopItems.map((item) => {
               return (
                 <MenuItem
-                  key={item.path}
+                  key={item.title}
                   title={item.title}
                   icon={item.icon}
-                  isSelected={pathname === item.path}
-                  onClick={() => navigate(item.path)}
+                  isSelected={!!item.path && pathname === item.path}
+                  onClick={() => {
+                    if (item.path) navigate(item.path);
+                  }}
                 />
               );
             })}
@@ -53,19 +90,37 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
           <div className="h-px w-full bg-[#E8DED7]" />
 
           <div className="flex h-[44px] items-center gap-3 px-3">
-            <img
-              src="/images/Avatar.svg"
-              alt="عکس پروفایل"
-              className="h-9 w-9 rounded-full object-cover"
-            />
+            <button
+              type="button"
+              onClick={() => navigate("/profile")}
+              className="flex min-w-0 flex-1 items-center gap-3 text-right cursor-pointer"
+            >
+              <img
+                src={user?.picture || unknownFace}
+                alt="عکس پروفایل"
+                className="h-9 w-9 shrink-0 rounded-full object-cover"
+              />
 
-            <div className="flex flex-col">
-              <span className="text-[12px] font-bold text-[#1F1A17]">
-                مریم رضایی
-              </span>
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-[12px] font-bold text-[#1F1A17]">
+                  {user ? user.displayName || user.userName : ""}
+                </span>
 
-              <span className="text-[11px] text-[#70655E]">@maryam.rz</span>
-            </div>
+                <span className="truncate text-[11px] text-[#70655E]">
+                  {user ? `@${user.userName}` : ""}
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="خروج"
+              aria-label="خروج از حساب"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#70655E] hover:bg-[#F6DCD3] hover:text-[#BC4318] cursor-pointer"
+            >
+              <LogOut className="h-[18px] w-[18px]" />
+            </button>
           </div>
 
           <button
