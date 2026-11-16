@@ -1,3 +1,4 @@
+import { handleResponse } from "./auth";
 import type {
   UserProfileInfo,
   UpdateProfileRequest,
@@ -12,7 +13,6 @@ const getTocken = function () {
     ?.split("=")[1];
 };
 
-import { handleResponse } from "./auth";
 
 export async function userProfileInfo(): Promise<UserProfileInfo> {
   const response = await fetch("/api/profile", {
