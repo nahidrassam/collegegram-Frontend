@@ -103,7 +103,7 @@ export function UserProfielInfo({
         <FollowManagementModal
           open={FollowManagementIsOpen}
           onOpenChange={setFollowManagementIsOpen}
-          userName={p.user_name}
+          user={p}
           isCloseFriend={false}
         />
         {renderProfileButtons()}
@@ -148,7 +148,7 @@ export function UserProfielInfo({
       <FollowManagementModal
         open={FollowManagementIsOpen}
         onOpenChange={setFollowManagementIsOpen}
-        userName={p.user_name}
+        user={p}
         isCloseFriend={true}
       />
     </section>

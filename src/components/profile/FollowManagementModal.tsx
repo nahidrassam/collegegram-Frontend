@@ -1,3 +1,4 @@
+import { unfollowRequest } from "@/api/follow";
 import {
   Dialog,
   DialogContent,
@@ -5,20 +6,21 @@ import {
   DialogDescription,
   DialogClose,
 } from "@/components/ui/dialog";
+import type { User } from "@/types/profile";
 
 import { Star, UserRound, Shield, X } from "lucide-react";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userName: string;
+  user: User;
   isCloseFriend: boolean;
 }
 
 function FollowManagementModal({
   open,
   onOpenChange,
-  userName,
+  user,
   isCloseFriend,
 }: Props) {
   const closeFriendHandler = async () => {
@@ -32,11 +34,12 @@ function FollowManagementModal({
 
   const UnfollowHandler = async () => {
     try {
+      await unfollowRequest(user.id);
       onOpenChange(false);
+      window.location.reload();
     } catch (error) {
       console.error(error);
     }
-    console.log("Unfollow clicked");
   };
 
   const blockHandler = async () => {
@@ -73,7 +76,7 @@ function FollowManagementModal({
               </DialogTitle>
 
               <DialogDescription className="text-[14px] text-[#57534E]">
-                گزینه‌های @{userName}
+                گزینه‌های @{user.user_name}
               </DialogDescription>
             </div>
 
