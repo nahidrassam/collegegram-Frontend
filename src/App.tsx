@@ -1,4 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
 import LoginWithOTP from "@/components/auth/LoginWithOTP";
@@ -9,6 +15,18 @@ import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm
 import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
+import StoryCreationModal from "@/components/stories/StoryCreationModal";
+
+function StoryPreviewRoute() {
+  const navigate = useNavigate();
+
+  return (
+    <StoryCreationModal
+      isOpen
+      onClose={() => navigate("/home/desktop", { replace: true })}
+    />
+  );
+}
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 function App() {
@@ -16,6 +34,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/signup" replace />} />
+        <Route path="/story-preview" element={<StoryPreviewRoute />} />
         <Route path="*" element={<Navigate to="/signup" replace />} />
 
         <Route element={<AuthLayout />}>
@@ -26,6 +45,7 @@ function App() {
         </Route>
         <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
+
         <Route element={<ProtectedRoute />}>
           <Route element={<UserActivityLayout />}>
             <Route path="/profile" element={<UserPage />} />

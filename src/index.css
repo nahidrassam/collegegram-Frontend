@@ -1,15 +1,12 @@
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-//hide vertical scroll
-
 @utility scrollbar-hide {
-  scrollbar-width: none;          /* Firefox */
-  -ms-overflow-style: none;       /* Edge قدیمی */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Edge قدیمی */
   &::-webkit-scrollbar {
-    display: none;                /* Chrome, Safari */
+    display: none; /* Chrome, Safari */
   }
 }
 
@@ -677,7 +674,7 @@
   }
 
   .description-thumbnail-active {
-    border-color: #D43A0C;
+    border-color: #d43a0c;
   }
 
   .description-thumbnail-inactive {
@@ -707,7 +704,7 @@
 
   .description-caption-counter {
     @apply text-xs;
-    color: #78716C;
+    color: #78716c;
   }
 
   .description-caption-input {
@@ -716,9 +713,9 @@
 
   .description-caption-input:focus,
   .description-caption-input:focus-visible {
-    border-color: #D43A0C !important;
+    border-color: #d43a0c !important;
     outline: none !important;
-    box-shadow: 0 0 0 1px #D43A0C !important;
+    box-shadow: 0 0 0 1px #d43a0c !important;
     --tw-ring-shadow: 0 0 #0000 !important;
   }
 
