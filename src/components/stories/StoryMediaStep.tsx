@@ -6,11 +6,7 @@ import {
   type DragEvent,
 } from "react";
 import { Image, Upload } from "lucide-react";
-
-interface StoryMediaStepProps {
-  selectedFile: File | null;
-  onSelectFile: (file: File) => void;
-}
+import type { StoryMediaStepProps } from "@/types/story";
 
 function StoryMediaStep({ selectedFile, onSelectFile }: StoryMediaStepProps) {
   const inputRef = useRef<HTMLInputElement>(null);

@@ -3,16 +3,10 @@ import Cropper, { type Area, type Point } from "react-easy-crop";
 import { Check, ChevronRight, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getCroppedImage } from "@/utils/cropImage";
+import type { StoryCreationModalProps, StoryStep } from "@/types/story";
 import StoryMediaStep from "./StoryMediaStep";
 import StoryCropStep from "./StoryCropStep";
 import StoryDetailsStep from "./StoryDetailsStep";
-
-type StoryStep = "media" | "crop" | "details";
-
-interface StoryCreationModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
 
 const steps: { id: StoryStep; label: string }[] = [
   { id: "media", label: "رسانه" },

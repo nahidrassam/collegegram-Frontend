@@ -1,13 +1,6 @@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-
-interface StoryDetailsStepProps {
-  imageUrl: string;
-  caption: string;
-  onCaptionChange: (caption: string) => void;
-  isCloseFriends: boolean;
-  onCloseFriendsChange: (enabled: boolean) => void;
-}
+import type { StoryDetailsStepProps } from "@/types/story";
 
 function StoryDetailsStep({
   imageUrl,

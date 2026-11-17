@@ -1,13 +1,7 @@
-import Cropper, { type Area, type Point } from "react-easy-crop";
+import Cropper, { type Area } from "react-easy-crop";
 import { Move, RefreshCw } from "lucide-react";
 import { useState } from "react";
-
-interface StoryCropStepProps {
-  imageUrl: string;
-  crop: Point;
-  onCropChange: (crop: Point) => void;
-  onCropComplete: (croppedAreaPixels: Area) => void;
-}
+import type { StoryCropStepProps } from "@/types/story";
 
 function StoryCropStep({
   imageUrl,
@@ -24,7 +18,7 @@ function StoryCropStep({
 
   function handleReset() {
     onCropChange({ x: 0, y: 0 });
-
+  }
 
   function handleSelectFullscreen() {
     setIsFullscreenSelected(true);
@@ -93,7 +87,6 @@ function StoryCropStep({
       </div>
     </div>
   );
-}
 }
 
 export default StoryCropStep;

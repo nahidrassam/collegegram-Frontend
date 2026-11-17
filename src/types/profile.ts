@@ -12,8 +12,8 @@ export interface UserProfileInfo {
   message: string;
   profile: {
     userName: string;
-    postCount:number;
-    followerCount:number;
+    postCount: number;
+    followerCount: number;
     followingCount: number;
     rest?: ProfileFields;
     newProfile?: ProfileFields;
@@ -81,6 +81,7 @@ export interface User {
   profile: ProfileFields | null;
   followersCount: number;
   followingCount: number;
+  closeFriendStatus: boolean;
 }
 
 export interface GetUserProfileResponse {

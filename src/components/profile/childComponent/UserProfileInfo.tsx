@@ -11,6 +11,9 @@ import { UnfollowProfileBtn } from "../littleComponent/unfollowProfileBtn";
 import { OwnerFollowBox } from "../littleComponent/OwnerFollowBox";
 import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
+import FollowManagementModal from "../FollowManagementModal";
+import { useState } from "react";
+
 interface Props {
   p: User;
   postCount: number;
@@ -18,8 +21,14 @@ interface Props {
   followUser: (user: User) => void;
   unfollowUser: (user: User) => void;
 }
-export function UserProfielInfo({ p, postCount, mode, followUser, unfollowUser}: Props) {
-
+export function UserProfielInfo({
+  p,
+  postCount,
+  mode,
+  followUser,
+  unfollowUser,
+}: Props) {
+  const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
 
   const renderProfileButtons = () => {
     switch (mode) {
@@ -29,11 +38,17 @@ export function UserProfielInfo({ p, postCount, mode, followUser, unfollowUser}:
       case "locked":
         return <RequestProfileBtn p={p} followUser={followUser} />;
       case "requested":
-        return <PendingProfileBtn p={p} unfollowUser={unfollowUser}/>;
+        return <PendingProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "following":
-        return <UnfollowProfileBtn p={p} unfollowUser={unfollowUser}/>;
+        return (
+          <UnfollowProfileBtn
+            p={p}
+            unfollowUser={unfollowUser}
+            setFollowManagementIsOpen={setFollowManagementIsOpen}
+          />
+        );
       case "blocked":
-        return <BlockedProfileBtn/>;
+        return <BlockedProfileBtn />;
     }
   };
 
@@ -85,6 +100,12 @@ export function UserProfielInfo({ p, postCount, mode, followUser, unfollowUser}:
             <a href="#">{p.profile?.link ? p.profile.link : ""}</a>
           </div>
         </div>
+        <FollowManagementModal
+          open={FollowManagementIsOpen}
+          onOpenChange={setFollowManagementIsOpen}
+          user={p}
+          isCloseFriend={p.closeFriendStatus}
+        />
         {renderProfileButtons()}
       </section>
     );
@@ -124,6 +145,12 @@ export function UserProfielInfo({ p, postCount, mode, followUser, unfollowUser}:
       </div>
 
       {renderProfileButtons()}
+      <FollowManagementModal
+        open={FollowManagementIsOpen}
+        onOpenChange={setFollowManagementIsOpen}
+        user={p}
+        isCloseFriend={p.closeFriendStatus}
+      />
     </section>
   );
 }
