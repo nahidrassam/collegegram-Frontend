@@ -3,6 +3,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { DialogTrigger } from "@/components/ui/dialog";
 import type { UserProfileInfo } from "@/types/profile";
 import { readProfile } from "@/lib/utils";
+import { myFollowerListRequest, myFollowingListRequest } from "@/api/follow";
+import { useState } from "react";
+import FollowerFollowingModal from "../FollowerFollowingModal";
 
 interface Props {
   profile: UserProfileInfo;
@@ -19,6 +22,31 @@ export function OwnerUserProfielInfo({ profile }: Props) {
     followingsCont,
     postCount,
   } = readProfile(profile);
+
+  const [FollowListModalIsOpen, setFollowListModalIsOpen] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+
+  const getFollowersHandler = async () => {
+    console.log("followers");
+
+    try {
+      const followers = await myFollowerListRequest();
+      console.log(followers);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const getFollowingsHandler = async () => {
+    console.log("followings");
+
+    try {
+      const followings = await myFollowingListRequest();
+      console.log(followings);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   if (isMobile) {
     return (
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
@@ -28,10 +56,33 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
+          <FollowerFollowingModal
+            open={FollowListModalIsOpen}
+            onOpenChange={setFollowListModalIsOpen}
+            user_name={userName}
+            title={modalTitle}
+          />
           <ul className="profilInfo w-[60%]">
             <li>{postCount} پست</li>
-            <li>{followersCount} دنبال کننده</li>
-            <li>{followingsCont} دنبال شده</li>
+            <li
+              onClick={() => {
+                console.log("here ");
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال ‌کننده‌ها");
+                getFollowersHandler();
+              }}
+            >
+              {followersCount} دنبال کننده
+            </li>
+            <li
+              onClick={() => {
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال شده‌ها");
+                getFollowingsHandler();
+              }}
+            >
+              {followingsCont} دنبال شده
+            </li>
           </ul>
         </div>
 
@@ -81,10 +132,33 @@ export function OwnerUserProfielInfo({ profile }: Props) {
           <h1 className="text-[20px] font-bold">
             {displayName ? displayName : userName}
           </h1>
+          <FollowerFollowingModal
+            open={FollowListModalIsOpen}
+            onOpenChange={setFollowListModalIsOpen}
+            user_name={userName}
+            title={modalTitle}
+          />
           <ul className="profilInfo">
             <li>{postCount} پست</li>
-            <li>{followersCount} دنبال کننده</li>
-            <li>{followingsCont} دنبال شده</li>
+            <li
+              onClick={() => {
+                console.log("here ");
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال ‌کننده‌ها");
+                getFollowersHandler();
+              }}
+            >
+              {followersCount} دنبال کننده
+            </li>
+            <li
+              onClick={() => {
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال شده‌ها");
+                getFollowingsHandler();
+              }}
+            >
+              {followingsCont} دنبال شده
+            </li>
           </ul>
           <p className="text-[14px] text-[#57534E]">
             {bio ? bio : "هنوز بیویی ننوشته ای"}

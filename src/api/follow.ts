@@ -1,8 +1,6 @@
 import { handleResponse } from "./auth";
 import { authFetch } from "./authFetch";
 
-
-
 export async function followRequest(userId: number) {
   const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "POST",
@@ -11,13 +9,40 @@ export async function followRequest(userId: number) {
     },
   });
 
-
-   return handleResponse(response);
+  return handleResponse(response);
 }
 
 export async function unfollowRequest(userId: number) {
   const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "DELETE",
+  });
+  return handleResponse(response);
+}
+
+export async function followingListRequest(userId: number) {
+  const response = await authFetch(`/api/users/${userId}/followings`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function followerListRequest(userId: number) {
+  const response = await authFetch(`/api/users/${userId}/followers`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function myFollowingListRequest() {
+  const response = await authFetch(`/api/users/followings`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function myFollowerListRequest() {
+  const response = await authFetch(`/api/users/followers`, {
+    method: "GET",
   });
   return handleResponse(response);
 }
