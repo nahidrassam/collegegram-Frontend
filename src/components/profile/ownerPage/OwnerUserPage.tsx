@@ -80,6 +80,7 @@ export function UserPage() {
             setIsEditOpen(false);
           }}
           onClose={() => setIsEditOpen(false)}
+          onPrivacyChange={refreshProfile}
         />
         <OwnerPostContainer posts={post} />
       </Dialog>
