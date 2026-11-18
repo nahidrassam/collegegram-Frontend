@@ -753,3 +753,102 @@
     @apply text-xs text-[#78716C];
   }
 }
+/* Story Dialog */
+@media (max-width: 640px) {
+  .new-post-dialog
+    > div.min-h-0.flex-1.overflow-hidden:has(
+      > section > div[aria-label="ناحیهٔ انتخاب تصویر استوری"]
+    )
+    > section
+    > div[aria-label="ناحیهٔ انتخاب تصویر استوری"] {
+    position: fixed;
+    top: 50dvh;
+    left: 50vw;
+    width: calc(100vw - 48px);
+    transform: translate(-50%, -50%);
+  }
+
+  .new-post-dialog
+    > div.min-h-0.flex-1.overflow-hidden:has(
+      > section > div[aria-label="ناحیهٔ انتخاب تصویر استوری"]
+    )
+    > section
+    > div[aria-label="ناحیهٔ انتخاب تصویر استوری"]
+    > button[type="button"] {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .new-post-dialog
+    > div.min-h-0.flex-1.overflow-hidden:has(.story-crop-controls-mobile) {
+    height: auto !important;
+    min-height: 0;
+  }
+
+  .story-crop-preview-mobile-fit {
+    height: max(120px, min(600px, calc(100dvh - 267px))) !important;
+    flex: 0 0 max(120px, min(600px, calc(100dvh - 267px)));
+  }
+
+  .story-crop-controls-mobile {
+    height: 176px !important;
+    flex: 0 0 176px;
+  }
+}
+
+@media (max-width: 640px) {
+  .new-post-dialog
+    > div.min-h-0.flex-1.overflow-hidden:has(.story-details-controls-mobile) {
+    height: auto !important;
+    min-height: 0;
+  }
+
+  .story-details-preview-mobile-fit {
+    height: max(120px, min(600px, calc(100dvh - 357px))) !important;
+    flex: 0 0 max(120px, min(600px, calc(100dvh - 357px)));
+  }
+
+  .story-details-controls-mobile {
+    height: 246px !important;
+    flex: 0 0 246px;
+  }
+}
+
+
+/* Story viewer mobile frame */
+@media (max-width: 640px) {
+  main[aria-label="نمایش استوری"] {
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 0 !important;
+  }
+
+  main[aria-label="نمایش استوری"] > div {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    gap: 0;
+  }
+
+  main[aria-label="نمایش استوری"] > div > section {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  main[aria-label="نمایش استوری"] > div > section > .swiper {
+    width: 100%;
+    height: 100%;
+  }
+
+  main[aria-label="نمایش استوری"] > div > section > div > footer {
+    bottom: 28px;
+  }
+}

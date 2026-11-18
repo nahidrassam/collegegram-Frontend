@@ -1,10 +1,12 @@
 import type { Area, Point } from "react-easy-crop";
+import type { StoryGroup } from "@/types/storyViewer";
 
 export type StoryStep = "media" | "crop" | "details";
 
 export interface StoryCreationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onPublish: (story: StoryGroup) => void;
 }
 
 export interface StoryCropStepProps {
@@ -26,3 +28,4 @@ export interface StoryDetailsStepProps {
   isCloseFriends: boolean;
   onCloseFriendsChange: (enabled: boolean) => void;
 }
+
