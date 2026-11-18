@@ -54,7 +54,7 @@ function StoryMediaStep({ selectedFile, onSelectFile }: StoryMediaStepProps) {
         className={`relative flex h-[300px] w-full flex-col items-center justify-center gap-[10px] overflow-hidden rounded-[20px] border-[1.5px] border-dashed px-6 py-8 text-center transition-colors ${
           isDragging
             ? "border-[#d43a0c] bg-[#fff0ea]"
-            : "border-[#e6e2dc] bg-[#f8f7f4]"
+            : "border-[#F8F7F4] bg-[#F8F7F4]"
         }`}
         onDragEnter={(event) => {
           event.preventDefault();

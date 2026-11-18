@@ -4,6 +4,7 @@ import { Check, ChevronRight, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getCroppedImage } from "@/utils/cropImage";
 import type { StoryCreationModalProps, StoryStep } from "@/types/story";
+import type { StoryGroup } from "@/types/storyViewer";
 import StoryMediaStep from "./StoryMediaStep";
 import StoryCropStep from "./StoryCropStep";
 import StoryDetailsStep from "./StoryDetailsStep";
@@ -14,7 +15,7 @@ const steps: { id: StoryStep; label: string }[] = [
   { id: "details", label: "توضیح" },
 ];
 
-function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
+function StoryCreationModal({ isOpen, onClose, onPublish }: StoryCreationModalProps) {
   const [currentStep, setCurrentStep] = useState<StoryStep>("media");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -25,6 +26,7 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
   const [caption, setCaption] = useState("");
   const [isCloseFriends, setIsCloseFriends] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -56,6 +58,7 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
     setCaption("");
     setIsCloseFriends(false);
     setError("");
+    setIsPublishing(false);
   }, [isOpen]);
 
   function handleSelectFile(file: File) {
@@ -67,7 +70,56 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
     setError("");
   }
 
+  async function handlePublishStory() {
+    if (!previewUrl) return;
+
+    setError("");
+    setIsPublishing(true);
+
+    try {
+      const imageResponse = await fetch(previewUrl);
+      if (!imageResponse.ok) throw new Error("تصویر استوری در دسترس نیست.");
+
+      const imageBlob = await imageResponse.blob();
+      const storyId = `story-${Date.now()}`;
+      const publishedImageUrl = URL.createObjectURL(imageBlob);
+
+      const story: StoryGroup = {
+        id: storyId,
+        authorName: "شما",
+        avatarUrl: "/images/Profile.jpg",
+        ageLabel: "همین حالا",
+        caption,
+        isCloseFriends,
+        isOwnStory: true,
+        viewersCount: 0,
+        slides: [
+          {
+            id: `${storyId}-slide-1`,
+            imageUrl: publishedImageUrl,
+            alt: "استوری شما",
+          },
+        ],
+      };
+
+      onPublish(story);
+    } catch (publishError) {
+      setError(
+        publishError instanceof Error
+          ? publishError.message
+          : "انتشار استوری با خطا مواجه شد.",
+      );
+    } finally {
+      setIsPublishing(false);
+    }
+  }
+
   async function handleContinue() {
+    if (currentStep === "details") {
+      await handlePublishStory();
+      return;
+    }
+
     if (currentStep === "media") {
       if (!selectedFile) {
         setError("لطفاً یک عکس انتخاب کن.");
@@ -147,7 +199,7 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
       ? true
       : currentStep === "crop"
         ? !isCropping
-        : false;
+        : Boolean(previewUrl) && !isPublishing;
 
   return (
     <Dialog
@@ -169,9 +221,11 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
             >
               {currentStep === "crop" && isCropping
                 ? "در حال آماده‌سازی..."
-                : currentStep === "details"
-                  ? "انتشار استوری"
-                  : "ادامه"}
+                : currentStep === "details" && isPublishing
+                  ? "در حال انتشار..."
+                  : currentStep === "details"
+                    ? "انتشار استوری"
+                    : "ادامه"}
             </button>
 
             <div className="topbar-spacer" />
@@ -261,3 +315,4 @@ function StoryCreationModal({ isOpen, onClose }: StoryCreationModalProps) {
 }
 
 export default StoryCreationModal;
+
