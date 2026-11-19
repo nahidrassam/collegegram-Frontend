@@ -18,6 +18,7 @@ interface Props {
   title: string;
   listFollowed: FollowerRelation[] | FollowingRelation[];
   listNotFollowed: FollowerRelation[] | FollowingRelation[];
+  listMessage: string | null;
 }
 
 function FollowerFollowingModal({
@@ -28,6 +29,7 @@ function FollowerFollowingModal({
   title,
   listFollowed,
   listNotFollowed,
+  listMessage,
 }: Props) {
   const onFollowHandler = async (userId: number) => {
     try {
@@ -69,31 +71,41 @@ function FollowerFollowingModal({
             </DialogClose>
           </div>
           <div className="max-h-[60vh] overflow-y-auto px-6 py-3">
-            {listFollowed.map((item, index) => {
-              const user = "follower" in item ? item.follower : item.following;
-              return (
-                <FollowListItem
-                  key={`${user.user_name}-${index}`}
-                  follower={user}
-                  requesterId={requesterId ? requesterId : -1}
-                  buttonTitle="دنبال شده"
-                  buttonColor="#FFFFFF"
-                />
-              );
-            })}
-            {listNotFollowed.map((item, index) => {
-              const user = "follower" in item ? item.follower : item.following;
-              return (
-                <FollowListItem
-                  key={`${user.user_name}-${index}`}
-                  follower={user}
-                  requesterId={requesterId ? requesterId : -1}
-                  buttonTitle="دنبال کردن"
-                  buttonColor="#D43A0C"
-                  onFollowHandler={onFollowHandler}
-                />
-              );
-            })}
+            {listMessage ? (
+              <div className="flex min-h-32 items-center justify-center text-center text-sm text-[#57534E]">
+                {listMessage}
+              </div>
+            ) : (
+              <>
+                {listFollowed.map((item, index) => {
+                  const user =
+                    "follower" in item ? item.follower : item.following;
+                  return (
+                    <FollowListItem
+                      key={`${user.user_name}-${index}`}
+                      follower={user}
+                      requesterId={requesterId ? requesterId : -1}
+                      buttonTitle="دنبال شده"
+                      buttonColor="#FFFFFF"
+                    />
+                  );
+                })}
+                {listNotFollowed.map((item, index) => {
+                  const user =
+                    "follower" in item ? item.follower : item.following;
+                  return (
+                    <FollowListItem
+                      key={`${user.user_name}-${index}`}
+                      follower={user}
+                      requesterId={requesterId ? requesterId : -1}
+                      buttonTitle="دنبال کردن"
+                      buttonColor="#D43A0C"
+                      onFollowHandler={onFollowHandler}
+                    />
+                  );
+                })}
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>

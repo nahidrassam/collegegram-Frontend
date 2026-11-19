@@ -32,6 +32,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
   const [listNotFollowed, setNotFollowedList] = useState<
     FollowerRelation[] | FollowingRelation[]
   >([]);
+  const [listMessage, setListMessage] = useState<string | null>(null);
 
   const getFollowersHandler = async () => {
     try {
@@ -40,9 +41,10 @@ export function OwnerUserProfielInfo({ profile }: Props) {
       if (typeof result.followers === "string") {
         setFollowedList([]);
         setNotFollowedList([]);
+        setListMessage("این حساب خصوصی است و فهرست آن قابل مشاهده نیست.");
         return;
       }
-
+      setListMessage(null);
       setFollowedList(result.followers.followersWhichFollowByRequestedUser);
       setNotFollowedList(
         result.followers.followersWhichNotFollowByRequestedUser,
@@ -57,8 +59,11 @@ export function OwnerUserProfielInfo({ profile }: Props) {
       if (typeof result.followings === "string") {
         setFollowedList([]);
         setNotFollowedList([]);
+        setListMessage("این حساب خصوصی است و فهرست آن قابل مشاهده نیست.");
+
         return;
       }
+      setListMessage(null);
       setFollowedList(result.followings.followingsWhichFollowByRequestedUser);
       setNotFollowedList(
         result.followings.followingsWhichNotFollowByRequestedUser,
@@ -84,6 +89,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             title={modalTitle}
             listFollowed={listFollowed}
             listNotFollowed={listNotFollowed}
+            listMessage={listMessage}
           />
           <ul className="profilInfo w-[60%]">
             <li>{postCount} پست</li>
@@ -162,6 +168,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             title={modalTitle}
             listFollowed={listFollowed}
             listNotFollowed={listNotFollowed}
+            listMessage={listMessage}
           />
           <ul className="profilInfo">
             <li>{postCount} پست</li>
