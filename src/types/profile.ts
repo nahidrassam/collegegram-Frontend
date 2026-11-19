@@ -15,7 +15,6 @@ export interface UserProfileInfo {
     postCount: number;
     followerCount: number;
     followingCount: number;
-    isPrivate: boolean;
     rest?: ProfileFields;
     newProfile?: ProfileFields;
   };
