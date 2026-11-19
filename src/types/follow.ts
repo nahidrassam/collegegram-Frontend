@@ -1,0 +1,45 @@
+export interface FollowerRelation {
+  follower: {
+    id: number | null;
+    user_name: string | null;
+    profile: {
+      display_name: string | null;
+      bio: string | null;
+      profile_pic: string | null;
+    };
+  };
+}
+
+interface FollowerGroups {
+  followersWhichFollowByRequestedUser: FollowerRelation[];
+  followersWhichNotFollowByRequestedUser: FollowerRelation[];
+}
+
+export interface FollowersResponse {
+  success: boolean;
+  message: string;
+  followers: FollowerGroups | string;
+}
+
+export interface FollowingRelation {
+  following: {
+    id: number | null;
+    user_name: string | null;
+    profile: {
+      display_name: string | null;
+      bio: string | null;
+      profile_pic: string | null;
+    };
+  };
+}
+
+interface FollowingGroups {
+  followingsWhichFollowByRequestedUser: FollowingRelation[];
+  followingsWhichNotFollowByRequestedUser: FollowingRelation[];
+}
+
+export interface FollowingsResponse {
+  success: boolean;
+  message: string;
+  followings: FollowingGroups | string;
+}

@@ -11,6 +11,7 @@ export interface UserProfileInfo {
   success: boolean;
   message: string;
   profile: {
+    id: number;
     userName: string;
     postCount: number;
     followerCount: number;
