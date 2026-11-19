@@ -21,6 +21,7 @@ interface Props {
   mode: ProfileViewMode;
   followUser: (user: User) => void;
   unfollowUser: (user: User) => void;
+  onProfileRefresh: () => Promise<void>;
 }
 export function UserProfielInfo({
   requesterId,
@@ -29,6 +30,7 @@ export function UserProfielInfo({
   mode,
   followUser,
   unfollowUser,
+  onProfileRefresh,
 }: Props) {
   const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
 
@@ -113,6 +115,7 @@ export function UserProfielInfo({
           onOpenChange={setFollowManagementIsOpen}
           user={p}
           isCloseFriend={p.closeFriendStatus}
+          onProfileRefresh={onProfileRefresh}
         />
         {renderProfileButtons()}
       </section>
@@ -158,6 +161,7 @@ export function UserProfielInfo({
         onOpenChange={setFollowManagementIsOpen}
         user={p}
         isCloseFriend={p.closeFriendStatus}
+        onProfileRefresh={onProfileRefresh}
       />
     </section>
   );

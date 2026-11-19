@@ -1,4 +1,3 @@
-import { followRequest } from "@/api/follow";
 import type { FollowerRelation, FollowingRelation } from "@/types/follow";
 type FollowUser = FollowerRelation["follower"] | FollowingRelation["following"];
 

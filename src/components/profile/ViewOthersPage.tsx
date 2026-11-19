@@ -65,6 +65,10 @@ export function ViewOtherProfile() {
     }
   };
 
+  const refreshProfile = async () => {
+    if (!username) return;
+    setInfo(await getUserProfileResponse(username));
+  };
   const mode = getProfileViewMode(info.user, currentUserName);
 
   return (
@@ -76,6 +80,7 @@ export function ViewOtherProfile() {
         mode={mode}
         followUser={followUser}
         unfollowUser={unfollowUser}
+        onProfileRefresh={refreshProfile}
       />
       <PostContainer posts={info.posts} mode={mode} />
     </div>
