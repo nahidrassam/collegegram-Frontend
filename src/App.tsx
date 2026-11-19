@@ -10,6 +10,7 @@ import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { NotificationsPage } from "./components/notifications/NotificationsPage";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route element={<UserActivityLayout />}>
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
+            <Route path="/notification" element={<NotificationsPage />} />
           </Route>
         </Route>
       </Routes>

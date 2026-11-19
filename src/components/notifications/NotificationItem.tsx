@@ -87,8 +87,7 @@ export function NotificationItem({
   const content = notificationContent[notification.type];
   const ActionIcon = content.icon;
 
-  const actorName =
-    actor?.profile?.display_name || actor?.user_name || "کاربر حذف‌شده";
+  const actorName = actor?.user_name || "کاربر حذف‌شده";
   const actorImagePath = getImagePath(actor?.profile?.profile_pic);
   const actorImage =
     actorImagePath && actorImagePath !== failedActorImage
@@ -183,17 +182,18 @@ export function NotificationItem({
           </button>
         )}
 
-        {actor && (
-          <NotificationFollowActions
-            type={notification.type}
-            followStatus={actor.follow_status}
-            isPending={isPending}
-            onAccept={onAccept}
-            onReject={onReject}
-            onFollow={onFollow}
-          />
-        )}
       </div>
+
+      {actor && (
+        <NotificationFollowActions
+          type={notification.type}
+          followStatus={actor.follow_status}
+          isPending={isPending}
+          onAccept={onAccept}
+          onReject={onReject}
+          onFollow={onFollow}
+        />
+      )}
 
       {isPostNotification && post && (
         <button

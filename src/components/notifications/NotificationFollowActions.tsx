@@ -30,7 +30,7 @@ export function NotificationFollowActions({
       role="group"
       aria-label="عملیات دنبال‌کردن"
       aria-busy={isPending}
-      className="flex shrink-0 flex-wrap items-center gap-2"
+      className="flex shrink-0 flex-row items-center justify-center gap-2"
       onClick={(event) => event.stopPropagation()}
     >
       {type === "FOLLOW_REQUEST" ? (

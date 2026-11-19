@@ -7,6 +7,7 @@ import {
   rejectFollowRequest,
 } from "@/api/follow";
 import {
+  getNotifications,
   markAllNotificationsAsRead,
   markNotificationAsRead,
 } from "@/api/notifications";
@@ -14,6 +15,7 @@ import { NotificationFilters } from "@/components/notifications/NotificationFilt
 import { NotificationsEmptyState } from "@/components/notifications/NotificationsEmptyState";
 import { NotificationList } from "@/components/notifications/NotificationList";
 import { useNotifications } from "@/hooks/useNotifications";
+import { notifyNotificationsUpdated } from "@/lib/notificationEvents";
 import {
   filterNotifications,
   groupNotificationsByDate,
@@ -100,6 +102,7 @@ export function NotificationsPage() {
     await runNotificationAction(notification, async () => {
       await markNotificationAsRead(notification.id);
       setReadOverrides((current) => new Set(current).add(notification.id));
+      notifyNotificationsUpdated();
     });
   }
 
@@ -127,10 +130,28 @@ export function NotificationsPage() {
   }
 
   async function handleAccept(notification: NotificationItem) {
-    if (!notification.actor) return;
+    const actorId = notification.actor?.id;
+    if (!actorId) return;
 
     await runNotificationAction(notification, async () => {
-      await acceptFollowRequest(notification.actor!.id);
+      await acceptFollowRequest(actorId);
+
+      const response = await getNotifications();
+      const acceptedFollowNotification = response.result.find(
+        (item) =>
+          item.type === "FOLLOW" &&
+          item.actor?.id === actorId &&
+          !item.is_read,
+      );
+
+      if (acceptedFollowNotification) {
+        await markNotificationAsRead(acceptedFollowNotification.id);
+        setReadOverrides((current) =>
+          new Set(current).add(acceptedFollowNotification.id),
+        );
+      }
+
+      notifyNotificationsUpdated();
       reloadNotifications();
     });
   }
@@ -143,6 +164,7 @@ export function NotificationsPage() {
       setHiddenNotificationIds(
         (current) => new Set(current).add(notification.id),
       );
+      notifyNotificationsUpdated();
       reloadNotifications();
     });
   }
@@ -171,6 +193,7 @@ export function NotificationsPage() {
             ...notifications.map((notification) => notification.id),
           ]),
       );
+      notifyNotificationsUpdated();
     } catch (markAllError) {
       setActionError(getErrorMessage(markAllError));
     } finally {
@@ -202,7 +225,7 @@ export function NotificationsPage() {
   }
 
   return (
-    <div dir="rtl" className="flex min-h-0 w-full flex-col gap-6">
+    <div dir="rtl" className="flex min-h-0 w-full flex-col gap-6 px-6 py-4">
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-xl font-bold text-[#292524]">اعلان‌ها</h1>
 

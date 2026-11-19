@@ -74,7 +74,7 @@ export function NotificationFilters({
       <div
         role="group"
         aria-label="فیلتر بر اساس وضعیت خوانده‌شدن"
-        className="flex max-w-full gap-1 self-start overflow-x-auto rounded-3xl border border-[#E6E2DC] bg-[#FAF5F0] p-1"
+        className="flex max-w-full gap-1 self-start overflow-x-auto scrollbar-hide rounded-3xl border border-[#E6E2DC] bg-[#FAF5F0] p-1"
       >
         {readOptions.map((option) => (
           <button
