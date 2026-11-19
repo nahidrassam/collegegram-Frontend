@@ -22,6 +22,7 @@ import {
   useStoryFeed,
 } from "@/components/stories/StoryFeedContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { NotificationsPage } from "./components/notifications/NotificationsPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -60,11 +61,11 @@ function App() {
           </Route>
           <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
           <Route path="/reset-password" element={<ResetPasswordForm />} />
-
           <Route element={<ProtectedRoute />}>
             <Route element={<UserActivityLayout />}>
               <Route path="/profile" element={<UserPage />} />
               <Route path="/profile/:username" element={<ViewOtherProfile />} />
+              <Route path="/notification" element={<NotificationsPage />} />
             </Route>
           </Route>
         </Routes>
