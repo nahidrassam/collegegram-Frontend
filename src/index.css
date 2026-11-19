@@ -760,6 +760,7 @@
 
 
 
+/* Explor */
 
 @layer components {
   .explore-page {
@@ -767,90 +768,6 @@
     direction: rtl;
   }
 
-  .explore-heading {
-    @apply mb-6 text-right text-base font-bold leading-6;
-    color: var(--foreground);
-  }
-
-  .explore-grid {
-    @apply grid grid-cols-3 gap-2 w-full;
-  }
-
-  .explore-post {
-    @apply relative aspect-square overflow-hidden;
-    background-color: var(--muted);
-  }
-
-  .explore-post-image {
-    @apply block w-full h-full object-cover transition-transform duration-200;
-  }
-
-  .explore-post:hover .explore-post-image {
-    @apply scale-105;
-  }
-
-  .explore-post-no-media {
-    @apply flex h-full items-center justify-center p-2 text-center text-xs;
-    color: var(--muted-foreground);
-  }
-
-  .explore-post-indicator {
-    @apply absolute top-2 right-2 flex items-center justify-center text-white;
-    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
-  }
-
-  .explore-loading {
-    @apply flex min-h-64 flex-col items-center justify-center gap-3 text-sm;
-    color: var(--muted-foreground);
-  }
-
-  .explore-spinner {
-    @apply block h-6 w-6 animate-spin rounded-full border-2;
-    border-color: var(--border);
-    border-top-color: var(--primary);
-  }
-
-  .explore-error {
-    @apply mb-4 flex flex-col items-center gap-3 text-center text-sm;
-    color: var(--destructive);
-  }
-
-  .explore-retry-button {
-    @apply rounded-full px-4 py-2 text-sm font-semibold transition-opacity disabled:opacity-50;
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-  }
-
-  .explore-empty {
-    @apply py-10 text-center text-sm;
-    color: var(--muted-foreground);
-  }
-
-  .explore-observer {
-    @apply flex min-h-16 items-center justify-center py-6;
-  }
-
-  .explore-end-message {
-    @apply py-8 text-center text-xs;
-    color: var(--muted-foreground);
-  }
-
-  @media (max-width: 640px) {
-    .explore-page {
-      @apply px-0;
-    }
-
-    .explore-grid {
-      @apply gap-[3px];
-    }
-
-    .explore-post-indicator {
-      @apply top-1.5 right-1.5;
-    }
-  }
-}
-
-@layer components {
   .explore-search {
     @apply mb-5 flex h-12 w-full items-center gap-3 rounded-xl border px-4;
     background-color: #ffffff;
@@ -872,20 +789,93 @@
   }
 
   .explore-filters {
-    @apply mb-5 flex items-center gap-2;
+    @apply mb-5 flex items-center justify-start gap-2;
   }
 
   .explore-filter {
     @apply rounded-full border px-5 py-2 text-sm transition-colors;
-    background-color: #ffffff;
+    background-color: #faf6f3;
     border-color: #e8ded7;
     color: #70655e;
   }
 
   .explore-filter-active {
+    background-color: #ffffff;
+    border-color: #e8ded7;
+    color: #29231f;
+    font-weight: 700;
+  }
+
+  .explore-heading {
+    @apply mb-4 text-right text-base font-bold leading-6;
+    color: var(--foreground);
+  }
+
+  .explore-grid {
+    @apply grid w-full grid-cols-3 gap-[5px];
+  }
+
+  .explore-post {
+    @apply relative aspect-square cursor-pointer overflow-hidden;
+    background-color: #f8f3ef;
+  }
+
+  .explore-post-image {
+    @apply block h-full w-full object-cover transition-transform duration-200;
+  }
+
+  .explore-post:hover .explore-post-image {
+    @apply scale-105;
+  }
+
+  .explore-post-no-media {
+    @apply flex h-full items-center justify-center p-2 text-center text-xs;
+    color: var(--muted-foreground);
+  }
+
+  .explore-post-indicator {
+    @apply absolute right-2 top-2 flex items-center justify-center text-white;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+  }
+
+  .explore-loading {
+    @apply grid w-full grid-cols-3 gap-[5px];
+  }
+
+  .explore-skeleton {
+    @apply aspect-square w-full animate-pulse rounded-md;
+    background-color: #f8f3ef;
+  }
+
+  .explore-spinner {
+    @apply block h-6 w-6 animate-spin rounded-full border-2;
+    border-color: #eadfd7;
+    border-top-color: #b94418;
+  }
+
+  .explore-error {
+    @apply mb-4 flex flex-col items-center gap-3 text-center text-sm;
+    color: var(--destructive);
+  }
+
+  .explore-retry-button {
+    @apply rounded-full px-4 py-2 text-sm font-semibold transition-opacity;
     background-color: #b94418;
-    border-color: #b94418;
     color: #ffffff;
+  }
+
+  .explore-empty {
+    @apply py-10 text-center text-sm;
+    color: var(--muted-foreground);
+  }
+
+  .explore-observer {
+    @apply flex min-h-16 items-center justify-center py-6;
+  }
+
+  .explore-end-message {
+    @apply py-8 text-center text-xs;
+    color: var(--muted-foreground);
   }
 
   .explore-people {
@@ -893,7 +883,7 @@
   }
 
   .explore-person {
-    @apply flex min-h-16 items-center gap-3 rounded-xl border p-3;
+    @apply flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border p-3;
     background-color: #ffffff;
     border-color: #e8ded7;
   }
@@ -925,5 +915,20 @@
     background-color: #ffffff;
     border-color: #e8ded7;
     color: #b94418;
+  }
+
+  @media (max-width: 640px) {
+    .explore-page {
+      @apply px-0;
+    }
+
+    .explore-grid,
+    .explore-loading {
+      @apply gap-[3px];
+    }
+
+    .explore-post-indicator {
+      @apply right-1.5 top-1.5;
+    }
   }
 }

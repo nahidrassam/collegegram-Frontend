@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import { Search } from "lucide-react";
 import { getExplore } from "@/api/explore";
 import type {
@@ -18,6 +19,8 @@ const filters: { label: string; value: ExploreFilter }[] = [
 ];
 
 export default function ExplorePage() {
+  const navigate = useNavigate();
+
   const [filter, setFilter] = useState<ExploreFilter>("all");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -213,8 +216,6 @@ export default function ExplorePage() {
 
   return (
     <section className="explore-page" dir="rtl">
-      <h1 className="explore-heading">برای کشف</h1>
-
       <div className="explore-search">
         <Search className="explore-search-icon" />
         <input
@@ -242,10 +243,13 @@ export default function ExplorePage() {
         ))}
       </div>
 
+      <h1 className="explore-heading">برای کشف</h1>
+
       {loading && (
         <div className="explore-loading">
-          <span className="explore-spinner" />
-          <p>در حال بارگذاری...</p>
+          {Array.from({ length: 9 }).map((_, index) => (
+            <div key={index} className="explore-skeleton" />
+          ))}
         </div>
       )}
 
@@ -273,7 +277,11 @@ export default function ExplorePage() {
               ) : (
                 <div className="explore-grid">
                   {data.posts.map((post) => (
-                    <div key={post.id} className="explore-post">
+                    <div
+                      key={post.id}
+                      className="explore-post"
+                      onClick={() => navigate(`/posts/${post.id}`)}
+                    >
                       {post.media.length > 0 ? (
                         <img
                           src={post.media[0].image_url}
@@ -326,7 +334,15 @@ export default function ExplorePage() {
                 </p>
               ) : (
                 data.people.map((person) => (
-                  <div key={person.id} className="explore-person">
+                  <div
+                    key={person.id}
+                    className="explore-person"
+                    onClick={() =>
+                      navigate(
+                        `/profile/${encodeURIComponent(person.user_name)}`,
+                      )
+                    }
+                  >
                     <img
                       src={person.profile?.profile_pic || unknownFace}
                       alt=""
