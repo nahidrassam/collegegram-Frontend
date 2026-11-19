@@ -16,8 +16,6 @@ import { readProfile } from "@/lib/utils";
 import { PROFILE_UPDATED_EVENT } from "@/lib/profileEvents";
 import { clearToken, LOGIN_PATH } from "@/lib/auth";
 import unknownFace from "@/assets/unknown-face.jpg";
-import { getNotifications } from "@/api/notifications";
-import { NOTIFICATIONS_UPDATED_EVENT } from "@/lib/notificationEvents";
 
 type SidebarUser = ReturnType<typeof readProfile>;
 
@@ -25,7 +23,6 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [user, setUser] = useState<SidebarUser | null>(null);
-  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -44,40 +41,6 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
     return () => {
       ignore = true;
       window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
-    };
-  }, []);
-
-  useEffect(() => {
-    let disposed = false;
-    let controller: AbortController | null = null;
-
-    function loadUnreadCount() {
-      controller?.abort();
-      const requestController = new AbortController();
-      controller = requestController;
-
-      getNotifications(requestController.signal)
-        .then(({ result }) => {
-          if (!disposed) {
-            setUnreadNotificationCount(
-              result.filter((notification) => !notification.is_read).length,
-            );
-          }
-        })
-        .catch((error: unknown) => {
-          if (!disposed && !requestController.signal.aborted) {
-            console.error("Failed to load unread notification count", error);
-          }
-        });
-    }
-
-    loadUnreadCount();
-    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
-
-    return () => {
-      disposed = true;
-      controller?.abort();
-      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
     };
   }, []);
 
@@ -114,11 +77,6 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
                   title={item.title}
                   icon={item.icon}
                   isSelected={!!item.path && pathname === item.path}
-                  badge={
-                    item.path === "/notification"
-                      ? unreadNotificationCount
-                      : undefined
-                  }
                   onClick={() => {
                     if (item.path) navigate(item.path);
                   }}

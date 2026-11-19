@@ -11,7 +11,6 @@ export function readProfile(p: UserProfileInfo) {
     profile_pic: profileFields?.profile_pic
       ? `http://localhost:3000/${profileFields.profile_pic}`
       : undefined,
-    isPrivate: p.profile.isPrivate
   };
 }
 

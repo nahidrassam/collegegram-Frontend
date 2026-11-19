@@ -15,7 +15,7 @@ export const navigationItems = [
   },
 
   {
-    path: "/notification",
+    path: "/notifications",
     icon: Bell,
   },
   {
