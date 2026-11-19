@@ -64,19 +64,3 @@ export async function getUserProfileResponse(username: string): Promise<GetUserP
   
   return handleResponse<GetUserProfileResponse>(response);
 }
-
-export async function updatePrivacy(isPrivate: boolean) {
-  const response = await authFetch("/api/privacy", {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ is_private: isPrivate }),
-  });
-
-  return handleResponse<{
-    success: boolean;
-    message: string;
-    data: { id: number; is_private: boolean };
-  }>(response);
-}

@@ -1,21 +1,9 @@
 import { handleResponse } from "./auth";
 import { authFetch } from "./authFetch";
-export interface FollowActionResponse {
-  success: boolean;
-  message: string;
-}
 
-export interface FollowResponse extends FollowActionResponse {
-  result: {
-    user_name: string;
-    is_private: boolean;
-    status: "PENDING" | "ACCEPTED";
-  };
-}
 
-export async function followRequest(
-  userId: number,
-): Promise<FollowResponse> {
+
+export async function followRequest(userId: number) {
   const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "POST",
     headers: {
@@ -23,38 +11,13 @@ export async function followRequest(
     },
   });
 
-  return handleResponse<FollowResponse>(response);
+
+   return handleResponse(response);
 }
 
-export async function unfollowRequest(
-  userId: number,
-): Promise<FollowActionResponse> {
+export async function unfollowRequest(userId: number) {
   const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "DELETE",
   });
-
-  return handleResponse<FollowActionResponse>(response);
-}
-
-export async function acceptFollowRequest(
-  userId: number,
-): Promise<FollowActionResponse> {
-  const response = await authFetch(
-    `/api/follow-requests/${userId}/accept`,
-    {
-      method: "POST",
-    },
-  );
-
-  return handleResponse<FollowActionResponse>(response);
-}
-
-export async function rejectFollowRequest(
-  userId: number,
-): Promise<FollowActionResponse> {
-  const response = await authFetch(`/api/follow-requests/${userId}`, {
-    method: "DELETE",
-  });
-
-  return handleResponse<FollowActionResponse>(response);
+  return handleResponse(response);
 }
