@@ -3,7 +3,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-//hide vertical scroll
+.notification-action-button {
+  @apply rounded-full px-3 py-2 text-sm font-bold;
+  @apply focus-visible:outline-none focus-visible:ring-2;
+  @apply focus-visible:ring-[#C44A21] focus-visible:ring-offset-2;
+  @apply disabled:cursor-wait disabled:opacity-50;
+}
+
+/* hide vertical scroll */
 
 @utility scrollbar-hide {
   scrollbar-width: none;          /* Firefox */
