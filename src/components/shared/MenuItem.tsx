@@ -9,6 +9,7 @@ interface MenuItemProps {
   color?: string;
   isSelected: boolean;
   onClick: () => void;
+  badge?: number;
 }
 
 export default function MenuItem({
@@ -20,6 +21,7 @@ export default function MenuItem({
   color = "#70655E",
   isSelected,
   onClick,
+  badge,
 }: MenuItemProps) {
   const Icon = icon;
   return (
@@ -43,6 +45,15 @@ export default function MenuItem({
       >
         {title}
       </span>
+
+      {!!badge && badge > 0 && (
+        <span
+          aria-label={`${badge.toLocaleString("fa-IR")} اعلان خوانده‌نشده`}
+          className="ms-auto inline-flex min-w-7 items-center justify-center rounded-full bg-[#C44A21] px-2 py-1 text-xs font-bold text-white"
+        >
+          {badge > 999 ? "+۹۹۹" : badge.toLocaleString("fa-IR")}
+        </span>
+      )}
     </button>
   );
 }
