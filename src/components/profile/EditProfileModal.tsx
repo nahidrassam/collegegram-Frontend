@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import unknownFace from "../../assets/unknown-face.jpg";
 import type { UserProfileInfo } from "../../types/profile";
-import { updateProfile } from "../../api/profile";
+import { updateProfile, updatePrivacy } from "../../api/profile";
 import {
   DialogContent,
   DialogTitle,
@@ -14,6 +14,7 @@ import { X, Smile, User, Link } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { readProfile } from "@/lib/profile";
 
 function isValidProfileLink(value: string) {
@@ -29,12 +30,14 @@ type EditProfileModalProps = {
   profile: UserProfileInfo;
   onSuccess: () => void;
   onClose: () => void;
+  onPrivacyChange?: () => void;
 };
 
 function EditProfileModal({
   profile,
   onSuccess,
   onClose,
+  onPrivacyChange,
 }: EditProfileModalProps) {
   const normalizedProfile = readProfile(profile);
   const isMobile = useIsMobile();
@@ -51,6 +54,33 @@ function EditProfileModal({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [profilePic, setProfilePic] = useState<File | null>(null);
+  const [isPrivate, setIsPrivate] = useState<boolean>(
+    profile.profile.isPrivate ?? false,
+  );
+  const [isPrivacySaving, setIsPrivacySaving] = useState(false);
+
+  async function handlePrivacyChange(checked: boolean) {
+    if (isPrivacySaving) return;
+
+    const previous = isPrivate;
+    setIsPrivate(checked);
+    setIsPrivacySaving(true);
+    setErrorMessage("");
+
+    try {
+      await updatePrivacy(checked);
+      onPrivacyChange?.();
+    } catch (error) {
+      setIsPrivate(previous);
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "تغییر وضعیت خصوصی بودن صفحه ناموفق بود",
+      );
+    } finally {
+      setIsPrivacySaving(false);
+    }
+  }
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -183,6 +213,24 @@ function EditProfileModal({
           >
             تغییر عکس
           </Button>
+        </div>
+        <div className="flex shrink-0 w-full flex-row items-center justify-between gap-3 rounded-[14px] border border-[#EBE9E4] bg-[#F8F7F4] px-[14px] py-3">
+          <div className="flex flex-col gap-1">
+            <p className="text-[14px] font-bold leading-[22px]">
+              {isPrivate ? "صفحه خصوصی است" : "صفحه عمومی است"}
+            </p>
+            <p className="text-[12px] font-normal leading-[18px] text-muted-foreground">
+              {isPrivate
+                ? "فقط دنبال‌کننده‌های تأییدشده پست‌هایت را می‌بینند."
+                : "همه می‌توانند پست‌هایت را ببینند."}
+            </p>
+          </div>
+
+          <Switch
+            checked={isPrivate}
+            onCheckedChange={handlePrivacyChange}
+            className={isPrivacySaving ? "opacity-60" : undefined}
+          />
         </div>
 
         <div className="flex flex-col gap-2">
