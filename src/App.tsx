@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
@@ -10,13 +11,13 @@ import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import ExplorePage from "@/components/explore/ExplorePage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/signup" replace />} />
-        <Route path="*" element={<Navigate to="/signup" replace />} />
 
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
@@ -24,14 +25,19 @@ function App() {
           <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
+
         <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
+
         <Route element={<ProtectedRoute />}>
           <Route element={<UserActivityLayout />}>
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
+            <Route path="/explore" element={<ExplorePage />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
     </BrowserRouter>
   );
