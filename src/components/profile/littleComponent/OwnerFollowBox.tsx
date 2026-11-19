@@ -2,6 +2,7 @@ import type { User } from "@/types/profile";
 import FollowerFollowingModal from "../FollowerFollowingModal";
 import { useState } from "react";
 import { followerListRequest, followingListRequest } from "@/api/follow";
+import type { FollowerRelation, FollowingRelation } from "@/types/follow";
 
 interface Props {
   p: User;
@@ -11,23 +12,45 @@ interface Props {
 export function OwnerFollowBox({ p, postCount }: Props) {
   const [FollowListModalIsOpen, setFollowListModalIsOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
+  const [listFollowed, setFollowedList] = useState<
+    FollowerRelation[] | FollowingRelation[]
+  >([]);
+  const [listNotFollowed, setNotFollowedList] = useState<
+    FollowerRelation[] | FollowingRelation[]
+  >([]);
 
   const getFollowersHandler = async () => {
-    console.log("followers");
-
     try {
-      const followers = await followerListRequest(p.id);
-      console.log(followers);
+      const result = await followerListRequest(p.id);
+
+      if (typeof result.followers === "string") {
+        setFollowedList([]);
+        setNotFollowedList([]);
+        return;
+      }
+
+      setFollowedList(result.followers.followersWhichFollowByRequestedUser);
+      setNotFollowedList(
+        result.followers.followersWhichNotFollowByRequestedUser,
+      );
     } catch (error) {
       console.error(error);
     }
   };
   const getFollowingsHandler = async () => {
     console.log("followings");
-
     try {
-      const followings = await followingListRequest(p.id);
-      console.log(followings);
+      const result = await followingListRequest(p.id);
+
+      if (typeof result.followings === "string") {
+        setFollowedList([]);
+        setNotFollowedList([]);
+        return;
+      }
+      setFollowedList(result.followings.followingsWhichFollowByRequestedUser);
+      setNotFollowedList(
+        result.followings.followingsWhichNotFollowByRequestedUser,
+      );
     } catch (error) {
       console.error(error);
     }
@@ -39,6 +62,8 @@ export function OwnerFollowBox({ p, postCount }: Props) {
         onOpenChange={setFollowListModalIsOpen}
         user_name={p.user_name}
         title={modalTitle}
+        listFollowed={listFollowed}
+        listNotFollowed={listNotFollowed}
       />
 
       <li>{postCount} پست</li>

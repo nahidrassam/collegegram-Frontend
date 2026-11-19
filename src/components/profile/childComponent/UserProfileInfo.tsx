@@ -15,6 +15,7 @@ import FollowManagementModal from "../FollowManagementModal";
 import { useState } from "react";
 
 interface Props {
+  requesterId: number;
   p: User;
   postCount: number;
   mode: ProfileViewMode;
@@ -22,6 +23,7 @@ interface Props {
   unfollowUser: (user: User) => void;
 }
 export function UserProfielInfo({
+  requesterId,
   p,
   postCount,
   mode,
@@ -58,7 +60,13 @@ export function UserProfielInfo({
         return <OwnerFollowBox p={p} postCount={postCount} />;
       case "public":
       case "following":
-        return <FollowedFollowBox p={p} postCount={postCount} />;
+        return (
+          <FollowedFollowBox
+            p={p}
+            postCount={postCount}
+            requesterId={requesterId}
+          />
+        );
       case "locked":
       case "requested":
       case "blocked":
