@@ -22,7 +22,6 @@ import {
   useStoryFeed,
 } from "@/components/stories/StoryFeedContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
-import { NotificationsPage } from "./components/notifications/NotificationsPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -53,20 +52,11 @@ function App() {
           />
           <Route path="*" element={<Navigate to="/signup" replace />} />
 
-
-        <Route element={<AuthLayout />}>
-          <Route path="/signup" element={<SignupForm />} />
-          <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
-          <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
-          <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
-        </Route>
-        <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
-        <Route path="/reset-password" element={<ResetPasswordForm />} />
-        <Route element={<ProtectedRoute />}>
-          <Route element={<UserActivityLayout />}>
-            <Route path="/profile" element={<UserPage />} />
-            <Route path="/profile/:username" element={<ViewOtherProfile />} />
-            <Route path="/notification" element={<NotificationsPage />} />
+          <Route element={<AuthLayout />}>
+            <Route path="/signup" element={<SignupForm />} />
+            <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
+            <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
+            <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
           </Route>
           <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
           <Route path="/reset-password" element={<ResetPasswordForm />} />
