@@ -13,7 +13,7 @@ import { followRequest } from "@/api/follow";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  requesterId: number;
+  requesterId?: number;
   user_name: string;
   title: string;
   listFollowed: FollowerRelation[] | FollowingRelation[];
@@ -75,7 +75,7 @@ function FollowerFollowingModal({
                 <FollowListItem
                   key={`${user.user_name}-${index}`}
                   follower={user}
-                  requesterId={requesterId}
+                  requesterId={requesterId ? requesterId : -1}
                   buttonTitle="دنبال شده"
                   buttonColor="#FFFFFF"
                 />
@@ -87,7 +87,7 @@ function FollowerFollowingModal({
                 <FollowListItem
                   key={`${user.user_name}-${index}`}
                   follower={user}
-                  requesterId={requesterId}
+                  requesterId={requesterId ? requesterId : -1}
                   buttonTitle="دنبال کردن"
                   buttonColor="#D43A0C"
                   onFollowHandler={onFollowHandler}

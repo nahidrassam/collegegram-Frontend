@@ -22,7 +22,11 @@ export default function FollowListItem({
     <div className=" bg-white flex w-full items-center justify-between">
       <div className="flex items-center gap-3 border-b border-[#E6E2DC] px-2 py-3 transition-colors hover:bg-[#F8F7F4]">
         <img
-          src={profile?.profile_pic || "/src/assets/unknown-face.jpg"}
+          src={
+            profile?.profile_pic
+              ? `/${profile.profile_pic.replace(/^\/+/, "")}`
+              : "/src/assets/unknown-face.jpg"
+          }
           alt={`تصویر ${user_name}`}
           className="h-12 w-12 shrink-0 rounded-full object-cover"
         />
