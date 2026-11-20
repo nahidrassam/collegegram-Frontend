@@ -20,31 +20,32 @@
 
 مرحله ۳ — صفحه و اجزای رابط کاربری
 ├── frontend/src/components/post-detail/
-│   ├── PostDetailPage.tsx                        [✅ ایجاد: بارگذاری و هماهنگی صفحه]
+│   ├── PostDetailPage.tsx                        [✅ صفحه/بارگذاری؛ لایک، ذخیره و ثبت دیدگاه/Toast وصل؛ پاسخ و بازگشت دقیق در مرحله‌ی ۵]
 │   ├── PostDetailDesktop.tsx                     [✅ ایجاد: چیدمان دسکتاپ]
 │   ├── PostDetailMobile.tsx                      [✅ ایجاد: چیدمان موبایل]
-│   ├── PostDetailHeader.tsx                      [ایجاد: نویسنده و بستن صفحه]
+│   ├── PostDetailHeader.tsx                      [✅ ایجاد: اطلاعات نویسنده و زمان انتشار]
 │   ├── PostDetailMedia.tsx                       [✅ ایجاد: رسانه و ورق‌زدن]
-│   ├── PostDetailActions.tsx                     [✅ ایجاد: عملیات، شمارنده‌ی لایک/دیدگاه، ذخیره]
+│   ├── PostDetailActions.tsx                     [✅ رابط، لایک و ذخیره متصل؛ بازکردن دیدگاه‌ها باقی است]
 │   ├── CommentList.tsx                            [✅ ایجاد: فهرست دیدگاه‌ها در ناحیه‌ی اسکرولی]
-│   ├── CommentItem.tsx                            [✅ ایجاد: نویسنده، زمان، لایک و پاسخ]
-│   ├── CommentComposer.tsx                        [✅ ایجاد: ورودی دیدگاه و پاسخ (اتصال API در مرحله‌ی تعامل‌ها)]
-│   └── CommentSuccessToast.tsx                    [✅ ایجاد: پیام موفقیت محوشونده (اتصال به ثبت موفق در مرحله‌ی تعامل‌ها)]
+│   ├── CommentItem.tsx                            [✅ نمایش نویسنده/زمان/شمارنده؛ دکمه‌های لایک و پاسخ در مرحله‌ی ۵]
+│   ├── CommentComposer.tsx                        [✅ رابط و ثبت دیدگاه سطح اول متصل؛ پاسخ در مرحله‌ی ۵]
+│   └── CommentSuccessToast.tsx                    [✅ پس از ثبت موفق دیدگاه نمایش داده می‌شود]
 ├── frontend/src/App.tsx                           [✅ تغییر: اتصال مسیر /posts/:postId]
-└── frontend/src/components/explore/TemporaryPostPage.tsx [جایگزینی یا حذف پس از بررسی]
+└── frontend/src/components/explore/TemporaryPostPage.tsx [✅ حذف فایل موقت پس از جایگزینی مسیر]
 
 رفتار اسکرول: فقط فهرست دیدگاه‌ها اسکرول شود؛ نوار عملیات و ورودی دیدگاه ثابت بمانند.
 
 مرحله ۴ — اتصال ورودی‌های صفحه‌ی جزئیات
-├── frontend/src/components/feed/PostCard.tsx      [تغییر: بازکردن پست از خانه]
-├── frontend/src/components/profile/ownerPage/OwnerPostsContaner.tsx [بررسی و تغییر در صورت نیاز]
-├── frontend/src/components/profile/littleComponent/OwnerPostContainer.tsx [بررسی و تغییر در صورت نیاز]
-├── frontend/src/components/profile/littleComponent/PublicPostContainer.tsx [بررسی و تغییر در صورت نیاز]
-├── frontend/src/components/explore/ExplorePage.tsx [بررسی و تغییر در صورت نیاز]
-└── frontend/src/components/explore/HashtagPage.tsx [بررسی و تغییر در صورت نیاز]
+├── frontend/src/components/feed/PostMediaCarousel.tsx [✅ کلیک روی رسانه برای بازکردن جزئیات؛ کنترل ورق‌زدن حفظ شد]
+├── frontend/src/components/feed/PostCard.tsx      [✅ اتصال رسانه و دکمه‌ی دیدگاه به صفحه‌ی پست]
+├── frontend/src/components/profile/ownerPage/OwnerPostsContaner.tsx [✅ گرید پروفایل خود کاربر به جزئیات پست وصل شد]
+├── frontend/src/components/profile/littleComponent/OwnerPostContainer.tsx [✅ گرید پروفایل مالک به جزئیات پست وصل شد]
+├── frontend/src/components/profile/littleComponent/PublicPostContainer.tsx [✅ گرید پروفایل عمومی به جزئیات پست وصل شد]
+├── frontend/src/components/explore/ExplorePage.tsx [✅ کلیک پست از قبل به صفحه‌ی جزئیات وصل بود]
+└── frontend/src/components/explore/HashtagPage.tsx [✅ کلیک پست از قبل به صفحه‌ی جزئیات وصل بود]
 
 مرحله ۵ — تعامل‌ها و بازگشت به موقعیت قبلی
-├── frontend/src/components/post-detail/PostDetailPage.tsx [تکمیل: لایک خوش‌بینانه و بازگردانی در خطا، ذخیره، دیدگاه و پاسخ]
+├── frontend/src/components/post-detail/PostDetailPage.tsx [✅ لایک خوش‌بینانه، ذخیره و ثبت دیدگاه/Toast؛ پاسخ دیدگاه و بازگشت دقیق باقی است]
 └── frontend/src/lib/postNavigation.ts             [ایجاد فقط اگر سازوکار فعلی کافی نباشد]
 
 مرحله ۶ — وضعیت استوری نویسنده
@@ -57,8 +58,8 @@
 
 - ✅ **مرحله ۱:** بررسی قرارداد API بک‌اند و ثبت مسیرها، مجوزها و داده‌های لازم.
 - ✅ **مرحله ۲:** افزودن نوع‌ها و توابع API فرانت‌اند بر پایه‌ی قراردادهای فعلی.
-- [ ] **مرحله ۳:** ساخت صفحه‌ی جزئیات و اجزای واکنش‌گرای موبایل و دسکتاپ.
-- [ ] **مرحله ۴:** اتصال پست‌های خانه، پروفایل و کاوش به صفحه‌ی جزئیات.
+- ✅ **مرحله ۳:** ساخت صفحه و اجزای واکنش‌گرای موبایل و دسکتاپ؛ اتصال ثبت دیدگاه و Toast.
+- ✅ **مرحله ۴:** اتصال پست‌های خانه، پروفایل و کاوش به صفحه‌ی جزئیات.
 - [ ] **مرحله ۵:** تکمیل لایک، ذخیره، دیدگاه، پاسخ، شمارنده‌ها و بازگشت به موقعیت قبلی.
 - [ ] **مرحله ۶:** نمایش وضعیت استوری نویسنده بر اساس داده و دسترسی بیننده.
 
@@ -68,6 +69,15 @@
 ## قاعده‌ی کار
 
 هر مرحله جداگانه پیش می‌رود. پیش از هر تغییر در کد یا فایل، تغییر مشخص برای تأیید به کاربر ارائه می‌شود. نکته‌های جانبی نیز پیش از اعمال مطرح می‌شوند. پس از تکمیل و تأیید هر بخش، علامت آن در این سند از `[ ]` به `✅` تغییر می‌کند.
+
+
+
+
+
+
+
+
+
 
 
 

@@ -6,6 +6,7 @@ interface Props {
   isLiked: boolean;
   commentCount: number;
   isSaved: boolean;
+  isLiking?: boolean;
   isSaving?: boolean;
   onToggleLike?: () => void;
   onToggleSave?: () => void;
@@ -17,6 +18,7 @@ export function PostDetailActions({
   isLiked,
   commentCount,
   isSaved,
+  isLiking = false,
   isSaving = false,
   onToggleLike,
   onToggleSave,
@@ -30,10 +32,10 @@ export function PostDetailActions({
       <button
         type="button"
         onClick={onToggleLike}
-        disabled={!onToggleLike}
+        disabled={!onToggleLike || isLiking}
         aria-label={isLiked ? "حذف لایک" : "لایک"}
         aria-pressed={isLiked}
-        className="inline-flex items-center gap-1 disabled:cursor-default"
+        className="inline-flex items-center gap-1 disabled:cursor-wait"
       >
         <Heart
           aria-hidden="true"

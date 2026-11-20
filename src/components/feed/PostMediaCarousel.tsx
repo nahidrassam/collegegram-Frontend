@@ -6,9 +6,13 @@ import { toAbsoluteUrl } from "@/lib/feed";
 
 interface PostMediaCarouselProps {
   media: HomeFeedMedia[];
+  onOpenPost: () => void;
 }
 
-export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
+export function PostMediaCarousel({
+  media,
+  onOpenPost,
+}: PostMediaCarouselProps) {
   const [index, setIndex] = useState(0);
   const count = media.length;
 
@@ -48,13 +52,20 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
         />
       ))}
 
+      <button
+        type="button"
+        onClick={onOpenPost}
+        aria-label="بازکردن پست"
+        className="absolute inset-0 z-[1] cursor-pointer"
+      />
+
       {count > 1 && (
         <>
           <button
             type="button"
             onClick={goPrev}
             aria-label="تصویر قبلی"
-            className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60"
+            className="absolute right-2 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60"
           >
             <ChevronRight className="size-5" />
           </button>
@@ -63,7 +74,7 @@ export function PostMediaCarousel({ media }: PostMediaCarouselProps) {
             type="button"
             onClick={goNext}
             aria-label="تصویر بعدی"
-            className="absolute left-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60"
+            className="absolute left-2 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60"
           >
             <ChevronLeft className="size-5" />
           </button>

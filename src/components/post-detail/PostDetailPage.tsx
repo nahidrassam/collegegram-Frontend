@@ -1,11 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
-import { MoreHorizontal } from "lucide-react";
 import { getPostDetail } from "@/api/postDetail";
-import { getPostComments } from "@/api/comments";
+import { createPostComment, getPostComments } from "@/api/comments";
+import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
-import type { CommentListData, PostDetail } from "@/types/postDetail";
+import type {
+  CommentListData,
+  PostComment,
+  PostDetail,
+} from "@/types/postDetail";
 import unknownFace from "@/assets/unknown-face.jpg";
 import { CommentComposer } from "./CommentComposer";
 import { CommentList } from "./CommentList";
@@ -13,6 +17,8 @@ import { PostDetailDesktop } from "./PostDetailDesktop";
 import { PostDetailActions } from "./PostDetailActions";
 import { PostDetailMedia } from "./PostDetailMedia";
 import { PostDetailMobile } from "./PostDetailMobile";
+import { PostDetailHeader } from "./PostDetailHeader";
+import { CommentSuccessToast } from "./CommentSuccessToast";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
@@ -22,8 +28,13 @@ export function PostDetailPage() {
   const [comments, setComments] = useState<CommentListData | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
+  const [showCommentSuccess, setShowCommentSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const likePendingRef = useRef(false);
 
   useEffect(() => {
     const postId = Number(postIdParam);
@@ -97,7 +108,14 @@ export function PostDetailPage() {
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
   const closePost = () => navigate(-1);
-  const author = <AuthorRow post={post} avatar={avatar} />;
+  const author = (
+    <PostDetailHeader
+      author={post.author}
+      avatar={avatar}
+      createdAt={post.created_at}
+      relativeTime={formatRelativeTime(post.created_at)}
+    />
+  );
   const media = <PostDetailMedia media={post.media} />;
   const toggleSave = async () => {
     if (isSaving) return;
@@ -118,24 +136,122 @@ export function PostDetailPage() {
       setIsSaving(false);
     }
   };
+  const toggleLike = async () => {
+    if (likePendingRef.current) return;
+
+    likePendingRef.current = true;
+    setIsLiking(true);
+
+    const wasLiked = post.isLiked;
+    const previousCount = post.likeCount;
+    const nextLiked = !wasLiked;
+    const optimisticCount = previousCount + (wasLiked ? -1 : 1);
+
+    setPost((current) =>
+      current
+        ? { ...current, isLiked: nextLiked, likeCount: optimisticCount }
+        : current,
+    );
+
+    try {
+      const result = wasLiked
+        ? await unlikePost(post.id)
+        : await likePost(post.id);
+
+      setPost((current) =>
+        current
+          ? {
+              ...current,
+              isLiked: result.data.isLiked,
+              likeCount: result.data.likeCount,
+            }
+          : current,
+      );
+    } catch {
+      setPost((current) =>
+        current
+          ? {
+              ...current,
+              isLiked: wasLiked,
+              likeCount: previousCount,
+            }
+          : current,
+      );
+    } finally {
+      likePendingRef.current = false;
+      setIsLiking(false);
+    }
+  };
+  const submitComment = async (content: string): Promise<boolean> => {
+    if (isSubmittingComment || post.comments_disabled) return false;
+
+    setIsSubmittingComment(true);
+    setCommentError(null);
+
+    try {
+      const result = await createPostComment(post.id, content);
+      const newComment: PostComment = {
+        ...result.data,
+        replyCount: 0,
+      };
+
+      setComments((current) =>
+        current
+          ? {
+              ...current,
+              comments: [...current.comments, newComment],
+              totalCount: result.data.totalCount,
+            }
+          : current,
+      );
+
+      setShowCommentSuccess(true);
+      return true;
+    } catch (submitError) {
+      setCommentError(
+        submitError instanceof Error
+          ? submitError.message
+          : "ثبت دیدگاه انجام نشد",
+      );
+      return false;
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  };
   const actions = (
     <PostDetailActions
       likeCount={post.likeCount}
       isLiked={post.isLiked}
       commentCount={comments.totalCount}
       isSaved={isSaved}
+      isLiking={isLiking}
       isSaving={isSaving}
+      onToggleLike={toggleLike}
       onToggleSave={toggleSave}
     />
   );
   const commentsView = <CommentList comments={comments.comments} />;
-  const composer = <CommentComposer disabled={post.comments_disabled} />;
+  const composer = (
+    <div className="shrink-0">
+      {commentError && (
+        <p role="alert" className="px-4 py-1 text-xs text-[#B3261E]">
+          {commentError}
+        </p>
+      )}
+      <CommentComposer
+        disabled={post.comments_disabled}
+        submitting={isSubmittingComment}
+        onSubmit={submitComment}
+      />
+    </div>
+  );
   const desktopPanel = (
     <PostDetailPanel
       post={post}
       comments={comments}
       avatar={avatar}
       actions={actions}
+      composer={composer}
     />
   );
 
@@ -154,6 +270,10 @@ export function PostDetailPage() {
         composer={composer}
         onBack={closePost}
       />
+      <CommentSuccessToast
+        show={showCommentSuccess}
+        onHide={() => setShowCommentSuccess(false)}
+      />
     </div>
   );
 }
@@ -163,18 +283,25 @@ function PostDetailPanel({
   comments,
   avatar,
   actions,
+  composer,
 }: {
   post: PostDetail;
   comments: CommentListData;
   avatar: string;
   actions: ReactNode;
+  composer: ReactNode;
 }) {
   return (
     <div
       dir="rtl"
       className="flex min-h-0 flex-col overflow-hidden border-r border-[#EBE2DA]"
     >
-      <AuthorRow post={post} avatar={avatar} />
+      <PostDetailHeader
+        author={post.author}
+        avatar={avatar}
+        createdAt={post.created_at}
+        relativeTime={formatRelativeTime(post.created_at)}
+      />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
         {post.caption && (
@@ -192,39 +319,7 @@ function PostDetailPanel({
       </div>
 
       {actions}
-      <CommentComposer disabled={post.comments_disabled} />
-    </div>
-  );
-}
-
-function AuthorRow({
-  post,
-  avatar,
-}: {
-  post: PostDetail;
-  avatar: string;
-}) {
-  return (
-    <div
-      className="flex h-[76px] shrink-0 items-center gap-3 border-b border-[#EBE2DA] px-5"
-      dir="rtl"
-    >
-      <img
-        src={avatar}
-        alt=""
-        className="size-11 rounded-full object-cover"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold">
-          {post.author.display_name || post.author.user_name}
-        </p>
-        <p className="text-xs text-[#78716C]">
-          {formatRelativeTime(post.created_at)}
-        </p>
-      </div>
-      <button type="button" aria-label="گزینه‌های بیشتر">
-        <MoreHorizontal aria-hidden="true" />
-      </button>
+      {composer}
     </div>
   );
 }

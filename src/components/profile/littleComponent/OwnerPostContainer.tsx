@@ -1,4 +1,5 @@
 import { Image } from "lucide-react";
+import { Link } from "react-router";
 import ButtonComponent from "../../shared/ButtonComponent";
 import type { PostDetails } from "@/types/profile";
 
@@ -28,12 +29,18 @@ export function OwnerPostContainer({ posts }: Props) {
       {posts.map((post) => {
         const cover = post.media[0]?.image_url;
         return cover ? (
-          <img
+          <Link
             key={post.id}
-            src={cover}
-            alt={post.caption}
-            className="aspect-square w-full object-cover"
-          />
+            to={`/posts/${post.id}`}
+            aria-label={`مشاهده پست ${post.id}`}
+            className="block"
+          >
+            <img
+              src={cover}
+              alt={post.caption}
+              className="aspect-square w-full object-cover"
+            />
+          </Link>
         ) : null;
       })}
     </div>
