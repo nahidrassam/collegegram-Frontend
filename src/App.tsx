@@ -19,6 +19,7 @@ import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { NotificationsPage } from "./components/notifications/NotificationsPage";
 import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
 import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
@@ -63,6 +64,7 @@ function App() {
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/notification" element={<NotificationsPage />} />
             <Route
               path="/explore/hashtags/:hashtagId"
               element={<HashtagPage />}
