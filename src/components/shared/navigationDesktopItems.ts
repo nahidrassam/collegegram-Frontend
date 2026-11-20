@@ -34,7 +34,7 @@ export const navigationDesktopItems = [
     icon: MessageCircle,
   },
   {
-    path: "/notifications",
+    path: "/notification",
     title: "اعلان‌ها",
     icon: Bell,
   },
