@@ -8,7 +8,7 @@ interface BottomNavigationProps {
 function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
   return (
     <nav
-      className="fixed bottom-3 left-1/2 -translate-x-1/2
+      className="fixed bottom-3 left-1/2 z-50 -translate-x-1/2
                 w-[90%] h-14 rounded-full
                 bg-[#F8F3ED] shadow-lg
                 flex items-center justify-around px-3"
@@ -17,7 +17,6 @@ function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
         const Icon = item.icon;
         const isCreate = item.path === "/create";
 
-        // دکمه‌ی ساخت پست: مثل دکمه‌ی «ساخت» سایدبار، مودال پست جدید را باز می‌کند
         if (isCreate) {
           return (
             <button
@@ -32,7 +31,6 @@ function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
           );
         }
 
-        // آیتم بدون مسیر (مثل خانه): فقط آیکون، بدون لینک
         if (!item.path) {
           return (
             <button
@@ -47,31 +45,19 @@ function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
 
         return (
           <NavLink key={item.path} to={item.path} end>
-            {({ isActive }) => {
-              return (
-                <div
-                  className={`flex items-center justify-center rounded-full p-3 ${
-                    isCreate
-                      ? "bg-[#B94418]"
-                      : isActive
-                        ? "bg-red-500/15"
-                        : "bg-transparent"
-                  }`}
-                >
-                  <Icon
-                    size={isCreate ? 30 : 23}
-                    strokeWidth={2}
-                    className={
-                      isCreate
-                        ? "text-white"
-                        : isActive
-                          ? "text-[#B94418]"
-                          : "text-gray-600"
-                    }
-                  />
-                </div>
-              );
-            }}
+            {({ isActive }) => (
+              <div
+                className={`flex items-center justify-center rounded-full p-3 ${
+                  isActive ? "bg-red-500/15" : "bg-transparent"
+                }`}
+              >
+                <Icon
+                  size={23}
+                  strokeWidth={2}
+                  className={isActive ? "text-[#B94418]" : "text-gray-600"}
+                />
+              </div>
+            )}
           </NavLink>
         );
       })}

@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -19,6 +20,9 @@ import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { HomeFeed } from "./components/feed/HomeFeed";
+import ExplorePage from "@/components/explore/ExplorePage";
+import HashtagPage from "@/components/explore/HashtagPage";
+import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -44,7 +48,6 @@ function App() {
           path="/story-viewer-preview"
           element={<StoryViewerPreview />}
         />
-        <Route path="*" element={<Navigate to="/signup" replace />} />
 
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
@@ -52,6 +55,7 @@ function App() {
           <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
           <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
         </Route>
+
         <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
         <Route path="/reset-password" element={<ResetPasswordForm />} />
 
@@ -60,12 +64,19 @@ function App() {
             <Route path="/home" element={<HomeFeed />} />
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
+            <Route path="/explore" element={<ExplorePage />} />
+            <Route
+              path="/explore/hashtags/:hashtagId"
+              element={<HashtagPage />}
+            />
+            <Route path="/posts/:postId" element={<TemporaryPostPage />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-
