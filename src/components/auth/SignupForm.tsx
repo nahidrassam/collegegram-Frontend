@@ -22,7 +22,7 @@ function SignupForm() {
 
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
+  const [, setHasPasswordTyped] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);

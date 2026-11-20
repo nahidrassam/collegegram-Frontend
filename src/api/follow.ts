@@ -1,3 +1,7 @@
+import type {
+  FollowersResponse,
+  FollowingsResponse,
+} from "@/types/follow";
 import { handleResponse } from "./auth";
 import { authFetch } from "./authFetch";
 export interface FollowActionResponse {
@@ -57,4 +61,36 @@ export async function rejectFollowRequest(
   });
 
   return handleResponse<FollowActionResponse>(response);
+}
+
+export async function followingListRequest(
+  userId: number,
+): Promise<FollowingsResponse> {
+  const response = await authFetch(`/api/users/${userId}/followings`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function followerListRequest(
+  userId: number,
+): Promise<FollowersResponse> {
+  const response = await authFetch(`/api/users/${userId}/followers`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function myFollowingListRequest(): Promise<FollowingsResponse> {
+  const response = await authFetch(`/api/users/followings`, {
+    method: "GET",
+  });
+  return handleResponse(response);
+}
+
+export async function myFollowerListRequest(): Promise<FollowersResponse> {
+  const response = await authFetch(`/api/users/followers`, {
+    method: "GET",
+  });
+  return handleResponse(response);
 }

@@ -39,8 +39,6 @@ export function StoryFeedProvider({ children }: { children: ReactNode }) {
     const now = Date.now();
     const newSlides = story.slides.map((slide) => ({
       ...slide,
-      caption: slide.caption ?? story.caption,
-      isCloseFriends: slide.isCloseFriends ?? story.isCloseFriends,
       ageLabel: slide.ageLabel ?? story.ageLabel,
       viewersCount: slide.viewersCount ?? 0,
       publishedAt: slide.publishedAt ?? now,
@@ -55,8 +53,7 @@ export function StoryFeedProvider({ children }: { children: ReactNode }) {
 
       const authorStoryIndex = activeStories.findIndex(
         (currentStory) =>
-          currentStory.isOwnStory &&
-          belongsToSameAuthor(currentStory, story),
+          currentStory.isOwnStory && belongsToSameAuthor(currentStory, story),
       );
 
       if (authorStoryIndex === -1) {
@@ -101,5 +98,3 @@ export function useStoryFeed() {
 
   return context;
 }
-
-

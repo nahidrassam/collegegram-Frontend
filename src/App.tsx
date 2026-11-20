@@ -17,23 +17,17 @@ import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
-import {
-  StoryFeedProvider,
-  useStoryFeed,
-} from "@/components/stories/StoryFeedContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
-  const { publishStory } = useStoryFeed();
 
   return (
     <StoryCreationModal
       isOpen
       onClose={() => navigate("/home/desktop", { replace: true })}
-      onPublish={(story) => {
-        publishStory(story);
+      onPublish={() => {
         navigate("/story-viewer-preview", { replace: true });
       }}
     />
@@ -43,15 +37,14 @@ function StoryPreviewRoute() {
 function App() {
   return (
     <BrowserRouter>
-      <StoryFeedProvider>
-        <Routes>
-          <Route path="/" element={<Navigate to="/signup" replace />} />
-          <Route path="/story-preview" element={<StoryPreviewRoute />} />
-          <Route
-            path="/story-viewer-preview"
-            element={<StoryViewerPreview />}
-          />
-          <Route path="*" element={<Navigate to="/signup" replace />} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/signup" replace />} />
+        <Route path="/story-preview" element={<StoryPreviewRoute />} />
+        <Route
+          path="/story-viewer-preview"
+          element={<StoryViewerPreview />}
+        />
+        <Route path="*" element={<Navigate to="/signup" replace />} />
 
           <Route element={<AuthLayout />}>
             <Route path="/signup" element={<SignupForm />} />
@@ -68,11 +61,9 @@ function App() {
               <Route path="/notification" element={<NotificationsPage />} />
             </Route>
           </Route>
-        </Routes>
-      </StoryFeedProvider>
+      </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-

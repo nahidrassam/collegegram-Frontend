@@ -18,7 +18,6 @@ export default function MenuItem({
   iconSize = 22,
   fontSize = 14,
   fontWeight = 600,
-  color = "#70655E",
   isSelected,
   onClick,
   badge,

@@ -17,6 +17,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   user: User;
   isCloseFriend: boolean;
+  onProfileRefresh: () => Promise<void>;
 }
 
 function FollowManagementModal({
@@ -24,13 +25,14 @@ function FollowManagementModal({
   onOpenChange,
   user,
   isCloseFriend,
+  onProfileRefresh,
 }: Props) {
   const closeFriendHandler = async () => {
     try {
       if (!user.closeFriendStatus) await closeFriendRequest(user.id);
       else uncloseFriendRequest(user.id);
+      onProfileRefresh();
       onOpenChange(false);
-      window.location.reload();
     } catch (error) {
       console.error(error);
     }
@@ -40,8 +42,8 @@ function FollowManagementModal({
   const UnfollowHandler = async () => {
     try {
       await unfollowRequest(user.id);
+      onProfileRefresh();
       onOpenChange(false);
-      window.location.reload();
     } catch (error) {
       console.error(error);
     }
@@ -50,8 +52,8 @@ function FollowManagementModal({
   const blockHandler = async () => {
     try {
       await blockRequest(user.id);
+      onProfileRefresh();
       onOpenChange(false);
-      window.location.reload();
     } catch (error) {
       console.error(error);
     }
