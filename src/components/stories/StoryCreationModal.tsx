@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import Cropper, { type Area, type Point } from "react-easy-crop";
+import { type Area, type Point } from "react-easy-crop";
 import { Check, ChevronRight, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getCroppedImage } from "@/utils/cropImage";
+import { createStory } from "@/api/stories";
 import type { StoryCreationModalProps, StoryStep } from "@/types/story";
-import type { StoryGroup } from "@/types/storyViewer";
 import StoryMediaStep from "./StoryMediaStep";
 import StoryCropStep from "./StoryCropStep";
 import StoryDetailsStep from "./StoryDetailsStep";
@@ -15,7 +15,11 @@ const steps: { id: StoryStep; label: string }[] = [
   { id: "details", label: "توضیح" },
 ];
 
-function StoryCreationModal({ isOpen, onClose, onPublish }: StoryCreationModalProps) {
+function StoryCreationModal({
+  isOpen,
+  onClose,
+  onPublish,
+}: StoryCreationModalProps) {
   const [currentStep, setCurrentStep] = useState<StoryStep>("media");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -81,28 +85,17 @@ function StoryCreationModal({ isOpen, onClose, onPublish }: StoryCreationModalPr
       if (!imageResponse.ok) throw new Error("تصویر استوری در دسترس نیست.");
 
       const imageBlob = await imageResponse.blob();
-      const storyId = `story-${Date.now()}`;
-      const publishedImageUrl = URL.createObjectURL(imageBlob);
+      const extension = imageBlob.type.split("/")[1] || "jpg";
+      const media = new File([imageBlob], `story.${extension}`, {
+        type: imageBlob.type || selectedFile?.type || "image/jpeg",
+      });
 
-      const story: StoryGroup = {
-        id: storyId,
-        authorName: "شما",
-        avatarUrl: "/images/Profile.jpg",
-        ageLabel: "همین حالا",
-        caption,
+      await createStory({
+        media,
+        text: caption.trim() || undefined,
         isCloseFriends,
-        isOwnStory: true,
-        viewersCount: 0,
-        slides: [
-          {
-            id: `${storyId}-slide-1`,
-            imageUrl: publishedImageUrl,
-            alt: "استوری شما",
-          },
-        ],
-      };
-
-      onPublish(story);
+      });
+      onPublish();
     } catch (publishError) {
       setError(
         publishError instanceof Error
@@ -315,4 +308,3 @@ function StoryCreationModal({ isOpen, onClose, onPublish }: StoryCreationModalPr
 }
 
 export default StoryCreationModal;
-

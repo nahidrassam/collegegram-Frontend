@@ -1,82 +1,121 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import firstPhoto from "@/assets/posts/post (1).jpg";
-import secondPhoto from "@/assets/posts/post (2).jpg";
-import thirdPhoto from "@/assets/posts/post (3).jpg";
 import StoryViewer from "@/components/stories/StoryViewer";
-import { useStoryFeed } from "@/components/stories/StoryFeedContext";
+import { getStoryFeed, type StoryFeedGroup } from "@/api/stories";
 import type { StoryGroup } from "@/types/storyViewer";
 
-const STORY_LIFETIME_MS = 24 * 60 * 60 * 1000;
+const persianNumberFormat = new Intl.NumberFormat("fa-IR");
 
-const sampleSlides = [
-  { id: "slide-1", imageUrl: firstPhoto, alt: "تصویر پیش‌فرض اول استوری" },
-  { id: "slide-2", imageUrl: secondPhoto, alt: "تصویر پیش‌فرض دوم استوری" },
-  { id: "slide-3", imageUrl: thirdPhoto, alt: "تصویر پیش‌فرض سوم استوری" },
-];
+function getAssetUrl(path: string | null) {
+  if (!path) return "";
+  return path.startsWith("/") ? path : `/${path}`;
+}
 
-const sampleCaption =
-  "این یک کپشن نمونه برای نمایش در استوری است. متن‌های طولانی تا ۱۰۰ نویسه در پیش‌نمایش دیده می‌شوند و با انتخاب آن‌ها می‌توان ادامه‌ی کپشن را روی تصویر خواند.";
+function getAgeLabel(timestamp: number) {
+  const elapsedMinutes = Math.floor(
+    Math.max(0, Date.now() - timestamp) / 60_000,
+  );
 
-const sampleStories: StoryGroup[] = [
-  {
-    id: "story-amir",
-    authorName: "امیر کریمی",
-    avatarUrl: "/images/Profile.jpg",
-    ageLabel: "۲ ساعت",
-    caption: sampleCaption,
-    slides: sampleSlides,
-  },
-  {
-    id: "story-sara",
-    authorName: "سارا تهرانی",
-    avatarUrl: "/images/unKnownFace.jpg",
-    ageLabel: "۲ ساعت",
-    caption: sampleCaption,
-    isCloseFriends: true,
-    slides: sampleSlides.map((slide) => ({
-      ...slide,
-      id: `close-friends-${slide.id}`,
+  if (elapsedMinutes < 1) return "همین حالا";
+  if (elapsedMinutes < 60) {
+    return `${persianNumberFormat.format(elapsedMinutes)} دقیقه`;
+  }
+
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) {
+    return `${persianNumberFormat.format(elapsedHours)} ساعت`;
+  }
+
+  return `${persianNumberFormat.format(Math.floor(elapsedHours / 24))} روز`;
+}
+
+function mapFeedGroup(group: StoryFeedGroup): StoryGroup | null {
+  const imageStories = group.stories.filter(
+    (story) => story.type === "IMAGE" && story.mediaUrl,
+  );
+  if (imageStories.length === 0) return null;
+
+  const authorName = group.author.display_name || group.author.user_name;
+  const latestCreatedAt = Math.max(
+    ...imageStories.map((story) => Date.parse(story.createdAt)),
+  );
+  const validLatestCreatedAt = Number.isFinite(latestCreatedAt)
+    ? latestCreatedAt
+    : Date.now();
+
+  return {
+    id: String(group.author.id),
+    authorId: String(group.author.id),
+    authorName,
+    avatarUrl: getAssetUrl(group.author.profile_pic) || "/images/unKnownFace.jpg",
+    ageLabel: getAgeLabel(validLatestCreatedAt),
+    isOwnStory: group.isOwnStory,
+    createdAt: validLatestCreatedAt,
+    slides: imageStories.map((story) => ({
+      id: String(story.id),
+      imageUrl: getAssetUrl(story.mediaUrl),
+      alt: `استوری ${authorName}`,
+      caption: story.text ?? undefined,
+      isCloseFriends: story.isCloseFriends,
+      viewersCount: story.viewersCount,
+      publishedAt: Date.parse(story.createdAt),
     })),
-  },
-  {
-    id: "story-maryam",
-    authorName: "مریم رضایی",
-    avatarUrl: "/images/Avatar.svg",
-    ageLabel: "۲ ساعت",
-    caption: sampleCaption,
-    isOwnStory: true,
-    slides: sampleSlides.map((slide, index) => ({
-      ...slide,
-      id: `own-story-${slide.id}`,
-      viewersCount: [24, 18, 12][index],
-    })),
-  },
-];
+  };
+}
 
 function StoryViewerPreview() {
   const navigate = useNavigate();
-  const { publishedStories } = useStoryFeed();
-  const now = Date.now();
+  const [stories, setStories] = useState<StoryGroup[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const activePublishedStories = publishedStories
-    .map((story) => ({
-      ...story,
-      slides: story.slides.filter(
-        (slide) =>
-          slide.publishedAt === undefined ||
-          now - slide.publishedAt < STORY_LIFETIME_MS,
-      ),
-    }))
-    .filter((story) => story.slides.length > 0);
+  useEffect(() => {
+    let isCurrent = true;
+
+    getStoryFeed()
+      .then((feed) => {
+        if (!isCurrent) return;
+        setStories(
+          feed
+            .map(mapFeedGroup)
+            .filter((group): group is StoryGroup => group !== null),
+        );
+      })
+      .catch((loadError: unknown) => {
+        if (!isCurrent) return;
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "دریافت استوری‌ها با خطا مواجه شد.",
+        );
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  if (isLoading || error) {
+    return (
+      <main
+        className="flex min-h-dvh w-full items-center justify-center bg-[#0B0B0D] p-4 text-center text-white"
+        dir="rtl"
+        role={error ? "alert" : "status"}
+      >
+        {error || "در حال دریافت استوری‌ها..."}
+      </main>
+    );
+  }
 
   return (
     <StoryViewer
-      stories={[...activePublishedStories, ...sampleStories]}
+      stories={stories}
       onClose={() => navigate("/signup", { replace: true })}
     />
   );
 }
 
 export default StoryViewerPreview;
-
-

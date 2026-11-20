@@ -17,22 +17,16 @@ import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
-import {
-  StoryFeedProvider,
-  useStoryFeed,
-} from "@/components/stories/StoryFeedContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
-  const { publishStory } = useStoryFeed();
 
   return (
     <StoryCreationModal
       isOpen
       onClose={() => navigate("/home/desktop", { replace: true })}
-      onPublish={(story) => {
-        publishStory(story);
+      onPublish={() => {
         navigate("/story-viewer-preview", { replace: true });
       }}
     />
@@ -42,33 +36,31 @@ function StoryPreviewRoute() {
 function App() {
   return (
     <BrowserRouter>
-      <StoryFeedProvider>
-        <Routes>
-          <Route path="/" element={<Navigate to="/signup" replace />} />
-          <Route path="/story-preview" element={<StoryPreviewRoute />} />
-          <Route
-            path="/story-viewer-preview"
-            element={<StoryViewerPreview />}
-          />
-          <Route path="*" element={<Navigate to="/signup" replace />} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/signup" replace />} />
+        <Route path="/story-preview" element={<StoryPreviewRoute />} />
+        <Route
+          path="/story-viewer-preview"
+          element={<StoryViewerPreview />}
+        />
+        <Route path="*" element={<Navigate to="/signup" replace />} />
 
-          <Route element={<AuthLayout />}>
-            <Route path="/signup" element={<SignupForm />} />
-            <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
-            <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
-            <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
-          </Route>
-          <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
-          <Route path="/reset-password" element={<ResetPasswordForm />} />
+        <Route element={<AuthLayout />}>
+          <Route path="/signup" element={<SignupForm />} />
+          <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
+          <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
+          <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
+        </Route>
+        <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route element={<UserActivityLayout />}>
-              <Route path="/profile" element={<UserPage />} />
-              <Route path="/profile/:username" element={<ViewOtherProfile />} />
-            </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route element={<UserActivityLayout />}>
+            <Route path="/profile" element={<UserPage />} />
+            <Route path="/profile/:username" element={<ViewOtherProfile />} />
           </Route>
-        </Routes>
-      </StoryFeedProvider>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

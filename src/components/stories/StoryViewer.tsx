@@ -12,6 +12,7 @@ import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, Autoplay, Keyboard } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
+import { recordStoryView } from "@/api/stories";
 import type { StoryViewerProps } from "@/types/storyViewer";
 
 const persianNumberFormat = new Intl.NumberFormat("fa-IR");
@@ -74,23 +75,27 @@ function StoryViewer({
     }
   }, [isPaused, swiper, currentStory?.id]);
 
+  const currentSlide = currentStory?.slides[activeSlideIndex] ??
+    currentStory?.slides[startSlideIndex] ??
+    currentStory?.slides[0];
+
+  useEffect(() => {
+    if (!currentStory || currentStory.isOwnStory || !currentSlide) return;
+
+    const storyId = Number(currentSlide.id);
+    if (!Number.isSafeInteger(storyId)) return;
+
+    void recordStoryView(storyId).catch(() => {});
+  }, [currentStory?.id, currentStory?.isOwnStory, currentSlide?.id]);
+
   if (!currentStory || stories.length === 0) {
     return null;
   }
 
-  const currentSlide =
-    currentStory.slides[activeSlideIndex] ??
-    currentStory.slides[startSlideIndex] ??
-    currentStory.slides[0];
   if (!currentSlide) return null;
 
-  const caption = (
-    currentSlide.caption ??
-    currentStory.caption ??
-    ""
-  ).trim();
-  const isCloseFriends =
-    currentSlide.isCloseFriends ?? currentStory.isCloseFriends;
+  const caption = (currentSlide.caption ?? "").trim();
+  const isCloseFriends = currentSlide.isCloseFriends ?? false;
   const viewersCount = currentSlide.viewersCount ?? 0;
   const ageLabel = formatAgeLabel(
     currentSlide.publishedAt,
@@ -387,8 +392,3 @@ function StoryViewer({
 }
 
 export default StoryViewer;
-
-
-
-
-

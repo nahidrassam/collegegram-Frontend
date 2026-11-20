@@ -16,8 +16,6 @@ export interface StoryGroup {
   avatarUrl: string;
   ageLabel: string;
   slides: StorySlide[];
-  caption?: string;
-  isCloseFriends?: boolean;
   isOwnStory?: boolean;
   viewersCount?: number;
   createdAt?: number;
@@ -30,4 +28,3 @@ export interface StoryViewerProps {
   slideDurationMs?: number;
   onClose: () => void;
 }
-
