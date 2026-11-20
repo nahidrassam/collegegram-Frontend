@@ -17,7 +17,7 @@ export function UserActivityLayout() {
           return (
             <div className="relative flex min-h-dvh w-full flex-col bg-white pb-20">
               <Navbar />
-              <main className="flex flex-1 flex-col">
+              <main className="flex flex-1 flex-col bg-white">
                 <Outlet context={{ openModal, postsVersion }} />
               </main>
               <BottomNavigation onCreatePost={openModal} />
@@ -26,9 +26,9 @@ export function UserActivityLayout() {
         }
 
         return (
-          <SidebarProvider className="h-svh min-h-0 w-full justify-center gap-10 overflow-hidden bg-[#F4EBE4]">
+          <SidebarProvider className="h-svh min-h-0 w-full justify-center gap-10 overflow-hidden bg-white">
             <AppSidebar onCreatePost={openModal} />
-            <main className="explore-scroll-container flex h-svh min-h-0 min-w-0 max-w-[698px] flex-1 flex-col overflow-y-auto scrollbar-hide bg-[#F4EBE4] py-5">
+            <main className="explore-scroll-container flex h-svh min-h-0 min-w-0 max-w-[698px] flex-1 flex-col overflow-y-auto scrollbar-hide bg-white py-5">
               <Outlet context={{ openModal, postsVersion }} />
             </main>
           </SidebarProvider>

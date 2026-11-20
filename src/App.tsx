@@ -12,8 +12,8 @@ import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import ExplorePage from "@/components/explore/ExplorePage";
+import HashtagPage from "@/components/explore/HashtagPage";
 import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
-
 
 function App() {
   return (
@@ -36,6 +36,10 @@ function App() {
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
             <Route path="/explore" element={<ExplorePage />} />
+            <Route
+              path="/explore/hashtags/:hashtagId"
+              element={<HashtagPage />}
+            />
             <Route path="/posts/:postId" element={<TemporaryPostPage />} />
           </Route>
         </Route>

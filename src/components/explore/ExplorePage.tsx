@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { Search } from "lucide-react";
+import { Search, Image, Images } from "lucide-react";
 import { getExplore } from "@/api/explore";
 import type {
   ExploreData,
@@ -11,6 +11,7 @@ import type {
   ExploreHashtagsData,
 } from "@/types/explore";
 import unknownFace from "@/assets/unknown-face.jpg";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const filters: { label: string; value: ExploreFilter }[] = [
   { label: "همه", value: "all" },
@@ -20,6 +21,7 @@ const filters: { label: string; value: ExploreFilter }[] = [
 
 export default function ExplorePage() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const [filter, setFilter] = useState<ExploreFilter>("all");
   const [search, setSearch] = useState("");
@@ -71,9 +73,7 @@ export default function ExplorePage() {
         if (!isActive) return;
 
         setError(
-          err instanceof Error
-            ? err.message
-            : "خطا در دریافت اطلاعات",
+          err instanceof Error ? err.message : "خطا در دریافت اطلاعات",
         );
       } finally {
         if (isActive) setLoading(false);
@@ -112,17 +112,13 @@ export default function ExplorePage() {
         ) {
           const previous = previousData as ExplorePostsData;
           const incoming = response.data as ExplorePostsData;
-          const existingIds = new Set(
-            previous.posts.map((post) => post.id),
-          );
+          const existingIds = new Set(previous.posts.map((post) => post.id));
 
           return {
             ...incoming,
             posts: [
               ...previous.posts,
-              ...incoming.posts.filter(
-                (post) => !existingIds.has(post.id),
-              ),
+              ...incoming.posts.filter((post) => !existingIds.has(post.id)),
             ],
           };
         }
@@ -134,17 +130,13 @@ export default function ExplorePage() {
         ) {
           const previous = previousData as ExplorePeopleData;
           const incoming = response.data as ExplorePeopleData;
-          const existingIds = new Set(
-            previous.people.map((person) => person.id),
-          );
+          const existingIds = new Set(previous.people.map((person) => person.id));
 
           return {
             ...incoming,
             people: [
               ...previous.people,
-              ...incoming.people.filter(
-                (person) => !existingIds.has(person.id),
-              ),
+              ...incoming.people.filter((person) => !existingIds.has(person.id)),
             ],
           };
         }
@@ -156,17 +148,13 @@ export default function ExplorePage() {
         ) {
           const previous = previousData as ExploreHashtagsData;
           const incoming = response.data as ExploreHashtagsData;
-          const existingIds = new Set(
-            previous.hashtags.map((hashtag) => hashtag.id),
-          );
+          const existingIds = new Set(previous.hashtags.map((tag) => tag.id));
 
           return {
             ...incoming,
             hashtags: [
               ...previous.hashtags,
-              ...incoming.hashtags.filter(
-                (hashtag) => !existingIds.has(hashtag.id),
-              ),
+              ...incoming.hashtags.filter((tag) => !existingIds.has(tag.id)),
             ],
           };
         }
@@ -178,9 +166,7 @@ export default function ExplorePage() {
       setHasMore(response.data.pagination.hasMore);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "خطا در دریافت نتایج بیشتر",
+        err instanceof Error ? err.message : "خطا در دریافت نتایج بیشتر",
       );
     } finally {
       loadingMoreRef.current = false;
@@ -214,15 +200,31 @@ export default function ExplorePage() {
     return () => observer.disconnect();
   }, [hasMore, loading, loadingMore, error, handleLoadMore]);
 
+  const hasItems = data
+    ? "posts" in data
+      ? data.posts.length > 0
+      : "people" in data
+        ? data.people.length > 0
+        : data.hashtags.length > 0
+    : false;
+
+  const clearSearch = () => {
+    setSearch("");
+    setFilter("all");
+  };
+
   return (
-    <section className="explore-page" dir="rtl">
+    <section
+      className={`explore-page ${isMobile ? "explore-page-mobile" : "explore-page-desktop"}`}
+      dir="rtl"
+    >
       <div className="explore-search">
         <Search className="explore-search-icon" />
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="جست‌وجوی افراد، هشتگ‌ها و پست‌ها"
+          placeholder="جست‌وجو"
           maxLength={100}
           aria-label="جست‌وجو در کاوش"
         />
@@ -246,15 +248,18 @@ export default function ExplorePage() {
       <h1 className="explore-heading">برای کشف</h1>
 
       {loading && (
-        <div className="explore-loading">
+        <div className="explore-loading" aria-label="در حال بارگذاری">
           {Array.from({ length: 9 }).map((_, index) => (
             <div key={index} className="explore-skeleton" />
           ))}
         </div>
       )}
 
-      {!loading && error && (
+      {!loading && error && !data && (
         <div className="explore-error">
+          <div className="explore-state-icon">
+            <Image />
+          </div>
           <p>{error}</p>
           <button
             type="button"
@@ -266,125 +271,122 @@ export default function ExplorePage() {
         </div>
       )}
 
-      {!loading && !error && data && (
-        <>
-          {filter === "all" && "posts" in data && (
-            <>
-              {data.posts.length === 0 ? (
-                <p className="explore-empty">
-                  پستی برای نمایش پیدا نشد.
-                </p>
-              ) : (
-                <div className="explore-grid">
-                  {data.posts.map((post) => (
-                    <div
-                      key={post.id}
-                      className="explore-post"
-                      onClick={() => navigate(`/posts/${post.id}`)}
-                    >
-                      {post.media.length > 0 ? (
-                        <img
-                          src={post.media[0].image_url}
-                          alt={post.caption || "تصویر پست"}
-                          className="explore-post-image"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="explore-post-no-media">
-                          {post.caption || "بدون تصویر"}
-                        </div>
-                      )}
+      {!loading && !error && data && !hasItems && (
+        <div className="explore-empty">
+          <div className="explore-state-icon">
+            <Image />
+          </div>
+          <h2>محتوایی برای نمایش وجود ندارد</h2>
+          <p>
+            در حال حاضر چیزی برای کاوش پیدا نکردیم.
+          </p>
+          {(search || filter !== "all") && (
+            <button type="button" onClick={clearSearch}>
+              پاک کردن جست‌وجو
+            </button>
+          )}
+        </div>
+      )}
 
-                      {post.media.length > 1 && (
-                        <div className="explore-post-indicator">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <rect
-                              x="8"
-                              y="8"
-                              width="13"
-                              height="13"
-                              rx="2"
-                            />
-                            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-                          </svg>
-                        </div>
-                      )}
+      {!loading && data && (
+        <>
+          {filter === "all" && "posts" in data && data.posts.length > 0 && (
+            <div className="explore-grid">
+              {data.posts.map((post) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  className="explore-post"
+                  onClick={() => navigate(`/posts/${post.id}`)}
+                  aria-label={post.caption || "مشاهده پست"}
+                >
+                  {post.media.length > 0 ? (
+                    <img
+                      src={post.media[0].image_url}
+                      alt={post.caption || "تصویر پست"}
+                      className="explore-post-image"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="explore-post-no-media">
+                      {post.caption || "بدون تصویر"}
                     </div>
-                  ))}
-                </div>
-              )}
-            </>
+                  )}
+
+                  {post.media.length > 1 && (
+                    <div className="explore-post-indicator">
+                      <Images size={20} />
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
           )}
 
-          {filter === "people" && "people" in data && (
+          {filter === "people" && "people" in data && data.people.length > 0 && (
             <div className="explore-people">
-              {data.people.length === 0 ? (
-                <p className="explore-empty">
-                  فردی با این مشخصات پیدا نشد.
-                </p>
-              ) : (
-                data.people.map((person) => (
-                  <div
-                    key={person.id}
-                    className="explore-person"
+              {data.people.map((person) => (
+                <button
+                  key={person.id}
+                  type="button"
+                  className="explore-person"
+                  onClick={() =>
+                    navigate(`/profile/${encodeURIComponent(person.user_name)}`)
+                  }
+                >
+                  <img
+                    src={person.profile?.profile_pic || unknownFace}
+                    alt=""
+                    className="explore-person-image"
+                  />
+                  <div className="explore-person-info">
+                    <span>
+                      {person.profile?.display_name || person.user_name}
+                    </span>
+                    <span dir="ltr">@{person.user_name}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filter === "hashtags" &&
+            "hashtags" in data &&
+            data.hashtags.length > 0 && (
+              <div className="explore-hashtags">
+                {data.hashtags.map((hashtag) => (
+                  <button
+                    key={hashtag.id}
+                    type="button"
+                    className="explore-hashtag"
                     onClick={() =>
-                      navigate(
-                        `/profile/${encodeURIComponent(person.user_name)}`,
-                      )
+                      navigate(`/explore/hashtags/${hashtag.id}`)
                     }
                   >
-                    <img
-                      src={person.profile?.profile_pic || unknownFace}
-                      alt=""
-                      className="explore-person-image"
-                    />
-                    <div className="explore-person-info">
-                      <span>
-                        {person.profile?.display_name || person.user_name}
-                      </span>
-                      <span dir="ltr">@{person.user_name}</span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {filter === "hashtags" && "hashtags" in data && (
-            <div className="explore-hashtags">
-              {data.hashtags.length === 0 ? (
-                <p className="explore-empty">
-                  هشتگی پیدا نشد.
-                </p>
-              ) : (
-                data.hashtags.map((hashtag) => (
-                  <div key={hashtag.id} className="explore-hashtag">
                     #{hashtag.name}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+                  </button>
+                ))}
+              </div>
+            )}
         </>
       )}
 
-      {hasMore && !loading && (
+      {error && data && (
+        <div className="explore-load-more-error">
+          <p>{error}</p>
+          <button type="button" onClick={handleLoadMore}>
+            تلاش دوباره
+          </button>
+        </div>
+      )}
+
+      {hasMore && !loading && !error && (
         <div ref={observerTarget} className="explore-observer">
           {loadingMore && <span className="explore-spinner" />}
         </div>
       )}
 
-      {!hasMore && !loading && data && (
+      {!hasMore && !loading && hasItems && !error && (
         <p className="explore-end-message">
           همه نتایج نمایش داده شدند.
         </p>
