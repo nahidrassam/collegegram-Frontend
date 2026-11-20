@@ -12,11 +12,11 @@
             └── بدون تغییر فایل
 
 مرحله ۲ — مدل داده و API فرانت‌اند (تکمیل شد)
-├── frontend/src/types/postDetail.ts             [ایجاد شد]
-├── frontend/src/api/postDetail.ts               [ایجاد شد]
-├── frontend/src/api/comments.ts                 [ایجاد شد: دیدگاه، پاسخ و لایک دیدگاه]
-├── frontend/src/api/savedPosts.ts               [ایجاد شد: ذخیره و لغو ذخیره]
-└── استفاده از frontend/src/api/like.ts برای لایک پست
+├── frontend/src/types/postDetail.ts             [✅ ایجاد شد]
+├── frontend/src/api/postDetail.ts               [✅ ایجاد شد]
+├── frontend/src/api/comments.ts                 [✅ ایجاد شد: دیدگاه، پاسخ و لایک دیدگاه]
+├── frontend/src/api/savedPosts.ts               [✅ ایجاد شد: ذخیره و لغو ذخیره]
+└── ✅ استفاده از frontend/src/api/like.ts برای لایک پست
 
 مرحله ۳ — صفحه و اجزای رابط کاربری
 ├── frontend/src/components/post-detail/
@@ -69,6 +69,7 @@
 ## قاعده‌ی کار
 
 هر مرحله جداگانه پیش می‌رود. پیش از هر تغییر در کد یا فایل، تغییر مشخص برای تأیید به کاربر ارائه می‌شود. نکته‌های جانبی نیز پیش از اعمال مطرح می‌شوند. پس از تکمیل و تأیید هر بخش، علامت آن در این سند از `[ ]` به `✅` تغییر می‌کند.
+
 
 
 
