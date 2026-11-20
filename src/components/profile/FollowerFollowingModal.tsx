@@ -6,7 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "../ui/dialog";
-import type { FollowerRelation, FollowingRelation } from "@/types/follow";
+import type { FollowRelation } from "@/types/follow";
 import FollowListItem from "./FollowListItem";
 import { followRequest } from "@/api/follow";
 
@@ -16,9 +16,10 @@ interface Props {
   requesterId?: number;
   user_name: string;
   title: string;
-  listFollowed: FollowerRelation[] | FollowingRelation[];
-  listNotFollowed: FollowerRelation[] | FollowingRelation[];
+  listFollowed: FollowRelation[];
+  listNotFollowed: FollowRelation[];
   listMessage: string | null;
+  ChangeList?: (userId: number) => void;
 }
 
 function FollowerFollowingModal({
@@ -30,10 +31,12 @@ function FollowerFollowingModal({
   listFollowed,
   listNotFollowed,
   listMessage,
+  ChangeList,
 }: Props) {
   const onFollowHandler = async (userId: number) => {
     try {
-      await followRequest(userId);
+      const respose = await followRequest(userId);
+      if (respose.result.status == "ACCEPTED" && ChangeList) ChangeList(userId);
     } catch (err) {
       console.error(err);
     }

@@ -2,7 +2,7 @@ import type { User } from "@/types/profile";
 import FollowerFollowingModal from "../FollowerFollowingModal";
 import { useState } from "react";
 import { followerListRequest, followingListRequest } from "@/api/follow";
-import type { FollowerRelation, FollowingRelation } from "@/types/follow";
+import type { FollowRelation } from "@/types/follow";
 
 interface Props {
   requesterId: number;
@@ -13,12 +13,8 @@ interface Props {
 export function FollowedFollowBox({ p, postCount, requesterId }: Props) {
   const [FollowListModalIsOpen, setFollowListModalIsOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
-  const [listFollowed, setFollowedList] = useState<
-    FollowerRelation[] | FollowingRelation[]
-  >([]);
-  const [listNotFollowed, setNotFollowedList] = useState<
-    FollowerRelation[] | FollowingRelation[]
-  >([]);
+  const [listFollowed, setFollowedList] = useState<FollowRelation[]>([]);
+  const [listNotFollowed, setNotFollowedList] = useState<FollowRelation[]>([]);
   const [listMessage, setListMessage] = useState<string | null>(null);
 
   const getFollowersHandler = async () => {
@@ -66,7 +62,22 @@ export function FollowedFollowBox({ p, postCount, requesterId }: Props) {
       console.error(error);
     }
   };
+  const getUserId = (item: FollowRelation) =>
+    "follower" in item ? item.follower.id : item.following.id;
 
+  const ChangeList = (userId: number) => {
+    const itemToMove = listNotFollowed.find(
+      (item) => getUserId(item) === userId,
+    );
+
+    if (itemToMove) {
+      setNotFollowedList((previous) =>
+        previous.filter((item) => getUserId(item) !== userId),
+      );
+
+      setFollowedList((previous) => [...previous, itemToMove]);
+    }
+  };
   return (
     <>
       <FollowerFollowingModal
@@ -78,6 +89,7 @@ export function FollowedFollowBox({ p, postCount, requesterId }: Props) {
         listFollowed={listFollowed}
         listNotFollowed={listNotFollowed}
         listMessage={listMessage}
+        ChangeList={ChangeList}
       />
 
       <li>{postCount} پست</li>

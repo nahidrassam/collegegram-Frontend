@@ -1,8 +1,12 @@
-import type { FollowersResponse, FollowingsResponse } from "@/types/follow";
+import type {
+  FollowersResponse,
+  FollowingsResponse,
+  FollowResponse,
+} from "@/types/follow";
 import { handleResponse } from "./auth";
 import { authFetch } from "./authFetch";
 
-export async function followRequest(userId: number) {
+export async function followRequest(userId: number): Promise<FollowResponse> {
   const response = await authFetch(`/api/users/${userId}/follow`, {
     method: "POST",
     headers: {
