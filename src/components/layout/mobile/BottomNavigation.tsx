@@ -8,7 +8,7 @@ interface BottomNavigationProps {
 function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
   return (
     <nav
-      className="absolute bottom-3 left-1/2 -translate-x-1/2
+      className="fixed bottom-3 left-1/2 -translate-x-1/2
                 w-[90%] h-14 rounded-full
                 bg-[#F8F3ED] shadow-lg
                 flex items-center justify-around px-3"
