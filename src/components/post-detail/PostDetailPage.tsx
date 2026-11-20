@@ -1,22 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
-import {
-  Bookmark,
-  ChevronRight,
-  Heart,
-  MessageCircle,
-  MoreHorizontal,
-  Send,
-  X,
-} from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { getPostDetail } from "@/api/postDetail";
 import { getPostComments } from "@/api/comments";
+import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
 import type { CommentListData, PostDetail } from "@/types/postDetail";
 import unknownFace from "@/assets/unknown-face.jpg";
-import { CommentItem } from "./CommentItem";
 import { CommentComposer } from "./CommentComposer";
+import { CommentList } from "./CommentList";
+import { PostDetailDesktop } from "./PostDetailDesktop";
+import { PostDetailActions } from "./PostDetailActions";
 import { PostDetailMedia } from "./PostDetailMedia";
+import { PostDetailMobile } from "./PostDetailMobile";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
@@ -24,6 +20,8 @@ export function PostDetailPage() {
 
   const [post, setPost] = useState<PostDetail | null>(null);
   const [comments, setComments] = useState<CommentListData | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -98,55 +96,64 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
+  const closePost = () => navigate(-1);
+  const author = <AuthorRow post={post} avatar={avatar} />;
+  const media = <PostDetailMedia media={post.media} />;
+  const toggleSave = async () => {
+    if (isSaving) return;
+
+    const previousState = isSaved;
+    const nextState = !previousState;
+    setIsSaved(nextState);
+    setIsSaving(true);
+
+    try {
+      const result = nextState
+        ? await savePost(post.id)
+        : await unsavePost(post.id);
+      setIsSaved(result.data.isSaved);
+    } catch {
+      setIsSaved(previousState);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  const actions = (
+    <PostDetailActions
+      likeCount={post.likeCount}
+      isLiked={post.isLiked}
+      commentCount={comments.totalCount}
+      isSaved={isSaved}
+      isSaving={isSaving}
+      onToggleSave={toggleSave}
+    />
+  );
+  const commentsView = <CommentList comments={comments.comments} />;
+  const composer = <CommentComposer disabled={post.comments_disabled} />;
+  const desktopPanel = (
+    <PostDetailPanel
+      post={post}
+      comments={comments}
+      avatar={avatar}
+      actions={actions}
+    />
+  );
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55">
-      <div className="hidden h-full items-center justify-center p-8 md:flex">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="بستن"
-          className="absolute left-5 top-5 flex size-11 items-center justify-center rounded-full bg-black/50 text-white"
-        >
-          <X aria-hidden="true" />
-        </button>
-
-        <section
-          dir="ltr"
-          className="grid h-[min(82vh,900px)] w-full max-w-[1320px] grid-cols-[minmax(360px,0.8fr)_minmax(480px,1.2fr)] overflow-hidden rounded-3xl bg-white"
-        >
-          <PostDetailPanel post={post} comments={comments} avatar={avatar} />
-          <PostDetailMedia media={post.media} />
-        </section>
-      </div>
-
-      <div className="flex h-dvh flex-col bg-white md:hidden" dir="rtl">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#EBE2DA] px-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            aria-label="بازگشت"
-            className="flex size-9 items-center justify-center"
-          >
-            <ChevronRight aria-hidden="true" />
-          </button>
-          <span className="font-bold">پست</span>
-        </header>
-
-        <AuthorRow post={post} avatar={avatar} />
-
-        <div className="h-[min(52dvh,520px)] shrink-0">
-          <PostDetailMedia media={post.media} />
-        </div>
-
-        <ActionRow post={post} />
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          <CommentList comments={comments.comments} />
-        </div>
-
-        <CommentComposer disabled={post.comments_disabled} />
-      </div>
+      <PostDetailDesktop
+        panel={desktopPanel}
+        media={media}
+        onClose={closePost}
+      />
+      <PostDetailMobile
+        author={author}
+        media={media}
+        actions={actions}
+        comments={commentsView}
+        composer={composer}
+        onBack={closePost}
+      />
     </div>
   );
 }
@@ -155,10 +162,12 @@ function PostDetailPanel({
   post,
   comments,
   avatar,
+  actions,
 }: {
   post: PostDetail;
   comments: CommentListData;
   avatar: string;
+  actions: ReactNode;
 }) {
   return (
     <div
@@ -182,7 +191,7 @@ function PostDetailPanel({
         <CommentList comments={comments.comments} />
       </div>
 
-      <ActionRow post={post} />
+      {actions}
       <CommentComposer disabled={post.comments_disabled} />
     </div>
   );
@@ -216,63 +225,6 @@ function AuthorRow({
       <button type="button" aria-label="گزینه‌های بیشتر">
         <MoreHorizontal aria-hidden="true" />
       </button>
-    </div>
-  );
-}
-
-function ActionRow({ post }: { post: PostDetail }) {
-  return (
-    <div
-      className="flex h-[58px] shrink-0 items-center gap-4 border-y border-[#EBE2DA] px-4"
-      dir="rtl"
-    >
-      <button type="button" aria-label="لایک">
-        <Heart aria-hidden="true" />
-        <span className="ms-1 text-xs">{post.likeCount}</span>
-      </button>
-      <button type="button" aria-label="دیدگاه">
-        <MessageCircle aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        aria-label="ارسال پست"
-        disabled
-        title="فعلاً در دسترس نیست"
-      >
-        <Send aria-hidden="true" />
-      </button>
-      <button type="button" aria-label="ذخیره" className="ms-auto">
-        <Bookmark aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
-function CommentList({
-  comments,
-}: {
-  comments: CommentListData["comments"];
-}) {
-  if (comments.length === 0) {
-    return (
-      <div className="flex h-full min-h-48 flex-col items-center justify-center text-center">
-        <MessageCircle
-          className="mb-4 size-9 text-[#70655E]"
-          aria-hidden="true"
-        />
-        <p className="font-bold">هنوز دیدگاهی نیست</p>
-        <p className="mt-2 text-sm text-[#78716C]">
-          اولین نفری باش که نظر می‌دهد.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-5" dir="rtl">
-      {comments.map((comment) => (
-        <CommentItem key={comment.id} comment={comment} />
-      ))}
     </div>
   );
 }
