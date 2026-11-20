@@ -10,6 +10,7 @@ import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { HomeFeed } from "./components/feed/HomeFeed";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPasswordForm />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<UserActivityLayout />}>
+            <Route path="/home" element={<HomeFeed />} />
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
           </Route>

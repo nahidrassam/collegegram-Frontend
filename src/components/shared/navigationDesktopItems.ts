@@ -9,7 +9,7 @@ import {
 
 export const navigationDesktopItems = [
   {
-    path: "", // صفحه خانه هنوز ساخته نشده؛ با کلیک جایی نمی‌رود
+    path: "/home",
     title: "خانه",
     icon: House,
   },

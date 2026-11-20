@@ -2,7 +2,7 @@ import { House, Compass, Bell, Plus, User } from "lucide-react";
 
 export const navigationItems = [
   {
-    path: "", // صفحه خانه هنوز ساخته نشده؛ با کلیک جایی نمی‌رود
+    path: "/home",
     icon: House,
   },
   {
