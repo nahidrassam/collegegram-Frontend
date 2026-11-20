@@ -5,7 +5,7 @@ import BottomNavigation from "@/components/layout/mobile/BottomNavigation";
 
 export default function Desktop({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
-  
+
   if (isMobile) {
     return <BottomNavigation></BottomNavigation>;
   }

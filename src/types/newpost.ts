@@ -47,13 +47,10 @@ export interface SizeStepProps {
   setSlideEdits: Dispatch<SetStateAction<Record<number, SlideEdit>>>;
 }
 
-
 export interface MediaStepProps {
   selectedImages: File[];
   setSelectedImages: Dispatch<SetStateAction<File[]>>;
 }
-
-
 
 export interface DescriptionStepProps {
   editedImages: EditedImage[];
