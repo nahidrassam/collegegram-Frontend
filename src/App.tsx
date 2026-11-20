@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -19,6 +20,9 @@ import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
+import ExplorePage from "@/components/explore/ExplorePage";
+import HashtagPage from "@/components/explore/HashtagPage";
+import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -44,23 +48,32 @@ function App() {
           path="/story-viewer-preview"
           element={<StoryViewerPreview />}
         />
-        <Route path="*" element={<Navigate to="/signup" replace />} />
 
-          <Route element={<AuthLayout />}>
-            <Route path="/signup" element={<SignupForm />} />
-            <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
-            <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
-            <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
+        <Route element={<AuthLayout />}>
+          <Route path="/signup" element={<SignupForm />} />
+          <Route path="/LoginWithOTP" element={<LoginWithOTP />} />
+          <Route path="/LoginWithEmailOTP" element={<LoginWithEmailOTP />} />
+          <Route path="/loginWithPass" element={<LoginWithPasswordForm />} />
+        </Route>
+
+        <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
+        <Route path="/reset-password" element={<ResetPasswordForm />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<UserActivityLayout />}>
+            <Route path="/profile" element={<UserPage />} />
+            <Route path="/profile/:username" element={<ViewOtherProfile />} />
+            <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/notification" element={<NotificationsPage />} />
+            <Route
+              path="/explore/hashtags/:hashtagId"
+              element={<HashtagPage />}
+            />
+            <Route path="/posts/:postId" element={<TemporaryPostPage />} />
           </Route>
-          <Route path="/reset/request" element={<ResetPasswordRequestForm />} />
-          <Route path="/reset-password" element={<ResetPasswordForm />} />
-          <Route element={<ProtectedRoute />}>
-            <Route element={<UserActivityLayout />}>
-              <Route path="/profile" element={<UserPage />} />
-              <Route path="/profile/:username" element={<ViewOtherProfile />} />
-              <Route path="/notification" element={<NotificationsPage />} />
-            </Route>
-          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
     </BrowserRouter>
   );
