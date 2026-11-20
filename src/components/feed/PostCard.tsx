@@ -1,0 +1,129 @@
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
+import { Link } from "react-router";
+import { cn } from "@/lib/utils";
+import {
+  formatCount,
+  formatRelativeTime,
+  postDisplayName,
+  resolveProfilePic,
+} from "@/lib/feed";
+import type { HomeFeedPost } from "@/types/homefeed";
+import { PostMediaCarousel } from "./PostMediaCarousel";
+import unknownFace from "@/assets/unknown-face.jpg";
+
+interface PostCardProps {
+  post: HomeFeedPost;
+  onToggleLike: (postId: number) => void;
+}
+
+export function PostCard({ post, onToggleLike }: PostCardProps) {
+  const avatar = resolveProfilePic(post.user.profile) || unknownFace;
+  const displayName = postDisplayName(post);
+  const username = post.user.user_name;
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-[#EBE2DA] bg-white">
+      <header className="flex items-center gap-3 px-4 py-3">
+        <Link to={`/profile/${username}`} className="shrink-0">
+          <img
+            src={avatar}
+            alt={displayName}
+            className="size-9 rounded-full object-cover"
+          />
+        </Link>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Link
+            to={`/profile/${username}`}
+            className="truncate text-[14px] font-bold text-[#1F1A17] hover:underline"
+          >
+            {displayName}
+          </Link>
+          <span className="text-[11px] text-[#78716C]">
+            {formatRelativeTime(post.created_at)}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          aria-label="گزینه‌های بیشتر"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#70655E] transition hover:bg-[#F6F2EE]"
+        >
+          <MoreHorizontal className="size-5" />
+        </button>
+      </header>
+
+      <PostMediaCarousel media={post.media} />
+
+      <div className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => onToggleLike(post.id)}
+            aria-label={post.isLiked ? "حذف لایک" : "لایک"}
+            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+          >
+            <Heart
+              className={cn(
+                "size-6 transition-colors",
+                post.isLiked
+                  ? "fill-[#D43A0C] text-[#D43A0C]"
+                  : "text-[#1F1A17]",
+              )}
+            />
+          </button>
+
+          <button
+            type="button"
+            aria-label="دیدگاه"
+            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+          >
+            <MessageCircle className="size-6 text-[#1F1A17]" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="اشتراک‌گذاری"
+            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+          >
+            <Send className="size-6 text-[#1F1A17]" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="ذخیره"
+            className="ms-auto flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+          >
+            <Bookmark className="size-6 text-[#1F1A17]" />
+          </button>
+        </div>
+
+        {post.likeCount > 0 && (
+          <p className="text-[14px] font-bold text-[#1F1A17]">
+            {formatCount(post.likeCount)} پسند
+          </p>
+        )}
+
+        {post.caption && (
+          <p className="text-[14px] leading-6 text-[#1F1A17]">
+            <Link
+              to={`/profile/${username}`}
+              className="font-bold hover:underline"
+            >
+              {displayName}
+            </Link>{" "}
+            {post.caption}
+          </p>
+        )}
+
+        {post.hashtags.length > 0 && (
+          <p className="flex flex-wrap gap-x-2 text-[14px] font-medium text-[#B94418]">
+            {post.hashtags.map((h) => (
+              <span key={h.hashtag.id}>#{h.hashtag.name}</span>
+            ))}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}

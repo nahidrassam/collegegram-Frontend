@@ -18,6 +18,7 @@ import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import StoryCreationModal from "@/components/stories/StoryCreationModal";
 import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { HomeFeed } from "./components/feed/HomeFeed";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<UserActivityLayout />}>
+            <Route path="/home" element={<HomeFeed />} />
             <Route path="/profile" element={<UserPage />} />
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
           </Route>

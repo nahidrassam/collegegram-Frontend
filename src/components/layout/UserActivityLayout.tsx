@@ -25,7 +25,7 @@ export function UserActivityLayout() {
         }
 
         return (
-          <SidebarProvider className="h-svh justify-center gap-10 bg-white">
+          <SidebarProvider className="justify-center gap-10 bg-white">
             <AppSidebar onCreatePost={openModal} />
             <main className="flex flex-col py-5 min-w-0 max-w-[698px] flex-1 min-h-0">
               <Outlet context={{ openModal, postsVersion }} />
