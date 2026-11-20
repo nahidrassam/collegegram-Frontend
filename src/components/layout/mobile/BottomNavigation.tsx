@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router";
 import { navigationItems } from "./navigationItems";
 
@@ -55,9 +54,7 @@ function BottomNavigation({ onCreatePost }: BottomNavigationProps) {
                 <Icon
                   size={23}
                   strokeWidth={2}
-                  className={
-                    isActive ? "text-[#B94418]" : "text-gray-600"
-                  }
+                  className={isActive ? "text-[#B94418]" : "text-gray-600"}
                 />
               </div>
             )}

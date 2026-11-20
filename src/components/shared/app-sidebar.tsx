@@ -86,7 +86,7 @@ export function AppSidebar({ onCreatePost }: AppSidebarProps) {
     navigate(LOGIN_PATH, { replace: true });
   };
   return (
-    <div className="mt-4 mr-4 flex h-[min(730px,calc(100vh-32px))] w-[244px] shrink-0 flex-col gap-1 overflow-hidden rounded-[32px] border p-3 bg-[#FFFFFF94]">
+    <div className="sticky top-4 mt-4 mr-4 flex h-[min(730px,calc(100vh-32px))] w-[244px] shrink-0 flex-col gap-1 self-start overflow-hidden rounded-[32px] border p-3 bg-[#FFFFFF94]">
       {" "}
       <Sidebar collapsible="none" className="h-full w-full bg-transparent">
         <SidebarHeader className="w-[218px] h-[52px] px-4 py-3 gap-[10px] opacity-100">

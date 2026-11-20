@@ -10,7 +10,11 @@ import {
 
 export const navigationDesktopItems = [
   {
+<<<<<<< HEAD
+    path: "/home",
+=======
     path: "/",
+>>>>>>> origin/main
     title: "خانه",
     icon: House,
   },
