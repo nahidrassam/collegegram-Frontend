@@ -260,13 +260,18 @@ export default function ExplorePage() {
           <div className="explore-state-icon">
             <Image />
           </div>
-          <p>{error}</p>
+          <h2 className="text-lg font-bold">
+            کاوش بارگذاری نشد
+          </h2>
+          <p className="text-sm font-normal">
+            یک بار دیگر تلاش کن.
+          </p>
           <button
             type="button"
             onClick={() => setRetryCount((count) => count + 1)}
             className="explore-retry-button"
           >
-            تلاش دوباره
+            ادامه
           </button>
         </div>
       )}
@@ -277,9 +282,7 @@ export default function ExplorePage() {
             <Image />
           </div>
           <h2>محتوایی برای نمایش وجود ندارد</h2>
-          <p>
-            در حال حاضر چیزی برای کاوش پیدا نکردیم.
-          </p>
+          <p>در حال حاضر چیزی برای کاوش پیدا نکردیم.</p>
           {(search || filter !== "all") && (
             <button type="button" onClick={clearSearch}>
               پاک کردن جست‌وجو
@@ -373,9 +376,9 @@ export default function ExplorePage() {
 
       {error && data && (
         <div className="explore-load-more-error">
-          <p>{error}</p>
+          <p>بارگذاری نتایج بیشتر انجام نشد.</p>
           <button type="button" onClick={handleLoadMore}>
-            تلاش دوباره
+            ادامه
           </button>
         </div>
       )}

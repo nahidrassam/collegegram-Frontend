@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { Image } from "lucide-react";
 import { getHashtagPosts } from "@/api/explore";
 import type { ExplorePost } from "@/types/explore";
 
@@ -19,15 +20,11 @@ function HashtagPage() {
 
   const observerRef = useRef<HTMLDivElement | null>(null);
   const isLoadingMoreRef = useRef(false);
+  const requestIdRef = useRef(0);
 
   const loadHashtagPosts = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     const id = Number(hashtagId);
-
-    if (!Number.isInteger(id) || id <= 0) {
-      setError("هشتگ موردنظر معتبر نیست.");
-      setLoading(false);
-      return;
-    }
 
     setLoading(true);
     setError("");
@@ -35,23 +32,40 @@ function HashtagPage() {
     setHashtagName("");
     setNextCursor(null);
     setHasMore(false);
+    isLoadingMoreRef.current = false;
+    setLoadingMore(false);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      setError("هشتگ موردنظر معتبر نیست.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const response = await getHashtagPosts(id);
+
+      if (requestId !== requestIdRef.current) return;
 
       setHashtagName(response.data.hashtag.name);
       setPosts(response.data.posts);
       setNextCursor(response.data.pagination.nextCursor);
       setHasMore(response.data.pagination.hasMore);
     } catch {
+      if (requestId !== requestIdRef.current) return;
       setError("دریافت پست‌های این هشتگ با خطا مواجه شد.");
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [hashtagId]);
 
   useEffect(() => {
     loadHashtagPosts();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [loadHashtagPosts, retryCount]);
 
   const loadMorePosts = useCallback(async () => {
@@ -68,11 +82,16 @@ function HashtagPage() {
       return;
     }
 
+    const requestId = requestIdRef.current;
+
     isLoadingMoreRef.current = true;
     setLoadingMore(true);
+    setError("");
 
     try {
       const response = await getHashtagPosts(id, 9, nextCursor);
+
+      if (requestId !== requestIdRef.current) return;
 
       setPosts((previousPosts) => {
         const existingIds = new Set(previousPosts.map((post) => post.id));
@@ -86,10 +105,13 @@ function HashtagPage() {
       setNextCursor(response.data.pagination.nextCursor);
       setHasMore(response.data.pagination.hasMore);
     } catch {
+      if (requestId !== requestIdRef.current) return;
       setError("بارگذاری پست‌های بیشتر با خطا مواجه شد.");
     } finally {
-      isLoadingMoreRef.current = false;
-      setLoadingMore(false);
+      if (requestId === requestIdRef.current) {
+        isLoadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
     }
   }, [hashtagId, hasMore, nextCursor, loading]);
 
@@ -117,6 +139,11 @@ function HashtagPage() {
     return () => observer.disconnect();
   }, [hasMore, loading, loadingMore, error, loadMorePosts]);
 
+  const retryLoadMore = () => {
+    setError("");
+    loadMorePosts();
+  };
+
   return (
     <section className="hashtag-page">
       <header className="hashtag-page-header">
@@ -132,26 +159,41 @@ function HashtagPage() {
         <h1>{hashtagName ? `#${hashtagName}` : "هشتگ"}</h1>
       </header>
 
-      {loading ? (
-        <div className="hashtag-grid">
+      {loading && (
+        <div className="hashtag-grid" aria-label="در حال بارگذاری">
           {Array.from({ length: 9 }).map((_, index) => (
             <div className="hashtag-skeleton" key={index} />
           ))}
         </div>
-      ) : error && posts.length === 0 ? (
+      )}
+
+      {!loading && error && posts.length === 0 && (
         <div className="hashtag-error">
+          <div className="hashtag-state-icon">
+            <Image />
+          </div>
           <p>{error}</p>
           <button
             type="button"
             className="hashtag-retry-button"
             onClick={() => setRetryCount((count) => count + 1)}
           >
-            تلاش مجدد
+            تلاش دوباره
           </button>
         </div>
-      ) : posts.length === 0 ? (
-        <p className="hashtag-empty">هنوز پستی برای این هشتگ وجود ندارد.</p>
-      ) : (
+      )}
+
+      {!loading && !error && posts.length === 0 && (
+        <div className="hashtag-empty">
+          <div className="hashtag-state-icon">
+            <Image />
+          </div>
+          <h2>محتوایی برای نمایش وجود ندارد</h2>
+          <p>هنوز پستی برای این هشتگ پیدا نکردیم.</p>
+        </div>
+      )}
+
+      {!loading && posts.length > 0 && (
         <>
           <div className="hashtag-grid">
             {posts.map((post) => {
@@ -179,7 +221,10 @@ function HashtagPage() {
                   )}
 
                   {post.media.length > 1 && (
-                    <span className="hashtag-post-indicator" aria-label="چند تصویر">
+                    <span
+                      className="hashtag-post-indicator"
+                      aria-label="چند تصویر"
+                    >
                       ▧
                     </span>
                   )}
@@ -189,14 +234,14 @@ function HashtagPage() {
           </div>
 
           {error && (
-            <div className="hashtag-error">
+            <div className="hashtag-load-more-error">
               <p>{error}</p>
               <button
                 type="button"
                 className="hashtag-retry-button"
-                onClick={loadMorePosts}
+                onClick={retryLoadMore}
               >
-                تلاش مجدد
+                تلاش دوباره
               </button>
             </div>
           )}
@@ -204,12 +249,15 @@ function HashtagPage() {
           {hasMore && (
             <div ref={observerRef} className="hashtag-observer">
               {loadingMore && (
-                <span className="hashtag-spinner" aria-label="در حال بارگذاری" />
+                <span
+                  className="hashtag-spinner"
+                  aria-label="در حال بارگذاری"
+                />
               )}
             </div>
           )}
 
-          {!hasMore && (
+          {!hasMore && !error && (
             <p className="hashtag-end-message">
               همه پست‌های این هشتگ نمایش داده شدند.
             </p>

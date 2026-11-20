@@ -762,6 +762,7 @@
 
 /* Explor */
 
+
 @layer components {
   .explore-page {
     @apply mx-auto w-full max-w-[556px] pb-10;
@@ -984,9 +985,7 @@
     }
 
     .explore-filters {
-      @apply mb-3;
-      margin-right: 4px;
-      margin-left: auto;
+      display: none;
     }
 
     .explore-filter {
@@ -1036,7 +1035,6 @@
     }
   }
 }
-
 
 @layer components {
   .hashtag-page {
@@ -1094,20 +1092,60 @@
     background-color: #f8f3ef;
   }
 
+  .hashtag-state-icon {
+    @apply flex h-11 w-11 items-center justify-center rounded-full;
+    background-color: #fbe4db;
+    color: #bc4318;
+  }
+
+  .hashtag-state-icon svg {
+    @apply h-5 w-5;
+  }
+
   .hashtag-empty {
-    @apply py-16 text-center text-sm;
+    @apply flex flex-col items-center gap-3 text-center;
+    padding-top: 76px;
+    color: #29231f;
+  }
+
+  .hashtag-empty h2 {
+    @apply text-sm font-bold;
+  }
+
+  .hashtag-empty p {
+    @apply text-xs;
     color: #70655e;
   }
 
   .hashtag-error {
-    @apply flex flex-col items-center gap-3 py-12 text-center text-sm;
+    @apply flex flex-col items-center gap-3 text-center text-sm;
+    padding-top: 60px;
     color: #70655e;
   }
 
   .hashtag-retry-button {
-    @apply rounded-full px-5 py-2 text-xs font-semibold;
+    @apply rounded-full px-5 py-2 text-xs font-semibold transition-opacity;
     background-color: #bc4318;
     color: #ffffff;
+  }
+
+  .hashtag-retry-button:hover {
+    opacity: 0.85;
+  }
+
+  .hashtag-load-more-error {
+    @apply flex flex-col items-center gap-3 py-5 text-center text-xs;
+    color: #70655e;
+  }
+
+  .hashtag-load-more-error button {
+    @apply rounded-full px-5 py-2 text-xs font-semibold transition-opacity;
+    background-color: #bc4318;
+    color: #ffffff;
+  }
+
+  .hashtag-load-more-error button:hover {
+    opacity: 0.85;
   }
 
   .hashtag-observer {
@@ -1149,6 +1187,14 @@
 
     .hashtag-skeleton {
       border-radius: 2px;
+    }
+
+    .hashtag-empty {
+      padding-top: 45px;
+    }
+
+    .hashtag-error {
+      padding-top: 40px;
     }
 
     .hashtag-end-message {
