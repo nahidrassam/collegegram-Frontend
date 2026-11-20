@@ -48,7 +48,7 @@ export default function FollowListItem({
       {requesterId !== id && (
         <button
           onClick={() => {
-            if (id) onFollowHandler?.(id);
+            if (id && user_name) onFollowHandler?.(id);
           }}
           className={ButtonStyle}
         >

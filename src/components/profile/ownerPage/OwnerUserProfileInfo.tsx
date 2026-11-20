@@ -6,7 +6,7 @@ import { readProfile } from "@/lib/utils";
 import { myFollowerListRequest, myFollowingListRequest } from "@/api/follow";
 import { useState } from "react";
 import FollowerFollowingModal from "../FollowerFollowingModal";
-import type { FollowerRelation, FollowingRelation } from "@/types/follow";
+import type { FollowRelation } from "@/types/follow";
 
 interface Props {
   profile: UserProfileInfo;
@@ -26,12 +26,8 @@ export function OwnerUserProfielInfo({ profile }: Props) {
 
   const [FollowListModalIsOpen, setFollowListModalIsOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
-  const [listFollowed, setFollowedList] = useState<
-    FollowerRelation[] | FollowingRelation[]
-  >([]);
-  const [listNotFollowed, setNotFollowedList] = useState<
-    FollowerRelation[] | FollowingRelation[]
-  >([]);
+  const [listFollowed, setFollowedList] = useState<FollowRelation[]>([]);
+  const [listNotFollowed, setNotFollowedList] = useState<FollowRelation[]>([]);
   const [listMessage, setListMessage] = useState<string | null>(null);
 
   const getFollowersHandler = async () => {
@@ -73,6 +69,22 @@ export function OwnerUserProfielInfo({ profile }: Props) {
     }
   };
 
+  const getUserId = (item: FollowRelation) =>
+    "follower" in item ? item.follower.id : item.following.id;
+
+  const ChangeList = (userId: number) => {
+    const itemToMove = listNotFollowed.find(
+      (item) => getUserId(item) === userId,
+    );
+
+    if (itemToMove) {
+      setNotFollowedList((previous) =>
+        previous.filter((item) => getUserId(item) !== userId),
+      );
+
+      setFollowedList((previous) => [...previous, itemToMove]);
+    }
+  };
   if (isMobile) {
     return (
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
@@ -90,6 +102,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             listFollowed={listFollowed}
             listNotFollowed={listNotFollowed}
             listMessage={listMessage}
+            ChangeList={ChangeList}
           />
           <ul className="profilInfo w-[60%]">
             <li>{postCount} پست</li>
@@ -169,6 +182,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             listFollowed={listFollowed}
             listNotFollowed={listNotFollowed}
             listMessage={listMessage}
+            ChangeList={ChangeList}
           />
           <ul className="profilInfo">
             <li>{postCount} پست</li>

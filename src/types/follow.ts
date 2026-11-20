@@ -43,3 +43,14 @@ export interface FollowingsResponse {
   message: string;
   followings: FollowingGroups | string;
 }
+
+export interface FollowResponse {
+  success: boolean;
+  message: string;
+  result: {
+    user_name: string;
+    is_private: boolean;
+    status: string;
+  };
+}
+export type FollowRelation = FollowerRelation | FollowingRelation;
