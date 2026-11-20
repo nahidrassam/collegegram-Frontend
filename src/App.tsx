@@ -23,7 +23,7 @@ import { HomeFeed } from "./components/feed/HomeFeed";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
 import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
-import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
+import { PostDetailPage } from "@/components/post-detail/PostDetailPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -71,7 +71,7 @@ function App() {
               path="/explore/hashtags/:hashtagId"
               element={<HashtagPage />}
             />
-            <Route path="/posts/:postId" element={<TemporaryPostPage />} />
+            <Route path="/posts/:postId" element={<PostDetailPage />} />
           </Route>
         </Route>
 
