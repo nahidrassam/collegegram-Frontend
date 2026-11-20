@@ -15,18 +15,22 @@ import FollowManagementModal from "../FollowManagementModal";
 import { useState } from "react";
 
 interface Props {
+  requesterId: number;
   p: User;
   postCount: number;
   mode: ProfileViewMode;
   followUser: (user: User) => void;
   unfollowUser: (user: User) => void;
+  onProfileRefresh: () => Promise<void>;
 }
 export function UserProfielInfo({
+  requesterId,
   p,
   postCount,
   mode,
   followUser,
   unfollowUser,
+  onProfileRefresh,
 }: Props) {
   const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
 
@@ -58,7 +62,13 @@ export function UserProfielInfo({
         return <OwnerFollowBox p={p} postCount={postCount} />;
       case "public":
       case "following":
-        return <FollowedFollowBox p={p} postCount={postCount} />;
+        return (
+          <FollowedFollowBox
+            p={p}
+            postCount={postCount}
+            requesterId={requesterId}
+          />
+        );
       case "locked":
       case "requested":
       case "blocked":
@@ -105,6 +115,7 @@ export function UserProfielInfo({
           onOpenChange={setFollowManagementIsOpen}
           user={p}
           isCloseFriend={p.closeFriendStatus}
+          onProfileRefresh={onProfileRefresh}
         />
         {renderProfileButtons()}
       </section>
@@ -150,6 +161,7 @@ export function UserProfielInfo({
         onOpenChange={setFollowManagementIsOpen}
         user={p}
         isCloseFriend={p.closeFriendStatus}
+        onProfileRefresh={onProfileRefresh}
       />
     </section>
   );

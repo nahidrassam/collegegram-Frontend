@@ -28,7 +28,7 @@ function LoginWithOTP() {
     "idle" | "loading" | "success" | "error"
   >("idle");
 
-  const [verifyError, setVerifyError] = useState("");
+  const [, setVerifyError] = useState("");
   // const [otpError, setOtpError] = useState("");
   const [code, setCode] = useState("");
 

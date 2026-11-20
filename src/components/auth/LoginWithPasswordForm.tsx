@@ -2,7 +2,7 @@ import AuthHeader from "@/components/shared/AuthHeader";
 import PasswordInput, {
   isPasswordValid as checkPasswordValidity,
 } from "@/components/shared/PasswordInput";
-import { AtSign } from "lucide-react";
+
 import { useState } from "react";
 import IdentifierInput from "../shared/IdentifierInput";
 import ButtonComponent from "../shared/ButtonComponent";
@@ -16,9 +16,9 @@ function LoginWithPasswordForm() {
 
   const [password, setPassword] = useState<string>("");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
-  const [hasPasswordTyped, setHasPasswordTyped] = useState(false);
+  const [, setHasPasswordTyped] = useState(false);
 
-  const [errorMessage, setErrorMessage] = useState("");
+  const [, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();

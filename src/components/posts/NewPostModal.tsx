@@ -90,20 +90,16 @@ function NewPostModal({ isOpen, onClose, onPostCreated }: NewPostModalProps) {
           selectedImages.map(async (image, index) => {
             const edit = slideEdits[index] ?? defaultSlideEdit;
 
-            if (!edit.croppedAreaPixels) {
-              throw new Error(
-                `ناحیهٔ برش اسلاید ${index + 1} هنوز آماده نیست. لطفاً اسلاید را یک بار باز کن و دوباره ادامه بده.`,
-              );
-            }
-
-            const croppedFile = await getCroppedImage(
-              image,
-              edit.croppedAreaPixels,
-              edit.rotation,
-            );
+            const file = edit.croppedAreaPixels
+              ? await getCroppedImage(
+                  image,
+                  edit.croppedAreaPixels,
+                  edit.rotation,
+                )
+              : image;
 
             return {
-              file: croppedFile,
+              file,
               zoom: edit.zoom,
               positionX: edit.crop.x,
               positionY: edit.crop.y,

@@ -3,6 +3,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { DialogTrigger } from "@/components/ui/dialog";
 import type { UserProfileInfo } from "@/types/profile";
 import { readProfile } from "@/lib/utils";
+import { myFollowerListRequest, myFollowingListRequest } from "@/api/follow";
+import { useState } from "react";
+import FollowerFollowingModal from "../FollowerFollowingModal";
+import type { FollowRelation } from "@/types/follow";
 
 interface Props {
   profile: UserProfileInfo;
@@ -19,6 +23,68 @@ export function OwnerUserProfielInfo({ profile }: Props) {
     followingsCont,
     postCount,
   } = readProfile(profile);
+
+  const [FollowListModalIsOpen, setFollowListModalIsOpen] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+  const [listFollowed, setFollowedList] = useState<FollowRelation[]>([]);
+  const [listNotFollowed, setNotFollowedList] = useState<FollowRelation[]>([]);
+  const [listMessage, setListMessage] = useState<string | null>(null);
+
+  const getFollowersHandler = async () => {
+    try {
+      const result = await myFollowerListRequest();
+
+      if (typeof result.followers === "string") {
+        setFollowedList([]);
+        setNotFollowedList([]);
+        setListMessage("این حساب خصوصی است و فهرست آن قابل مشاهده نیست.");
+        return;
+      }
+      setListMessage(null);
+      setFollowedList(result.followers.followersWhichFollowByRequestedUser);
+      setNotFollowedList(
+        result.followers.followersWhichNotFollowByRequestedUser,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const getFollowingsHandler = async () => {
+    try {
+      const result = await myFollowingListRequest();
+      if (typeof result.followings === "string") {
+        setFollowedList([]);
+        setNotFollowedList([]);
+        setListMessage("این حساب خصوصی است و فهرست آن قابل مشاهده نیست.");
+
+        return;
+      }
+      setListMessage(null);
+      setFollowedList(result.followings.followingsWhichFollowByRequestedUser);
+      setNotFollowedList(
+        result.followings.followingsWhichNotFollowByRequestedUser,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const getUserId = (item: FollowRelation) =>
+    "follower" in item ? item.follower.id : item.following.id;
+
+  const ChangeList = (userId: number) => {
+    const itemToMove = listNotFollowed.find(
+      (item) => getUserId(item) === userId,
+    );
+
+    if (itemToMove) {
+      setNotFollowedList((previous) =>
+        previous.filter((item) => getUserId(item) !== userId),
+      );
+
+      setFollowedList((previous) => [...previous, itemToMove]);
+    }
+  };
   if (isMobile) {
     return (
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
@@ -28,10 +94,37 @@ export function OwnerUserProfielInfo({ profile }: Props) {
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
+          <FollowerFollowingModal
+            open={FollowListModalIsOpen}
+            onOpenChange={setFollowListModalIsOpen}
+            user_name={userName}
+            title={modalTitle}
+            listFollowed={listFollowed}
+            listNotFollowed={listNotFollowed}
+            listMessage={listMessage}
+            ChangeList={ChangeList}
+          />
           <ul className="profilInfo w-[60%]">
             <li>{postCount} پست</li>
-            <li>{followersCount} دنبال کننده</li>
-            <li>{followingsCont} دنبال شده</li>
+            <li
+              onClick={() => {
+                console.log("here ");
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال ‌کننده‌ها");
+                getFollowersHandler();
+              }}
+            >
+              {followersCount} دنبال کننده
+            </li>
+            <li
+              onClick={() => {
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال شده‌ها");
+                getFollowingsHandler();
+              }}
+            >
+              {followingsCont} دنبال شده
+            </li>
           </ul>
         </div>
 
@@ -81,10 +174,37 @@ export function OwnerUserProfielInfo({ profile }: Props) {
           <h1 className="text-[20px] font-bold">
             {displayName ? displayName : userName}
           </h1>
+          <FollowerFollowingModal
+            open={FollowListModalIsOpen}
+            onOpenChange={setFollowListModalIsOpen}
+            user_name={userName}
+            title={modalTitle}
+            listFollowed={listFollowed}
+            listNotFollowed={listNotFollowed}
+            listMessage={listMessage}
+            ChangeList={ChangeList}
+          />
           <ul className="profilInfo">
             <li>{postCount} پست</li>
-            <li>{followersCount} دنبال کننده</li>
-            <li>{followingsCont} دنبال شده</li>
+            <li
+              onClick={() => {
+                console.log("here ");
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال ‌کننده‌ها");
+                getFollowersHandler();
+              }}
+            >
+              {followersCount} دنبال کننده
+            </li>
+            <li
+              onClick={() => {
+                setFollowListModalIsOpen(true);
+                setModalTitle("دنبال شده‌ها");
+                getFollowingsHandler();
+              }}
+            >
+              {followingsCont} دنبال شده
+            </li>
           </ul>
           <p className="text-[14px] text-[#57534E]">
             {bio ? bio : "هنوز بیویی ننوشته ای"}
