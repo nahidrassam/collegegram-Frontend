@@ -1,37 +1,16 @@
 import { handleResponse } from "./auth";
 import { authFetch } from "./authFetch";
+import type {
+  StoryActionResponse,
+  StoryFeedResponse,
+  StoryItem,
+} from "@/types/story";
+export type { StoryFeedGroup } from "@/types/story";
 
-export type StoryType = "IMAGE" | "VIDEO" | "TEXT";
-
-export interface StoryItem {
-  id: number;
-  type: StoryType;
-  mediaUrl: string | null;
-  text: string | null;
-  isCloseFriends: boolean;
-  createdAt: string;
-  expiresAt: string;
-  viewersCount: number;
-  isViewed: boolean;
-}
-
-export interface StoryAuthor {
-  id: number;
-  user_name: string;
-  display_name: string | null;
-  profile_pic: string | null;
-}
-
-export interface StoryFeedGroup {
-  author: StoryAuthor;
-  isOwnStory: boolean;
-  stories: StoryItem[];
-}
-
-interface ApiEnvelope<T> {
+interface StoryItemResponse {
   success: boolean;
   message: string;
-  data: T;
+  data: StoryItem;
 }
 
 export async function createStory(data: {
@@ -50,19 +29,31 @@ export async function createStory(data: {
     body: formData,
   });
 
-  const result = await handleResponse<ApiEnvelope<StoryItem>>(response);
+  const result = await handleResponse<StoryItemResponse>(response);
   return result.data;
 }
 
-export async function getStoryFeed(): Promise<StoryFeedGroup[]> {
-  const response = await authFetch("/api/stories/feed");
-  const result = await handleResponse<ApiEnvelope<StoryFeedGroup[]>>(response);
+export async function getStoryFeed(): Promise<StoryFeedResponse["data"]> {
+  const response = await authFetch("/api/stories/feed", { method: "GET" });
+  const result = await handleResponse<StoryFeedResponse>(response);
   return result.data;
 }
 
-export async function recordStoryView(storyId: number): Promise<void> {
+export async function recordStoryView(
+  storyId: number,
+): Promise<StoryActionResponse> {
   const response = await authFetch(`/api/stories/${storyId}/view`, {
     method: "POST",
   });
-  await handleResponse<{ success: boolean; message: string }>(response);
+  return handleResponse<StoryActionResponse>(response);
+}
+
+/**
+ * رسانه و پروفایل در دیتابیس گاهی با «/» اول و گاهی بدون آن ذخیره می‌شوند
+ * (مثل uploads/profiles/… یا /uploads/stories/…). این تابع هر دو حالت را
+ * به یک URL قابل استفاده تبدیل می‌کند.
+ */
+export function storyUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  return url.startsWith("/") ? url : `/${url}`;
 }

@@ -7,6 +7,7 @@ import type { HomeFeedPost } from "@/types/homefeed";
 import type { NewPostOutletContext } from "@/types/newpost";
 import { PostCard } from "./PostCard";
 import { FeedSkeleton } from "./FeedSkeleton";
+import { StoriesBar } from "@/components/stories/StoriesBar";
 
 export function HomeFeed() {
   const { postsVersion } = useOutletContext<NewPostOutletContext>();
@@ -134,63 +135,62 @@ export function HomeFeed() {
     [posts],
   );
 
-  if (initialLoading) {
-    return (
-      <div className="px-4 md:px-0">
-        <FeedSkeleton count={3} />
-      </div>
-    );
-  }
-
-  if (error && posts.length === 0) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-        <Compass className="size-10 text-[#78716C]" />
-        <p className="text-[15px] font-bold text-[#1F1A17]">خطا در دریافت خوراک</p>
-        <p className="text-[13px] text-[#78716C]">{error}</p>
-        <button
-          type="button"
-          onClick={() => setReloadKey((k) => k + 1)}
-          className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#B94418] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#A53A12]"
-        >
-          <RefreshCw className="size-4" />
-          تلاش دوباره
-        </button>
-      </div>
-    );
-  }
-
-  if (posts.length === 0) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-        <Compass className="size-10 text-[#78716C]" />
-        <h1 className="text-[16px] font-bold text-[#1F1A17]">
-          هنوز پستی در خوراک تو نیست
-        </h1>
-        <p className="max-w-[320px] text-[13px] text-[#78716C]">
-          افرادی را دنبال کن تا پست‌های تازه‌ی آن‌ها را اینجا ببینی.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-6 px-4 md:px-0">
-      {posts.map((post) => (
-        <PostCard key={post.id} post={post} onToggleLike={toggleLike} />
-      ))}
+    <div className="flex flex-col gap-6">
+      <StoriesBar />
 
-      {loadingMore && <FeedSkeleton count={1} />}
+      <div className="flex flex-col gap-6 px-4 md:px-0">
+        {initialLoading ? (
+          <FeedSkeleton count={3} />
+        ) : error && posts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
+            <Compass className="size-10 text-[#78716C]" />
+            <p className="text-[15px] font-bold text-[#1F1A17]">
+              خطا در دریافت خوراک
+            </p>
+            <p className="text-[13px] text-[#78716C]">{error}</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#B94418] px-5 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#A53A12]"
+            >
+              <RefreshCw className="size-4" />
+              تلاش دوباره
+            </button>
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
+            <Compass className="size-10 text-[#78716C]" />
+            <h1 className="text-[16px] font-bold text-[#1F1A17]">
+              هنوز پستی در خوراک تو نیست
+            </h1>
+            <p className="max-w-[320px] text-[13px] text-[#78716C]">
+              افرادی را دنبال کن تا پست‌های تازه‌ی آن‌ها را اینجا ببینی.
+            </p>
+          </div>
+        ) : (
+          <>
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} onToggleLike={toggleLike} />
+            ))}
 
-      {error && posts.length > 0 && (
-        <p className="text-center text-[13px] text-[#B3261E]">{error}</p>
-      )}
+            {loadingMore && <FeedSkeleton count={1} />}
 
-      {hasMore && (
-        <div ref={sentinelRef} className="flex h-10 items-center justify-center">
-          <span className="size-4 animate-spin rounded-full border-2 border-[#B94418] border-t-transparent" />
-        </div>
-      )}
+            {error && posts.length > 0 && (
+              <p className="text-center text-[13px] text-[#B3261E]">{error}</p>
+            )}
+
+            {hasMore && (
+              <div
+                ref={sentinelRef}
+                className="flex h-10 items-center justify-center"
+              >
+                <span className="size-4 animate-spin rounded-full border-2 border-[#B94418] border-t-transparent" />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
