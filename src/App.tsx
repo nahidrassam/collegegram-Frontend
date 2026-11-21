@@ -1,10 +1,8 @@
-
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
-  useNavigate,
   useLocation,
   type Location,
 } from "react-router";
@@ -18,8 +16,6 @@ import ResetPasswordRequestForm from "./components/auth/ResetPasswordRequestForm
 import { UserActivityLayout } from "./components/layout/UserActivityLayout";
 import { UserPage } from "./components/profile/ownerPage/OwnerUserPage";
 import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
-import StoryCreationModal from "@/components/stories/StoryCreationModal";
-import StoryViewerPreview from "@/components/stories/StoryViewerPreview";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { HomeFeed } from "./components/feed/HomeFeed";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
@@ -27,35 +23,18 @@ import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
 import { PostDetailPage } from "@/components/post-detail/PostDetailPage";
 
-function StoryPreviewRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <StoryCreationModal
-      isOpen
-      onClose={() => navigate("/home/desktop", { replace: true })}
-      onPublish={() => {
-        navigate("/story-viewer-preview", { replace: true });
-      }}
-    />
-  );
-}
-
 function AppRoutes() {
   const location = useLocation();
   const backgroundLocation = (
     location.state as { backgroundLocation?: Location } | null
   )?.backgroundLocation;
+  const isPostDetailModal =
+    Boolean(backgroundLocation) && /^\/posts\/[^/]+$/.test(location.pathname);
 
   return (
     <>
-      <Routes location={backgroundLocation ?? location}>
+      <Routes location={isPostDetailModal ? backgroundLocation : location}>
         <Route path="/" element={<Navigate to="/signup" replace />} />
-        <Route path="/story-preview" element={<StoryPreviewRoute />} />
-        <Route
-          path="/story-viewer-preview"
-          element={<StoryViewerPreview />}
-        />
 
         <Route element={<AuthLayout />}>
           <Route path="/signup" element={<SignupForm />} />
@@ -84,7 +63,7 @@ function AppRoutes() {
 
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
-      {backgroundLocation && (
+      {isPostDetailModal && (
         <Routes>
           <Route element={<ProtectedRoute />}>
             <Route path="/posts/:postId" element={<PostDetailPage />} />

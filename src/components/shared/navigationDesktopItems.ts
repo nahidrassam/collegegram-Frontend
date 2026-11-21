@@ -1,4 +1,3 @@
-
 import {
   House,
   Compass,
@@ -10,7 +9,7 @@ import {
 
 export const navigationDesktopItems = [
   {
-    path: "/",
+    path: "/home",
     title: "خانه",
     icon: House,
   },
