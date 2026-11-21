@@ -34,14 +34,21 @@ export function UserProfielInfo({
   onProfileRefresh,
 }: Props) {
   const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
-
+  const [onlyBlock, setOnlyBlock] = useState(false);
   const renderProfileButtons = () => {
     switch (mode) {
       case "owner":
         return <OwnerProfileBtn />;
       case "public":
       case "locked":
-        return <RequestProfileBtn p={p} followUser={followUser} />;
+        return (
+          <RequestProfileBtn
+            p={p}
+            followUser={followUser}
+            setFollowManagementIsOpen={setFollowManagementIsOpen}
+            setOnlyBlock={setOnlyBlock}
+          />
+        );
       case "requested":
         return <PendingProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "following":
@@ -53,7 +60,9 @@ export function UserProfielInfo({
           />
         );
       case "blocked":
-        return <BlockedProfileBtn user={p} onProfileRefresh={onProfileRefresh} />;
+        return (
+          <BlockedProfileBtn user={p} onProfileRefresh={onProfileRefresh} />
+        );
     }
   };
 
@@ -83,7 +92,10 @@ export function UserProfielInfo({
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
         <div className="flex flex-row items-center justify-between">
           <img
-            src={toAbsoluteUrl(p.profile?.profile_pic) ?? "/src/assets/unknown-face.jpg"}
+            src={
+              toAbsoluteUrl(p.profile?.profile_pic) ??
+              "/src/assets/unknown-face.jpg"
+            }
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
@@ -113,6 +125,7 @@ export function UserProfielInfo({
           user={p}
           isCloseFriend={p.closeFriendStatus}
           onProfileRefresh={onProfileRefresh}
+          onlyBlock={onlyBlock}
         />
         {renderProfileButtons()}
       </section>
@@ -123,7 +136,10 @@ export function UserProfielInfo({
     <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[200px] border-b ">
       <div className="flex flex-row space-x-10 items-center">
         <img
-          src={toAbsoluteUrl(p.profile?.profile_pic) ?? "/src/assets/unknown-face.jpg"}
+          src={
+            toAbsoluteUrl(p.profile?.profile_pic) ??
+            "/src/assets/unknown-face.jpg"
+          }
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
@@ -155,6 +171,7 @@ export function UserProfielInfo({
         user={p}
         isCloseFriend={p.closeFriendStatus}
         onProfileRefresh={onProfileRefresh}
+        onlyBlock={onlyBlock}
       />
     </section>
   );
