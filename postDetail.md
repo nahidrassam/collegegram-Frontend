@@ -15,7 +15,7 @@
 ├── frontend/src/types/postDetail.ts             [✅ ایجاد شد]
 ├── frontend/src/api/postDetail.ts               [✅ ایجاد شد]
 ├── frontend/src/api/comments.ts                 [✅ ایجاد شد: دیدگاه، پاسخ و لایک دیدگاه]
-├── frontend/src/api/savedPosts.ts               [✅ ایجاد شد: ذخیره و لغو ذخیره]
+├── frontend/src/api/savedPosts.ts               [✅ ذخیره، لغو ذخیره و دریافت فهرست ذخیره‌شده‌ها]
 └── ✅ استفاده از frontend/src/api/like.ts برای لایک پست
 
 مرحله ۳ — صفحه و اجزای رابط کاربری
@@ -39,10 +39,11 @@
 
 مرحله ۴ — اتصال ورودی‌های صفحه‌ی جزئیات
 ├── frontend/src/components/feed/PostMediaCarousel.tsx [✅ کلیک روی رسانه برای بازکردن جزئیات؛ کنترل ورق‌زدن حفظ شد]
-├── frontend/src/components/feed/PostCard.tsx      [✅ اتصال رسانه و دکمه‌ی دیدگاه به صفحه‌ی پست]
-├── frontend/src/components/profile/ownerPage/OwnerPostsContaner.tsx [✅ گرید پروفایل خود کاربر به جزئیات پست وصل شد]
+├── frontend/src/components/feed/PostCard.tsx      [✅ اتصال رسانه/دیدگاه به جزئیات؛ ذخیره‌ی خوش‌بینانه با بازگردانی در خطا]
+├── frontend/src/components/profile/ownerPage/OwnerPostsContaner.tsx [✅ گرید به جزئیات وصل شد؛ تب‌های پست/ذخیره فعال و تگ‌شده تا آماده‌شدن API غیرفعال]
 ├── frontend/src/components/profile/littleComponent/OwnerPostContainer.tsx [✅ گرید پروفایل مالک به جزئیات پست وصل شد]
 ├── frontend/src/components/profile/littleComponent/PublicPostContainer.tsx [✅ گرید پروفایل عمومی به جزئیات پست وصل شد]
+├── frontend/src/components/profile/childComponent/PostContainer.tsx [✅ تب پست در پروفایل دیگران؛ ذخیره‌شده پنهان و تگ‌شده تا آماده‌شدن API غیرفعال]
 ├── frontend/src/components/explore/ExplorePage.tsx [✅ کلیک پست از قبل به صفحه‌ی جزئیات وصل بود]
 └── frontend/src/components/explore/HashtagPage.tsx [✅ کلیک پست از قبل به صفحه‌ی جزئیات وصل بود]
 

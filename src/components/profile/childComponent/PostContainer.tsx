@@ -1,4 +1,4 @@
-import { Bookmark, Tag, LayoutGrid } from "lucide-react";
+import { Tag, LayoutGrid } from "lucide-react";
 import type { PostDetails, ProfileViewMode } from "@/types/profile";
 import { OwnerPostContainer } from "../littleComponent/OwnerPostContainer";
 import { PublicPostContainer } from "../littleComponent/PublicPostContainer";
@@ -11,6 +11,8 @@ interface Props {
 }
 
 export function PostContainer({ posts, mode }: Props) {
+  const showPublicProfileTabs = mode === "public" || mode === "following";
+
   const renderContent = () => {
     switch (mode) {
       case "owner":
@@ -28,29 +30,27 @@ export function PostContainer({ posts, mode }: Props) {
 
   return (
     <section className="flex flex-1 flex-col">
-      <div className="flex flex-row w- max-w-[698px] justify-around space-x-2 py-4">
-        <a
-          href="#"
-          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
-        >
-          <LayoutGrid className="w-[18px]" />
-          <label>پست</label>
-        </a>
-        <a
-          href="#"
-          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
-        >
-          <Bookmark className="w-[18px]" />
-          <label>ذخیره شده</label>
-        </a>
-        <a
-          href="#"
-          className="flex flex-row space-x-2 text-[#78716C] text-[13px]"
-        >
-          <Tag className="w-[18px]" />
-          <label>تگ شده</label>
-        </a>
-      </div>
+      {showPublicProfileTabs && (
+        <div className="flex flex-row w- max-w-[698px] justify-around space-x-2 py-4">
+          <button
+            type="button"
+            aria-pressed="true"
+            className="flex flex-row items-center gap-2 text-[13px] text-[#1F1A17]"
+          >
+            <LayoutGrid className="w-[18px]" />
+            <span>پست</span>
+          </button>
+          <button
+            type="button"
+            disabled
+            title="فعلاً در دسترس نیست"
+            className="flex flex-row items-center gap-2 text-[13px] text-[#A8A29E] disabled:cursor-not-allowed"
+          >
+            <Tag className="w-[18px]" />
+            <span>تگ‌شده</span>
+          </button>
+        </div>
+      )}
       {renderContent()}
     </section>
   );
