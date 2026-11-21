@@ -1,7 +1,7 @@
 import { Bookmark, Tag, LayoutGrid, Image } from "lucide-react";
 import ButtonComponent from "../../shared/ButtonComponent";
 import type { PostsInfo } from "@/types/profile";
-import { Link, useOutletContext } from "react-router";
+import { Link, useLocation, useOutletContext } from "react-router";
 import type { NewPostOutletContext } from "@/types/newpost";
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
 
 export function OwnerPostContainer({ posts }: Props) {
   const { openModal } = useOutletContext<NewPostOutletContext>();
+  const location = useLocation();
   const renderPosts = function () {
     if (!posts || posts.data.length === 0) {
       return (
@@ -36,6 +37,7 @@ export function OwnerPostContainer({ posts }: Props) {
                 <Link
                   key={post.id}
                   to={`/posts/${post.id}`}
+                  state={{ backgroundLocation: location }}
                   aria-label={`مشاهده پست ${post.id}`}
                   className="block"
                 >

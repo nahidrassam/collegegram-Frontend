@@ -1,11 +1,14 @@
 import { MoreHorizontal } from "lucide-react";
 import type { PostAuthor } from "@/types/postDetail";
 
+export type StoryRing = "regular" | "close-friends" | null;
+
 interface Props {
   author: PostAuthor;
   avatar: string;
   createdAt: string;
   relativeTime: string;
+  storyRing?: StoryRing;
 }
 
 export function PostDetailHeader({
@@ -13,6 +16,7 @@ export function PostDetailHeader({
   avatar,
   createdAt,
   relativeTime,
+  storyRing = null,
 }: Props) {
   return (
     <div
@@ -22,7 +26,13 @@ export function PostDetailHeader({
       <img
         src={avatar}
         alt=""
-        className="size-11 rounded-full object-cover"
+        className={`size-11 rounded-full object-cover ${
+          storyRing === "close-friends"
+            ? "ring-2 ring-[#20A04B] ring-offset-2"
+            : storyRing === "regular"
+              ? "ring-2 ring-[#D43A0C] ring-offset-2"
+              : ""
+        }`}
       />
 
       <div className="min-w-0 flex-1">

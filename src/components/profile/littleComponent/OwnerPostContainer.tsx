@@ -1,5 +1,5 @@
 import { Image } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import ButtonComponent from "../../shared/ButtonComponent";
 import type { PostDetails } from "@/types/profile";
 
@@ -8,6 +8,7 @@ interface Props {
 }
 
 export function OwnerPostContainer({ posts }: Props) {
+  const location = useLocation();
   if (posts.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
@@ -32,6 +33,7 @@ export function OwnerPostContainer({ posts }: Props) {
           <Link
             key={post.id}
             to={`/posts/${post.id}`}
+            state={{ backgroundLocation: location }}
             aria-label={`مشاهده پست ${post.id}`}
             className="block"
           >

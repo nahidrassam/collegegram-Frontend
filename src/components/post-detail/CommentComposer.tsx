@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type Ref } from "react";
 import { Send, X } from "lucide-react";
 import type { PostComment } from "@/types/postDetail";
 
@@ -8,6 +8,7 @@ interface Props {
   replyTo?: PostComment | null;
   onCancelReply?: () => void;
   onSubmit?: (content: string) => Promise<boolean>;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 export function CommentComposer({
@@ -16,6 +17,7 @@ export function CommentComposer({
   replyTo = null,
   onCancelReply,
   onSubmit,
+  inputRef,
 }: Props) {
   const [content, setContent] = useState("");
 
@@ -63,6 +65,7 @@ export function CommentComposer({
 
       <div className="flex items-center gap-3">
         <input
+          ref={inputRef}
           value={content}
           onChange={(event) => setContent(event.target.value)}
           disabled={disabled || submitting}

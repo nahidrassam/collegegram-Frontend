@@ -6,9 +6,17 @@ interface Props {
   comments: PostComment[];
   onLike?: (commentId: number) => void;
   onReply?: (comment: PostComment) => void;
+  pendingLikeIds?: ReadonlySet<number>;
+  replyTreeVersion?: number;
 }
 
-export function CommentList({ comments, onLike, onReply }: Props) {
+export function CommentList({
+  comments,
+  onLike,
+  onReply,
+  pendingLikeIds,
+  replyTreeVersion = 0,
+}: Props) {
   if (comments.length === 0) {
     return (
       <div className="flex h-full min-h-48 flex-col items-center justify-center text-center">
@@ -32,6 +40,8 @@ export function CommentList({ comments, onLike, onReply }: Props) {
           comment={comment}
           onLike={onLike}
           onReply={onReply}
+          isLiking={pendingLikeIds?.has(comment.id)}
+          replyTreeVersion={replyTreeVersion}
         />
       ))}
     </div>

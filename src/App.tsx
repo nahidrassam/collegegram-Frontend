@@ -5,6 +5,8 @@ import {
   Route,
   Navigate,
   useNavigate,
+  useLocation,
+  type Location,
 } from "react-router";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
@@ -39,10 +41,15 @@ function StoryPreviewRoute() {
   );
 }
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+  const backgroundLocation = (
+    location.state as { backgroundLocation?: Location } | null
+  )?.backgroundLocation;
+
   return (
-    <BrowserRouter>
-      <Routes>
+    <>
+      <Routes location={backgroundLocation ?? location}>
         <Route path="/" element={<Navigate to="/signup" replace />} />
         <Route path="/story-preview" element={<StoryPreviewRoute />} />
         <Route
@@ -77,6 +84,21 @@ function App() {
 
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
+      {backgroundLocation && (
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/posts/:postId" element={<PostDetailPage />} />
+          </Route>
+        </Routes>
+      )}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

@@ -1,12 +1,13 @@
 import type { PostDetails } from "@/types/profile";
 import { Image } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 interface Props {
   posts: PostDetails[];
 }
 
 export function PublicPostContainer({ posts }: Props) {
+  const location = useLocation();
   if (posts.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
@@ -25,6 +26,7 @@ export function PublicPostContainer({ posts }: Props) {
           <Link
             key={post.id}
             to={`/posts/${post.id}`}
+            state={{ backgroundLocation: location }}
             aria-label={`مشاهده پست ${post.id}`}
             className="block"
           >

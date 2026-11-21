@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Search, Image, Images } from "lucide-react";
 import { getExplore } from "@/api/explore";
 import type {
@@ -21,6 +21,7 @@ const filters: { label: string; value: ExploreFilter }[] = [
 
 export default function ExplorePage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const isMobile = useIsMobile();
 
   const [filter, setFilter] = useState<ExploreFilter>("all");
@@ -300,7 +301,11 @@ export default function ExplorePage() {
                   key={post.id}
                   type="button"
                   className="explore-post"
-                  onClick={() => navigate(`/posts/${post.id}`)}
+                  onClick={() =>
+                    navigate(`/posts/${post.id}`, {
+                      state: { backgroundLocation: location },
+                    })
+                  }
                   aria-label={post.caption || "مشاهده پست"}
                 >
                   {post.media.length > 0 ? (

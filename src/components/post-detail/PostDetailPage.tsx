@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useLocation, useNavigate, useParams, type Location } from "react-router";
 import { getPostDetail } from "@/api/postDetail";
-import { createPostComment, getPostComments } from "@/api/comments";
+import { getStoryFeed } from "@/api/stories";
+import {
+  createCommentReply,
+  createPostComment,
+  getPostComments,
+  likeComment,
+  unlikeComment,
+} from "@/api/comments";
 import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
@@ -17,24 +24,46 @@ import { PostDetailDesktop } from "./PostDetailDesktop";
 import { PostDetailActions } from "./PostDetailActions";
 import { PostDetailMedia } from "./PostDetailMedia";
 import { PostDetailMobile } from "./PostDetailMobile";
-import { PostDetailHeader } from "./PostDetailHeader";
+import { PostDetailHeader, type StoryRing } from "./PostDetailHeader";
 import { CommentSuccessToast } from "./CommentSuccessToast";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const hasBackgroundLocation = Boolean(
+    (location.state as { backgroundLocation?: Location } | null)
+      ?.backgroundLocation,
+  );
+  const closePost = () => {
+    if (hasBackgroundLocation) {
+      navigate(-1);
+      return;
+    }
+
+    navigate("/home", { replace: true });
+  };
 
   const [post, setPost] = useState<PostDetail | null>(null);
+  const [storyRing, setStoryRing] = useState<StoryRing>(null);
   const [comments, setComments] = useState<CommentListData | null>(null);
+  const [replyTreeVersion, setReplyTreeVersion] = useState(0);
+  const [replyTarget, setReplyTarget] = useState<PostComment | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [pendingCommentLikes, setPendingCommentLikes] = useState<Set<number>>(
+    () => new Set(),
+  );
   const [commentError, setCommentError] = useState<string | null>(null);
   const [showCommentSuccess, setShowCommentSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const likePendingRef = useRef(false);
+  const commentLikeLocks = useRef(new Set<number>());
+  const desktopCommentInputRef = useRef<HTMLInputElement>(null);
+  const mobileCommentInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const postId = Number(postIdParam);
@@ -77,6 +106,38 @@ export function PostDetailPage() {
     };
   }, [postIdParam]);
 
+  useEffect(() => {
+    const authorId = post?.author.id;
+    if (!authorId) {
+      setStoryRing(null);
+      return;
+    }
+
+    let active = true;
+    setStoryRing(null);
+
+    getStoryFeed()
+      .then((groups) => {
+        const stories =
+          groups.find((group) => group.author.id === authorId)?.stories ?? [];
+
+        const status: StoryRing = stories.some((story) => story.isCloseFriends)
+          ? "close-friends"
+          : stories.length > 0
+            ? "regular"
+            : null;
+
+        if (active) setStoryRing(status);
+      })
+      .catch(() => {
+        if (active) setStoryRing(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [post?.author.id]);
+
   if (loading) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -94,7 +155,7 @@ export function PostDetailPage() {
           </p>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={closePost}
             className="rounded-full bg-[#B94418] px-5 py-2 text-sm font-bold text-white"
           >
             بازگشت
@@ -107,13 +168,13 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
-  const closePost = () => navigate(-1);
   const author = (
     <PostDetailHeader
       author={post.author}
       avatar={avatar}
       createdAt={post.created_at}
       relativeTime={formatRelativeTime(post.created_at)}
+      storyRing={storyRing}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
@@ -189,22 +250,41 @@ export function PostDetailPage() {
     setCommentError(null);
 
     try {
-      const result = await createPostComment(post.id, content);
-      const newComment: PostComment = {
-        ...result.data,
-        replyCount: 0,
-      };
+      if (replyTarget) {
+        const result = await createCommentReply(replyTarget.id, content);
 
-      setComments((current) =>
-        current
-          ? {
-              ...current,
-              comments: [...current.comments, newComment],
-              totalCount: result.data.totalCount,
-            }
-          : current,
-      );
+        setComments((current) =>
+          current
+            ? {
+                ...current,
+                comments: current.comments.map((comment) =>
+                  comment.id === replyTarget.id
+                    ? { ...comment, replyCount: result.data.replyCount }
+                    : comment,
+                ),
+              }
+            : current,
+        );
+        setReplyTreeVersion((version) => version + 1);
+      } else {
+        const result = await createPostComment(post.id, content);
+        const newComment: PostComment = {
+          ...result.data,
+          replyCount: 0,
+        };
 
+        setComments((current) =>
+          current
+            ? {
+                ...current,
+                comments: [...current.comments, newComment],
+                totalCount: result.data.totalCount,
+              }
+            : current,
+        );
+      }
+
+      setReplyTarget(null);
       setShowCommentSuccess(true);
       return true;
     } catch (submitError) {
@@ -218,6 +298,91 @@ export function PostDetailPage() {
       setIsSubmittingComment(false);
     }
   };
+  const toggleCommentLike = async (commentId: number) => {
+    const target = comments.comments.find(
+      (comment) => comment.id === commentId,
+    );
+
+    if (!target || commentLikeLocks.current.has(commentId)) return;
+
+    commentLikeLocks.current.add(commentId);
+    setPendingCommentLikes((current) => new Set(current).add(commentId));
+
+    const wasLiked = target.isLiked;
+    const previousCount = target.likeCount;
+
+    setComments((current) =>
+      current
+        ? {
+            ...current,
+            comments: current.comments.map((comment) =>
+              comment.id === commentId
+                ? {
+                    ...comment,
+                    isLiked: !wasLiked,
+                    likeCount: previousCount + (wasLiked ? -1 : 1),
+                  }
+                : comment,
+            ),
+          }
+        : current,
+    );
+
+    try {
+      const result = wasLiked
+        ? await unlikeComment(commentId)
+        : await likeComment(commentId);
+
+      setComments((current) =>
+        current
+          ? {
+              ...current,
+              comments: current.comments.map((comment) =>
+                comment.id === commentId
+                  ? {
+                      ...comment,
+                      isLiked: result.data.isLiked,
+                      likeCount: result.data.likeCount,
+                    }
+                  : comment,
+              ),
+            }
+          : current,
+      );
+    } catch {
+      setComments((current) =>
+        current
+          ? {
+              ...current,
+              comments: current.comments.map((comment) =>
+                comment.id === commentId
+                  ? {
+                      ...comment,
+                      isLiked: wasLiked,
+                      likeCount: previousCount,
+                    }
+                  : comment,
+              ),
+            }
+          : current,
+      );
+    } finally {
+      commentLikeLocks.current.delete(commentId);
+      setPendingCommentLikes((current) => {
+        const next = new Set(current);
+        next.delete(commentId);
+        return next;
+      });
+    }
+  };
+  const focusCommentInput = () => {
+    const visibleInput = [
+      desktopCommentInputRef.current,
+      mobileCommentInputRef.current,
+    ].find((input) => input && input.getClientRects().length > 0);
+
+    visibleInput?.focus({ preventScroll: true });
+  };
   const actions = (
     <PostDetailActions
       likeCount={post.likeCount}
@@ -228,10 +393,19 @@ export function PostDetailPage() {
       isSaving={isSaving}
       onToggleLike={toggleLike}
       onToggleSave={toggleSave}
+      onOpenComments={focusCommentInput}
     />
   );
-  const commentsView = <CommentList comments={comments.comments} />;
-  const composer = (
+  const commentsView = (
+    <CommentList
+      comments={comments.comments}
+      onLike={toggleCommentLike}
+      onReply={(comment) => setReplyTarget(comment)}
+      pendingLikeIds={pendingCommentLikes}
+      replyTreeVersion={replyTreeVersion}
+    />
+  );
+  const createComposer = (inputRef: Ref<HTMLInputElement>) => (
     <div className="shrink-0">
       {commentError && (
         <p role="alert" className="px-4 py-1 text-xs text-[#B3261E]">
@@ -241,17 +415,27 @@ export function PostDetailPage() {
       <CommentComposer
         disabled={post.comments_disabled}
         submitting={isSubmittingComment}
+        replyTo={replyTarget}
+        onCancelReply={() => setReplyTarget(null)}
         onSubmit={submitComment}
+        inputRef={inputRef}
       />
     </div>
   );
+  const desktopComposer = createComposer(desktopCommentInputRef);
+  const mobileComposer = createComposer(mobileCommentInputRef);
   const desktopPanel = (
     <PostDetailPanel
       post={post}
       comments={comments}
       avatar={avatar}
+      storyRing={storyRing}
       actions={actions}
-      composer={composer}
+      composer={desktopComposer}
+      onLikeComment={toggleCommentLike}
+      onReplyComment={(comment) => setReplyTarget(comment)}
+      pendingLikeIds={pendingCommentLikes}
+      replyTreeVersion={replyTreeVersion}
     />
   );
 
@@ -267,7 +451,7 @@ export function PostDetailPage() {
         media={media}
         actions={actions}
         comments={commentsView}
-        composer={composer}
+        composer={mobileComposer}
         onBack={closePost}
       />
       <CommentSuccessToast
@@ -282,14 +466,24 @@ function PostDetailPanel({
   post,
   comments,
   avatar,
+  storyRing,
   actions,
   composer,
+  onLikeComment,
+  onReplyComment,
+  pendingLikeIds,
+  replyTreeVersion,
 }: {
   post: PostDetail;
   comments: CommentListData;
   avatar: string;
+  storyRing: StoryRing;
   actions: ReactNode;
   composer: ReactNode;
+  onLikeComment: (commentId: number) => void;
+  onReplyComment: (comment: PostComment) => void;
+  pendingLikeIds: ReadonlySet<number>;
+  replyTreeVersion: number;
 }) {
   return (
     <div
@@ -301,6 +495,7 @@ function PostDetailPanel({
         avatar={avatar}
         createdAt={post.created_at}
         relativeTime={formatRelativeTime(post.created_at)}
+        storyRing={storyRing}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
@@ -315,7 +510,13 @@ function PostDetailPanel({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">
-        <CommentList comments={comments.comments} />
+        <CommentList
+          comments={comments.comments}
+          onLike={onLikeComment}
+          onReply={onReplyComment}
+          pendingLikeIds={pendingLikeIds}
+          replyTreeVersion={replyTreeVersion}
+        />
       </div>
 
       {actions}
