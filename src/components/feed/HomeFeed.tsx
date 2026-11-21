@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router";
 import { Compass, RefreshCw } from "lucide-react";
 import { getHomeFeed } from "@/api/homefeed";
 import { likePost, unlikePost } from "@/api/like";
+import { savePost, unsavePost } from "@/api/savedPosts";
 import type { HomeFeedPost } from "@/types/homefeed";
 import type { NewPostOutletContext } from "@/types/newpost";
 import { PostCard } from "./PostCard";
@@ -19,8 +20,12 @@ export function HomeFeed() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [pendingSaveIds, setPendingSaveIds] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const saveLocks = useRef(new Set<number>());
 
   // نگه‌داشتن آخرین وضعیت برای استفاده در callback پایدار و Observer
   const stateRef = useRef({ nextCursor, hasMore, loadingMore, initialLoading });
@@ -135,6 +140,53 @@ export function HomeFeed() {
     [posts],
   );
 
+  const toggleSave = useCallback(
+    async (postId: number) => {
+      const target = posts.find((post) => post.id === postId);
+      if (!target || saveLocks.current.has(postId)) return;
+
+      saveLocks.current.add(postId);
+      setPendingSaveIds((current) => new Set(current).add(postId));
+
+      const wasSaved = target.isSaved;
+      const nextSaved = !wasSaved;
+
+      setPosts((current) =>
+        current.map((post) =>
+          post.id === postId ? { ...post, isSaved: nextSaved } : post,
+        ),
+      );
+
+      try {
+        const result = nextSaved
+          ? await savePost(postId)
+          : await unsavePost(postId);
+
+        setPosts((current) =>
+          current.map((post) =>
+            post.id === postId
+              ? { ...post, isSaved: result.data.isSaved }
+              : post,
+          ),
+        );
+      } catch {
+        setPosts((current) =>
+          current.map((post) =>
+            post.id === postId ? { ...post, isSaved: wasSaved } : post,
+          ),
+        );
+      } finally {
+        saveLocks.current.delete(postId);
+        setPendingSaveIds((current) => {
+          const next = new Set(current);
+          next.delete(postId);
+          return next;
+        });
+      }
+    },
+    [posts],
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <StoriesBar />
@@ -171,7 +223,13 @@ export function HomeFeed() {
         ) : (
           <>
             {posts.map((post) => (
-              <PostCard key={post.id} post={post} onToggleLike={toggleLike} />
+              <PostCard
+                key={post.id}
+                post={post}
+                onToggleLike={toggleLike}
+                onToggleSave={toggleSave}
+                isSaving={pendingSaveIds.has(post.id)}
+              />
             ))}
 
             {loadingMore && <FeedSkeleton count={1} />}

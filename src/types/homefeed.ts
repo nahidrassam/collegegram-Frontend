@@ -26,6 +26,7 @@ export interface HomeFeedPost {
   created_at: string;
   likeCount: number;
   isLiked: boolean;
+  isSaved: boolean;
   user: HomeFeedUser;
   media: HomeFeedMedia[];
   hashtags: HomeFeedHashtag[];

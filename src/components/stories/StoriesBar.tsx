@@ -130,6 +130,9 @@ export function StoriesBar() {
           if (group.isOwnStory) return null;
 
           const seen = groupSeen(group);
+          const hasUnseenCloseFriendsStory = group.stories.some(
+            (story) => story.isCloseFriends && !story.isViewed,
+          );
           const avatar = storyUrl(group.author.profile_pic) || unknownFace;
           const name = authorName(group);
 
@@ -144,9 +147,11 @@ export function StoriesBar() {
               <span
                 className={cn(
                   "block rounded-full p-[2.5px]",
-                  seen
-                    ? "bg-[#D6CFC7]"
-                    : "bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]",
+                  hasUnseenCloseFriendsStory
+                    ? "bg-[#2BAE66]"
+                    : seen
+                      ? "bg-[#D6CFC7]"
+                      : "bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]",
                 )}
               >
                 <span className="block rounded-full border-2 border-white bg-white">
