@@ -8,7 +8,7 @@ export function getToken(): string | undefined {
 }
 
 export function clearToken() {
-  document.cookie = "token=; path=/; Max-Age=0; Secure; SameSite=None";
+  document.cookie = "token=; path=/; Max-Age=0;  SameSite=Lax";
 }
 
 // فقط شکل توکن و تاریخ انقضا را در مرورگر چک می‌کند.

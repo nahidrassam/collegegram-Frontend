@@ -56,7 +56,7 @@ function LoginWithPasswordForm() {
       );
 
       if (result.success) {
-        document.cookie = `token=${result.token}; path=/; Secure; SameSite=None`;
+        document.cookie = `token=${result.token}; path=/;  SameSite=Lax`;
 
         navigate("/profile", { replace: true });
       } else {

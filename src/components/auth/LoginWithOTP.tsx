@@ -97,7 +97,7 @@ function LoginWithOTP() {
         throw new Error("توکن ورود از سرور دریافت نشد.");
       }
 
-      document.cookie = `token=${result.token}; path=/; Secure; SameSite=None`;
+      document.cookie = `token=${result.token}; path=/; SameSite=Lax`;
 
       setVerifyStatus("success");
 

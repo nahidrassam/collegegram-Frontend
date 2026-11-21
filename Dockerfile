@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:26-bookworm-slim AS builder
+FROM public.ecr.aws/docker/library/node:26-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Production
-FROM nginx:alpine AS production
+FROM public.ecr.aws/docker/library/nginx:alpine AS production
 
 # Copy build files
 COPY --from=builder /app/dist /usr/share/nginx/html
