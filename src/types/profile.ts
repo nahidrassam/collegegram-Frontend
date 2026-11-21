@@ -73,6 +73,34 @@ export interface PostsInfo {
   };
 }
 
+export interface SavedPostDetails extends PostDetails {
+  likeCount: number;
+  isLiked: boolean;
+  isSaved: boolean;
+  saved_at: string;
+  user: {
+    id: number;
+    user_name: string;
+    profile: {
+      display_name: string | null;
+      profile_pic: string | null;
+    } | null;
+  };
+}
+
+export interface SavedPostsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    posts: SavedPostDetails[];
+    totalCount: number;
+  };
+  pagination: {
+    page: number;
+    limit: number;
+  };
+}
+
 export interface User {
   id: number;
   user_name: string;

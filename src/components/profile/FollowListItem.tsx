@@ -1,4 +1,5 @@
 import type { FollowerRelation, FollowingRelation } from "@/types/follow";
+import { Link } from "react-router";
 type FollowUser = FollowerRelation["follower"] | FollowingRelation["following"];
 
 interface FollowListItemProps {
@@ -18,8 +19,12 @@ export default function FollowListItem({
 }: FollowListItemProps) {
   const ButtonStyle = `shrink-0 rounded-full border border-[#E6E2DC] px-4 py-2 text-sm font-medium bg-[${buttonColor}]`;
   return (
-    <div className=" bg-white flex w-full items-center justify-between">
-      <div className="flex items-center gap-3 border-b border-[#E6E2DC] px-2 py-3 transition-colors hover:bg-[#F8F7F4]">
+    <div className="flex w-full min-w-0 items-center justify-between gap-3 bg-white">
+      <Link
+        to={`/profile/${encodeURIComponent(user_name)}`}
+        aria-label={`مشاهده پروفایل ${profile?.display_name ?? user_name}`}
+        className="flex min-w-0 flex-1 items-center gap-3 border-b border-[#E6E2DC] px-2 py-3 transition-colors hover:bg-[#F8F7F4]"
+      >
         <img
           src={
             profile?.profile_pic
@@ -30,20 +35,28 @@ export default function FollowListItem({
           className="h-12 w-12 shrink-0 rounded-full object-cover"
         />
 
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#1C1917]">
             {profile?.display_name ?? user_name ?? "کاربر"}
           </p>
-          <div className="flex  gap-3">
+          <div className="flex min-w-0 gap-3">
             {profile?.bio && (
-              <p className="truncate text-sm text-[#57534E]">{profile.bio}</p>
+              <p className="min-w-0 flex-1 truncate text-sm text-[#57534E]">
+                {profile.bio}
+              </p>
             )}
             {user_name && (
-              <p className="truncate text-sm text-[#57534E]">{user_name}@</p>
+              <p
+                className={`truncate text-sm text-[#57534E] ${
+                  profile?.bio ? "max-w-[40%] shrink-0" : "min-w-0 flex-1"
+                }`}
+              >
+                {user_name}@
+              </p>
             )}
           </div>
         </div>
-      </div>
+      </Link>
 
       {requesterId !== id && (
         <button

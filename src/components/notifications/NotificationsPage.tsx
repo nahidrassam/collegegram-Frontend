@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import {
   acceptFollowRequest,
@@ -38,6 +38,7 @@ function getErrorMessage(error: unknown): string {
 
 export function NotificationsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     notifications,
     isLoading,
@@ -123,10 +124,9 @@ export function NotificationsPage() {
       await handleRead(notification);
     }
 
-    navigate(
-      `/profile/${encodeURIComponent(notification.post.user.user_name)}`,
-      { state: { openPostId: notification.post.id } },
-    );
+    navigate(`/posts/${notification.post.id}`, {
+      state: { backgroundLocation: location },
+    });
   }
 
   async function handleAccept(notification: NotificationItem) {

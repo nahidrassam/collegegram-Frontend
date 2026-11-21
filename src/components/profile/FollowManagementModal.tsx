@@ -11,6 +11,7 @@ import {
 import type { User } from "@/types/profile";
 
 import { Star, UserRound, Shield, X } from "lucide-react";
+import { useState } from "react";
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ interface Props {
   user: User;
   isCloseFriend: boolean;
   onProfileRefresh: () => Promise<void>;
+  onlyBlock?: boolean;
 }
 
 function FollowManagementModal({
@@ -26,7 +28,10 @@ function FollowManagementModal({
   user,
   isCloseFriend,
   onProfileRefresh,
+  onlyBlock,
 }: Props) {
+  const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
+
   const closeFriendHandler = async () => {
     try {
       if (!user.closeFriendStatus) await closeFriendRequest(user.id);
@@ -52,8 +57,9 @@ function FollowManagementModal({
   const blockHandler = async () => {
     try {
       await blockRequest(user.id);
-      onProfileRefresh();
+      setIsBlockConfirmOpen(false);
       onOpenChange(false);
+      await onProfileRefresh();
     } catch (error) {
       console.error(error);
     }
@@ -77,51 +83,99 @@ function FollowManagementModal({
                 sm:rounded-[28px]
               "
         >
-          <div className="flex items-center justify-between px-6 py-5 border-b border-[#E6E2DC]">
-            <div className="flex flex-col gap-1">
-              <DialogTitle className="text-[18px] font-bold">
-                مدیریت دنبال کردن
-              </DialogTitle>
+          {isBlockConfirmOpen ? (
+            <>
+              <div className="flex items-center justify-between px-6 py-5 border-b border-[#E6E2DC]">
+                <div className="flex flex-col gap-1">
+                  <DialogTitle className="text-[18px] font-bold">
+                    مسدود کردن حساب
+                  </DialogTitle>
 
-              <DialogDescription className="text-[14px] text-[#57534E]">
-                گزینه‌های @{user.user_name}
-              </DialogDescription>
-            </div>
+                  <DialogDescription className="text-[14px] text-[#57534E]">
+                    @{user.user_name}
+                  </DialogDescription>
+                </div>
 
-            <DialogClose className="w-12 h-12 rounded-full bg-[#F7F5F2] flex items-center justify-center">
-              <X className="w-6 h-6" />
-            </DialogClose>
-          </div>
+                <DialogClose className="w-12 h-12 rounded-full bg-[#F7F5F2] flex items-center justify-center">
+                  <X className="w-6 h-6" />
+                </DialogClose>
+              </div>
 
-          <div className="flex flex-col px-6 py-3">
-            <button
-              onClick={closeFriendHandler}
-              className="flex items-center gap-3 py-5 text-[16px] font-medium"
-            >
-              <Star className="w-6 h-6 text-[#57534E]" />
-              {!isCloseFriend ? (
-                <span>افزودن به جمع صمیمی</span>
-              ) : (
-                <span>حذف از جمع صمیمی</span>
-              )}
-            </button>
+              <div className="flex flex-col gap-6 px-6 py-5">
+                <p className="text-[14px] leading-6 text-[#57534E]">
+                  اگر این حساب را مسدود کنی، پست‌ها و استوری‌هایش برای هیچ‌کدام
+                  از شما دیده نمی‌شود. هر زمان بخواهی می‌توانی رفع مسدودی کنی.
+                </p>
 
-            <button
-              onClick={UnfollowHandler}
-              className="flex items-center gap-3 py-5 text-[16px] font-medium"
-            >
-              <UserRound className="w-6 h-6 text-[#292524]" />
-              <span>لغو دنبال کردن</span>
-            </button>
+                <div className="flex gap-3">
+                  <button
+                    onClick={blockHandler}
+                    className="flex-1 rounded-full bg-[#D92318] px-4 py-3 text-sm font-bold text-white"
+                  >
+                    مسدود کردن
+                  </button>
 
-            <button
-              onClick={blockHandler}
-              className="flex items-center gap-3 py-5 text-[16px] font-medium text-[#D92318]"
-            >
-              <Shield className="w-6 h-6" />
-              <span>مسدود کردن</span>
-            </button>
-          </div>
+                  <button
+                    onClick={() => setIsBlockConfirmOpen(false)}
+                    className="flex-1 rounded-full border border-[#E6E2DC] px-4 py-3 text-sm font-bold"
+                  >
+                    انصراف
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between px-6 py-5 border-b border-[#E6E2DC]">
+                <div className="flex flex-col gap-1">
+                  <DialogTitle className="text-[18px] font-bold">
+                    مدیریت دنبال کردن
+                  </DialogTitle>
+
+                  <DialogDescription className="text-[14px] text-[#57534E]">
+                    گزینه‌های @{user.user_name}
+                  </DialogDescription>
+                </div>
+
+                <DialogClose className="w-12 h-12 rounded-full bg-[#F7F5F2] flex items-center justify-center">
+                  <X className="w-6 h-6" />
+                </DialogClose>
+              </div>
+
+              <div className="flex flex-col px-6 py-3">
+                {!onlyBlock && (
+                  <>
+                    <button
+                      onClick={closeFriendHandler}
+                      className="flex items-center gap-3 py-5 text-[16px] font-medium"
+                    >
+                      <Star className="w-6 h-6 text-[#57534E]" />
+                      {!isCloseFriend ? (
+                        <span>افزودن به جمع صمیمی</span>
+                      ) : (
+                        <span>حذف از جمع صمیمی</span>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={UnfollowHandler}
+                      className="flex items-center gap-3 py-5 text-[16px] font-medium"
+                    >
+                      <UserRound className="w-6 h-6 text-[#292524]" />
+                      <span>لغو دنبال کردن</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={() => setIsBlockConfirmOpen(true)}
+                  className="flex items-center gap-3 py-5 text-[16px] font-medium text-[#D92318]"
+                >
+                  <Shield className="w-6 h-6" />
+                  <span>مسدود کردن</span>
+                </button>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </>

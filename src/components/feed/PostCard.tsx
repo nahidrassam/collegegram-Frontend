@@ -1,5 +1,5 @@
 import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import {
   formatCount,
@@ -14,9 +14,18 @@ import unknownFace from "@/assets/unknown-face.jpg";
 interface PostCardProps {
   post: HomeFeedPost;
   onToggleLike: (postId: number) => void;
+  onToggleSave: (postId: number) => void;
+  isSaving?: boolean;
 }
 
-export function PostCard({ post, onToggleLike }: PostCardProps) {
+export function PostCard({
+  post,
+  onToggleLike,
+  onToggleSave,
+  isSaving = false,
+}: PostCardProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
@@ -53,7 +62,14 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
         </button>
       </header>
 
-      <PostMediaCarousel media={post.media} />
+      <PostMediaCarousel
+        media={post.media}
+        onOpenPost={() =>
+          navigate(`/posts/${post.id}`, {
+            state: { backgroundLocation: location },
+          })
+        }
+      />
 
       <div className="flex flex-col gap-2 px-4 py-3">
         <div className="flex items-center gap-4">
@@ -75,6 +91,11 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
 
           <button
             type="button"
+            onClick={() =>
+              navigate(`/posts/${post.id}`, {
+                state: { backgroundLocation: location },
+              })
+            }
             aria-label="دیدگاه"
             className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
           >
@@ -91,10 +112,20 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
 
           <button
             type="button"
-            aria-label="ذخیره"
-            className="ms-auto flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+            onClick={() => onToggleSave(post.id)}
+            disabled={isSaving}
+            aria-label={post.isSaved ? "حذف از ذخیره‌شده‌ها" : "ذخیره"}
+            aria-pressed={post.isSaved}
+            className="ms-auto flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE] disabled:cursor-wait disabled:opacity-60"
           >
-            <Bookmark className="size-6 text-[#1F1A17]" />
+            <Bookmark
+              className={cn(
+                "size-6",
+                post.isSaved
+                  ? "fill-[#1F1A17] text-[#1F1A17]"
+                  : "text-[#1F1A17]",
+              )}
+            />
           </button>
         </div>
 

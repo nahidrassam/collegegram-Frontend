@@ -13,6 +13,7 @@ import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
 import FollowManagementModal from "../FollowManagementModal";
 import { useState } from "react";
+import { toAbsoluteUrl } from "@/lib/feed";
 
 interface Props {
   requesterId: number;
@@ -33,14 +34,21 @@ export function UserProfielInfo({
   onProfileRefresh,
 }: Props) {
   const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
-
+  const [onlyBlock, setOnlyBlock] = useState(false);
   const renderProfileButtons = () => {
     switch (mode) {
       case "owner":
         return <OwnerProfileBtn />;
       case "public":
       case "locked":
-        return <RequestProfileBtn p={p} followUser={followUser} />;
+        return (
+          <RequestProfileBtn
+            p={p}
+            followUser={followUser}
+            setFollowManagementIsOpen={setFollowManagementIsOpen}
+            setOnlyBlock={setOnlyBlock}
+          />
+        );
       case "requested":
         return <PendingProfileBtn p={p} unfollowUser={unfollowUser} />;
       case "following":
@@ -52,7 +60,9 @@ export function UserProfielInfo({
           />
         );
       case "blocked":
-        return <BlockedProfileBtn />;
+        return (
+          <BlockedProfileBtn user={p} onProfileRefresh={onProfileRefresh} />
+        );
     }
   };
 
@@ -83,9 +93,8 @@ export function UserProfielInfo({
         <div className="flex flex-row items-center justify-between">
           <img
             src={
-              p.profile?.profile_pic
-                ? p.profile?.profile_pic
-                : "/src/assets/unknown-face.jpg"
+              toAbsoluteUrl(p.profile?.profile_pic) ??
+              "/src/assets/unknown-face.jpg"
             }
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
@@ -116,6 +125,7 @@ export function UserProfielInfo({
           user={p}
           isCloseFriend={p.closeFriendStatus}
           onProfileRefresh={onProfileRefresh}
+          onlyBlock={onlyBlock}
         />
         {renderProfileButtons()}
       </section>
@@ -127,9 +137,8 @@ export function UserProfielInfo({
       <div className="flex flex-row space-x-10 items-center">
         <img
           src={
-            p.profile?.profile_pic
-              ? p.profile?.profile_pic
-              : "/src/assets/unknown-face.jpg"
+            toAbsoluteUrl(p.profile?.profile_pic) ??
+            "/src/assets/unknown-face.jpg"
           }
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
@@ -162,6 +171,7 @@ export function UserProfielInfo({
         user={p}
         isCloseFriend={p.closeFriendStatus}
         onProfileRefresh={onProfileRefresh}
+        onlyBlock={onlyBlock}
       />
     </section>
   );

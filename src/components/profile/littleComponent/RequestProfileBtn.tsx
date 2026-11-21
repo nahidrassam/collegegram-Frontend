@@ -1,12 +1,18 @@
 import type { User } from "@/types/profile";
 import { Share2, Settings2 } from "lucide-react";
 interface Props {
-    p: User;
-    followUser: (user: User) => void;
+  p: User;
+  followUser: (user: User) => void;
+  setFollowManagementIsOpen: (open: boolean) => void;
+  setOnlyBlock: (open: boolean) => void;
 }
 
-
-export function RequestProfileBtn({ p , followUser }: Props) {
+export function RequestProfileBtn({
+  p,
+  followUser,
+  setFollowManagementIsOpen,
+  setOnlyBlock,
+}: Props) {
   return (
     <div className="flex flex-row space-x-3">
       <button
@@ -16,7 +22,13 @@ export function RequestProfileBtn({ p , followUser }: Props) {
         <span className="text-[13px] text-white font-bold">دنبال کردن</span>
       </button>
 
-      <button className="littleBtn">
+      <button
+        className="littleBtn"
+        onClick={() => {
+          setFollowManagementIsOpen(true);
+          setOnlyBlock(true);
+        }}
+      >
         <Settings2 className="w-[22px]" />
       </button>
 

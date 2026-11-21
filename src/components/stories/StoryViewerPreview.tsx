@@ -47,7 +47,8 @@ function mapFeedGroup(group: StoryFeedGroup): StoryGroup | null {
     id: String(group.author.id),
     authorId: String(group.author.id),
     authorName,
-    avatarUrl: getAssetUrl(group.author.profile_pic) || "/images/unKnownFace.jpg",
+    avatarUrl:
+      getAssetUrl(group.author.profile_pic) || "/images/unKnownFace.jpg",
     ageLabel: getAgeLabel(validLatestCreatedAt),
     isOwnStory: group.isOwnStory,
     createdAt: validLatestCreatedAt,
