@@ -1365,36 +1365,84 @@
 }
 
 
-/* Story viewer mobile frame */
+/* Full-screen mobile story viewer, matching the Figma frame */
 @media (max-width: 640px) {
-  main[aria-label="نمایش استوری"] {
+  [role="dialog"][aria-label^="استوری‌های"] {
     width: 100vw;
     height: 100dvh;
     min-height: 100dvh;
-    padding: 0 !important;
-  }
-
-  main[aria-label="نمایش استوری"] > div {
-    width: 100vw;
-    height: 100dvh;
     max-width: 100vw;
-    gap: 0;
+    padding: 0 !important;
+    align-items: stretch;
+    justify-content: stretch;
   }
 
-  main[aria-label="نمایش استوری"] > div > section {
+  [role="dialog"][aria-label^="استوری‌های"] > section[aria-label^="استوری‌های"] {
     width: 100vw !important;
     height: 100dvh !important;
+    min-height: 100dvh;
     max-width: 100vw;
+    max-height: 100dvh;
     aspect-ratio: auto;
     border-radius: 0;
+    overflow: hidden;
   }
 
-  main[aria-label="نمایش استوری"] > div > section > .swiper {
-    width: 100%;
-    height: 100%;
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > img,
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > video {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100%;
+    min-height: 100%;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center;
   }
 
-  main[aria-label="نمایش استوری"] > div > section > div > footer {
-    bottom: 28px;
+  [role="dialog"][aria-label^="استوری‌های"] > button[aria-label="استوری بعدی"],
+  [role="dialog"][aria-label^="استوری‌های"] > button[aria-label="استوری قبلی"] {
+    display: none;
+  }
+
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > .pointer-events-none.absolute.inset-0 {
+    inset: 0;
+  }
+
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > .pointer-events-none.absolute.inset-0
+    > header {
+    height: 57px;
+    box-sizing: border-box;
+    gap: 10px;
+    padding: 12px 12px 0;
+  }
+
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > .pointer-events-none.absolute.inset-0
+    > header
+    > div:nth-child(2) {
+    height: 32px;
+    flex: 0 0 32px;
+  }
+
+  [role="dialog"][aria-label^="استوری‌های"]
+    > section[aria-label^="استوری‌های"]
+    > .pointer-events-none.absolute.inset-0
+    > footer {
+    right: 12px;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    left: 12px;
   }
 }
