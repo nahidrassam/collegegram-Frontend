@@ -1,6 +1,7 @@
 import { authFetch } from "./authFetch";
 import { handleResponse } from "./auth";
 import type { ApiResponse } from "@/types/postDetail";
+import type { SavedPostsResponse } from "@/types/profile";
 
 export interface SavedPostState {
   isSaved: boolean;
@@ -34,4 +35,29 @@ export async function unsavePost(
   });
 
   return handleResponse<ApiResponse<SavedPostState>>(response);
+}
+
+export async function getSavedPosts(
+  page = 1,
+  limit = 20,
+): Promise<SavedPostsResponse> {
+  if (
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    !Number.isSafeInteger(limit) ||
+    limit < 1 ||
+    limit > 50
+  ) {
+    throw new Error("مقادیر صفحه‌بندی معتبر نیست");
+  }
+
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  const response = await authFetch(`/api/users/me/saved?${params.toString()}`, {
+    method: "GET",
+  });
+
+  return handleResponse<SavedPostsResponse>(response);
 }
