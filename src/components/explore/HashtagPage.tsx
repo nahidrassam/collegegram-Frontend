@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { Image } from "lucide-react";
 import { getHashtagPosts } from "@/api/explore";
 import type { ExplorePost } from "@/types/explore";
@@ -8,6 +8,7 @@ import type { ExplorePost } from "@/types/explore";
 function HashtagPage() {
   const { hashtagId } = useParams<{ hashtagId: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [hashtagName, setHashtagName] = useState("");
   const [posts, setPosts] = useState<ExplorePost[]>([]);
@@ -204,7 +205,11 @@ function HashtagPage() {
                   type="button"
                   className="hashtag-post"
                   key={post.id}
-                  onClick={() => navigate(`/posts/${post.id}`)}
+                  onClick={() =>
+                    navigate(`/posts/${post.id}`, {
+                      state: { backgroundLocation: location },
+                    })
+                  }
                   aria-label={`مشاهده پست ${post.id}`}
                 >
                   {firstMedia ? (

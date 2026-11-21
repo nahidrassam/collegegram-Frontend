@@ -1,5 +1,5 @@
 import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import {
   formatCount,
@@ -17,6 +17,8 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, onToggleLike }: PostCardProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
@@ -53,7 +55,14 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
         </button>
       </header>
 
-      <PostMediaCarousel media={post.media} />
+      <PostMediaCarousel
+        media={post.media}
+        onOpenPost={() =>
+          navigate(`/posts/${post.id}`, {
+            state: { backgroundLocation: location },
+          })
+        }
+      />
 
       <div className="flex flex-col gap-2 px-4 py-3">
         <div className="flex items-center gap-4">
@@ -75,6 +84,11 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
 
           <button
             type="button"
+            onClick={() =>
+              navigate(`/posts/${post.id}`, {
+                state: { backgroundLocation: location },
+              })
+            }
             aria-label="دیدگاه"
             className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
           >

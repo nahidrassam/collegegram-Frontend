@@ -13,6 +13,7 @@ import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
 import FollowManagementModal from "../FollowManagementModal";
 import { useState } from "react";
+import { toAbsoluteUrl } from "@/lib/feed";
 
 interface Props {
   requesterId: number;
@@ -52,7 +53,7 @@ export function UserProfielInfo({
           />
         );
       case "blocked":
-        return <BlockedProfileBtn />;
+        return <BlockedProfileBtn user={p} onProfileRefresh={onProfileRefresh} />;
     }
   };
 
@@ -82,11 +83,7 @@ export function UserProfielInfo({
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
         <div className="flex flex-row items-center justify-between">
           <img
-            src={
-              p.profile?.profile_pic
-                ? p.profile?.profile_pic
-                : "/src/assets/unknown-face.jpg"
-            }
+            src={toAbsoluteUrl(p.profile?.profile_pic) ?? "/src/assets/unknown-face.jpg"}
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
@@ -126,11 +123,7 @@ export function UserProfielInfo({
     <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[200px] border-b ">
       <div className="flex flex-row space-x-10 items-center">
         <img
-          src={
-            p.profile?.profile_pic
-              ? p.profile?.profile_pic
-              : "/src/assets/unknown-face.jpg"
-          }
+          src={toAbsoluteUrl(p.profile?.profile_pic) ?? "/src/assets/unknown-face.jpg"}
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
