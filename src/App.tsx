@@ -5,6 +5,8 @@ import {
   Route,
   Navigate,
   useNavigate,
+  useLocation,
+  type Location,
 } from "react-router";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
@@ -23,7 +25,7 @@ import { HomeFeed } from "./components/feed/HomeFeed";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
 import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
-import TemporaryPostPage from "@/components/explore/TemporaryPostPage";
+import { PostDetailPage } from "@/components/post-detail/PostDetailPage";
 
 function StoryPreviewRoute() {
   const navigate = useNavigate();
@@ -39,10 +41,15 @@ function StoryPreviewRoute() {
   );
 }
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+  const backgroundLocation = (
+    location.state as { backgroundLocation?: Location } | null
+  )?.backgroundLocation;
+
   return (
-    <BrowserRouter>
-      <Routes>
+    <>
+      <Routes location={backgroundLocation ?? location}>
         <Route path="/" element={<Navigate to="/signup" replace />} />
         <Route path="/story-preview" element={<StoryPreviewRoute />} />
         <Route
@@ -71,12 +78,27 @@ function App() {
               path="/explore/hashtags/:hashtagId"
               element={<HashtagPage />}
             />
-            <Route path="/posts/:postId" element={<TemporaryPostPage />} />
+            <Route path="/posts/:postId" element={<PostDetailPage />} />
           </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/signup" replace />} />
       </Routes>
+      {backgroundLocation && (
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/posts/:postId" element={<PostDetailPage />} />
+          </Route>
+        </Routes>
+      )}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }
