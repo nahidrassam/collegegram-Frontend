@@ -19,10 +19,6 @@ import {
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/feed";
 import type { StoryFeedGroup, StoryLikeState } from "@/types/story";
-import type {
-  StoryGroup as LegacyStoryGroup,
-  StoryViewerProps as LegacyStoryViewerProps,
-} from "@/types/storyViewer";
 import unknownFace from "@/assets/unknown-face.jpg";
 import StoryLikersModal from "./StoryLikersModal";
 
@@ -390,7 +386,7 @@ export function StoryViewer({
                     <Star className="size-3" />
                   </span>
                 )}
-                <span className="whitespace-nowrap text-xs text-white/75">
+                <span className="whitespace-nowrap text-xs text-white/75" dir="rtl">
                   {formatRelativeTime(story.createdAt)}
                 </span>
                 <span className="max-w-28 truncate text-[13px] font-semibold">
@@ -427,7 +423,7 @@ export function StoryViewer({
                 )}
 
                 <div
-                  className="pointer-events-auto min-w-0 flex-1 text-right"
+                  className="pointer-events-auto min-w-0 flex-1 px-2 text-justify"
                   dir="rtl"
                 >
                   {caption &&
@@ -437,12 +433,12 @@ export function StoryViewer({
                         type="button"
                         onClick={() => setCaptionExpanded(true)}
                         aria-expanded={captionExpanded}
-                        className="block max-w-full break-words text-right text-[13px] leading-5 text-white drop-shadow"
+                        className="block max-w-full break-words text-justify text-[13px] leading-5 text-white drop-shadow"
                       >
                         {captionPreview}
                       </button>
                     ) : (
-                      <p className="break-words text-right text-[13px] leading-5 text-white drop-shadow">
+                      <p className="break-words text-justify text-[13px] leading-5 text-white drop-shadow">
                         {caption}
                       </p>
                     ))}
@@ -557,52 +553,4 @@ export function StoryViewer({
   );
 }
 
-function toFeedGroups(groups: LegacyStoryGroup[]): StoryFeedGroup[] {
-  return groups.map((group, groupIndex) => ({
-    author: {
-      id: Number(group.authorId ?? group.id) || groupIndex + 1,
-      user_name: group.authorName,
-      display_name: group.authorName,
-      profile_pic: group.avatarUrl || null,
-    },
-    isOwnStory: group.isOwnStory ?? false,
-    stories: group.slides.map((slide, slideIndex) => {
-      const publishedAt = slide.publishedAt ?? Date.now();
-      const parsedId = Number(slide.id);
-      return {
-        id:
-          Number.isSafeInteger(parsedId) && parsedId > 0
-            ? parsedId
-            : -(groupIndex * 1000 + slideIndex + 1),
-        type: "IMAGE" as const,
-        mediaUrl: slide.imageUrl || null,
-        text: slide.caption ?? null,
-        isCloseFriends: slide.isCloseFriends ?? false,
-        createdAt: new Date(publishedAt).toISOString(),
-        expiresAt: new Date(publishedAt + 24 * 60 * 60 * 1000).toISOString(),
-        viewersCount: slide.viewersCount ?? 0,
-        isViewed: false,
-        likeCount: slide.likeCount ?? 0,
-        isLiked: slide.isLiked ?? false,
-      };
-    }),
-  }));
-}
-
-function LegacyStoryViewer({
-  stories,
-  initialStoryIndex = 0,
-  slideDurationMs = SLIDE_DURATION_MS,
-  onClose,
-}: LegacyStoryViewerProps) {
-  return (
-    <StoryViewer
-      groups={toFeedGroups(stories)}
-      initialGroupIndex={initialStoryIndex}
-      onClose={onClose}
-      slideDurationMs={slideDurationMs}
-    />
-  );
-}
-
-export default LegacyStoryViewer;
+export default StoryViewer;
