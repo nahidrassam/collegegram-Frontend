@@ -1,5 +1,13 @@
-import { Bell } from "lucide-react";
+import { Bell, Pencil } from "lucide-react";
 import { NavLink } from "react-router";
+
+const navbarIconLinkClass = ({ isActive }: { isActive: boolean }) =>
+  [
+    "flex items-center justify-center rounded-full p-2",
+    "focus-visible:outline-none focus-visible:ring-2",
+    "focus-visible:ring-[#C44A21]",
+    isActive ? "bg-[#F9DCCF] text-[#C44A21]" : "text-[#57534E]",
+  ].join(" ");
 
 export function Navbar() {
   return (
@@ -17,22 +25,24 @@ export function Navbar() {
         />
       </div>
 
-      <NavLink
-        to="/notification"
-        aria-label="رفتن به اعلان‌ها"
-        className={({ isActive }) =>
-          [
-            "flex items-center justify-center rounded-full p-2",
-            "focus-visible:outline-none focus-visible:ring-2",
-            "focus-visible:ring-[#C44A21]",
-            isActive
-              ? "bg-[#F9DCCF] text-[#C44A21]"
-              : "text-[#57534E]",
-          ].join(" ")
-        }
-      >
-        <Bell aria-hidden="true" />
-      </NavLink>
+      <div className="flex flex-row items-center gap-1">
+        {/* لینک موقت تست مودال ویرایش پست؛ بعد از اتصال به منوی اصلی حذف شود. */}
+        <NavLink
+          to="/edit-post-test"
+          aria-label="تست ویرایش پست"
+          className={navbarIconLinkClass}
+        >
+          <Pencil aria-hidden="true" />
+        </NavLink>
+
+        <NavLink
+          to="/notification"
+          aria-label="رفتن به اعلان‌ها"
+          className={navbarIconLinkClass}
+        >
+          <Bell aria-hidden="true" />
+        </NavLink>
+      </div>
     </nav>
   );
 }

@@ -22,6 +22,7 @@ import { NotificationsPage } from "./components/notifications/NotificationsPage"
 import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
 import { PostDetailPage } from "@/components/post-detail/PostDetailPage";
+import EditPostTestPage from "@/components/posts/EditPostTestPage";
 
 function AppRoutes() {
   const location = useLocation();
@@ -58,6 +59,7 @@ function AppRoutes() {
               element={<HashtagPage />}
             />
             <Route path="/posts/:postId" element={<PostDetailPage />} />
+            <Route path="/edit-post-test" element={<EditPostTestPage />} />
           </Route>
         </Route>
 

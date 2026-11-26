@@ -1446,3 +1446,17 @@
     left: 12px;
   }
 }
+
+/* Edit Post Modal */
+@layer components {
+  .edit-post-media-note {
+    @apply flex w-full flex-row items-center justify-start gap-1.5 text-right text-xs leading-[18px];
+    direction: rtl;
+    color: #70655e;
+  }
+
+  .edit-post-readonly-text {
+    @apply w-full text-right text-xs leading-[18px];
+    color: #78716c;
+  }
+}

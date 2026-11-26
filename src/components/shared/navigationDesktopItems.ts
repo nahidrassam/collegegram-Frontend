@@ -5,6 +5,7 @@ import {
   Search,
   MessageCircle,
   User,
+  Pencil,
 } from "lucide-react";
 
 export const navigationDesktopItems = [
@@ -37,5 +38,11 @@ export const navigationDesktopItems = [
     path: "/profile",
     title: "پروفایل",
     icon: User,
+  },
+  // لینک موقت تست مودال ویرایش پست؛ بعد از اتصال به منوی اصلی حذف شود.
+  {
+    path: "/edit-post-test",
+    title: "ویرایش پست (تست)",
+    icon: Pencil,
   },
 ];
