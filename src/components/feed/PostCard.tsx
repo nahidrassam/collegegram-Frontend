@@ -1,6 +1,7 @@
-import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
+import { getCurrentUserId } from "@/lib/auth";
 import {
   formatCount,
   formatRelativeTime,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/feed";
 import type { HomeFeedPost } from "@/types/homefeed";
 import { PostMediaCarousel } from "./PostMediaCarousel";
+import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
 import unknownFace from "@/assets/unknown-face.jpg";
 
 interface PostCardProps {
@@ -26,6 +28,8 @@ export function PostCard({
 }: PostCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentUserId = getCurrentUserId();
+  const isOwner = currentUserId !== null && currentUserId === post.user.id;
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
@@ -53,13 +57,12 @@ export function PostCard({
           </span>
         </div>
 
-        <button
-          type="button"
-          aria-label="گزینه‌های بیشتر"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#70655E] transition hover:bg-[#F6F2EE]"
-        >
-          <MoreHorizontal className="size-5" />
-        </button>
+        <PostOptionsMenu
+          isOwner={isOwner}
+          onEdit={() => {}}
+          onCopyLink={() => {}}
+          onDelete={() => {}}
+        />
       </header>
 
       <PostMediaCarousel

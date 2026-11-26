@@ -12,6 +12,7 @@ import {
 import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
+import { getCurrentUserId } from "@/lib/auth";
 import type {
   CommentListData,
   PostComment,
@@ -168,6 +169,8 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
+  const currentUserId = getCurrentUserId();
+  const isOwner = currentUserId !== null && currentUserId === post.author.id;
   const author = (
     <PostDetailHeader
       author={post.author}
@@ -175,6 +178,7 @@ export function PostDetailPage() {
       createdAt={post.created_at}
       relativeTime={formatRelativeTime(post.created_at)}
       storyRing={storyRing}
+      isOwner={isOwner}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
@@ -430,6 +434,7 @@ export function PostDetailPage() {
       comments={comments}
       avatar={avatar}
       storyRing={storyRing}
+      isOwner={isOwner}
       actions={actions}
       composer={desktopComposer}
       onLikeComment={toggleCommentLike}
@@ -467,6 +472,7 @@ function PostDetailPanel({
   comments,
   avatar,
   storyRing,
+  isOwner,
   actions,
   composer,
   onLikeComment,
@@ -478,6 +484,7 @@ function PostDetailPanel({
   comments: CommentListData;
   avatar: string;
   storyRing: StoryRing;
+  isOwner: boolean;
   actions: ReactNode;
   composer: ReactNode;
   onLikeComment: (commentId: number) => void;
@@ -496,6 +503,7 @@ function PostDetailPanel({
         createdAt={post.created_at}
         relativeTime={formatRelativeTime(post.created_at)}
         storyRing={storyRing}
+        isOwner={isOwner}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
