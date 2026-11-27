@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
@@ -9,8 +10,10 @@ import {
   resolveProfilePic,
 } from "@/lib/feed";
 import type { HomeFeedPost } from "@/types/homefeed";
+import type { UpdatedPost } from "@/types/editpost";
 import { PostMediaCarousel } from "./PostMediaCarousel";
 import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
+import EditPostModal from "@/components/posts/EditPostModal";
 import unknownFace from "@/assets/unknown-face.jpg";
 
 interface PostCardProps {
@@ -18,6 +21,7 @@ interface PostCardProps {
   onToggleLike: (postId: number) => void;
   onToggleSave: (postId: number) => void;
   isSaving?: boolean;
+  onPostUpdated?: (post: UpdatedPost) => void;
 }
 
 export function PostCard({
@@ -25,6 +29,7 @@ export function PostCard({
   onToggleLike,
   onToggleSave,
   isSaving = false,
+  onPostUpdated,
 }: PostCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,6 +38,7 @@ export function PostCard({
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   return (
     <article className="overflow-hidden rounded-2xl border border-[#EBE2DA] bg-white">
@@ -59,7 +65,7 @@ export function PostCard({
 
         <PostOptionsMenu
           isOwner={isOwner}
-          onEdit={() => {}}
+          onEdit={() => setIsEditOpen(true)}
           onCopyLink={() => {}}
           onDelete={() => {}}
         />
@@ -158,6 +164,13 @@ export function PostCard({
           </p>
         )}
       </div>
+
+      <EditPostModal
+        isOpen={isEditOpen}
+        postId={post.id}
+        onClose={() => setIsEditOpen(false)}
+        onPostUpdated={onPostUpdated}
+      />
     </article>
   );
 }

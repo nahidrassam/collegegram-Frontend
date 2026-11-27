@@ -1,4 +1,4 @@
-import { Bell, Pencil } from "lucide-react";
+import { Bell } from "lucide-react";
 import { NavLink } from "react-router";
 
 const navbarIconLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -26,15 +26,6 @@ export function Navbar() {
       </div>
 
       <div className="flex flex-row items-center gap-1">
-        {/* لینک موقت تست مودال ویرایش پست؛ بعد از اتصال به منوی اصلی حذف شود. */}
-        <NavLink
-          to="/edit-post-test"
-          aria-label="تست ویرایش پست"
-          className={navbarIconLinkClass}
-        >
-          <Pencil aria-hidden="true" />
-        </NavLink>
-
         <NavLink
           to="/notification"
           aria-label="رفتن به اعلان‌ها"

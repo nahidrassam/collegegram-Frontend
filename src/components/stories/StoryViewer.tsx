@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   likeStory,
+  replyToStory,
   recordStoryView,
   storyUrl,
   unlikeStory,
@@ -64,6 +65,7 @@ export function StoryViewer({
   const [likersStoryId, setLikersStoryId] = useState<number | null>(null);
   const [replyText, setReplyText] = useState("");
   const [replyFocused, setReplyFocused] = useState(false);
+  const [replySending, setReplySending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const viewedRef = useRef<Set<number>>(new Set());
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -157,10 +159,33 @@ export function StoryViewer({
     }
   }, [orderedGroups, groupIndex, slideIndex]);
 
-  const handleReplySubmit = useCallback(() => {
-    if (!replyText.trim()) return;
-    setToast("پاسخ استوری به‌زودی فعال می‌شود.");
-  }, [replyText]);
+  const handleReplySubmit = useCallback(async () => {
+    const text = replyText.trim();
+    if (
+      !story ||
+      !text ||
+      group.isOwnStory ||
+      story.id <= 0 ||
+      replySending
+    ) {
+      return;
+    }
+
+    setReplySending(true);
+    try {
+      await replyToStory(story.id, text);
+      setReplyText("");
+      setToast(`پاسخ تو برای ${displayName(group)} فرستاده شد.`);
+    } catch (error) {
+      setToast(
+        error instanceof Error
+          ? error.message
+          : "ارسال پاسخ ناموفق بود. دوباره تلاش کن.",
+      );
+    } finally {
+      setReplySending(false);
+    }
+  }, [group, replySending, replyText, story]);
 
   const handleLikeToggle = useCallback(async () => {
     if (!story || !currentLike) return;
@@ -390,7 +415,7 @@ export function StoryViewer({
                     <Star className="size-3" />
                   </span>
                 )}
-                <span className="whitespace-nowrap text-xs text-white/75">
+                <span dir="rtl" className="whitespace-nowrap text-xs text-white/75">
                   {formatRelativeTime(story.createdAt)}
                 </span>
                 <span className="max-w-28 truncate text-[13px] font-semibold">
@@ -458,6 +483,7 @@ export function StoryViewer({
                 <input
                   type="text"
                   value={replyText}
+                  disabled={replySending || group.isOwnStory}
                   onChange={(event) => setReplyText(event.target.value)}
                   onFocus={() => setReplyFocused(true)}
                   onBlur={() => setReplyFocused(false)}
@@ -510,8 +536,9 @@ export function StoryViewer({
                 <button
                   type="button"
                   onClick={handleReplySubmit}
+                  disabled={replySending || group.isOwnStory}
                   aria-label="ارسال پاسخ"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-white transition active:scale-90"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-white transition active:scale-90 disabled:cursor-wait disabled:opacity-60"
                 >
                   <Send className="size-5" />
                 </button>

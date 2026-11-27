@@ -17,6 +17,37 @@ interface StoryItemResponse {
   data: StoryItem;
 }
 
+export interface StoryReplyResponse {
+  success: boolean;
+  message: string;
+  data: {
+    conversationId: number;
+    message: {
+      id: number;
+      type: "STORY_REPLY";
+      text: string;
+      storyId: number;
+      sentAt: string;
+      isSent: boolean;
+      isSeen: boolean;
+    };
+    story: StoryItem & { author: import("@/types/story").StoryAuthor };
+  };
+}
+
+export async function replyToStory(
+  storyId: number,
+  text: string,
+): Promise<StoryReplyResponse["data"]> {
+  const response = await authFetch(`/api/stories/${storyId}/reply`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  const result = await handleResponse<StoryReplyResponse>(response);
+  return result.data;
+}
+
 export async function createStory(data: {
   media: File;
   text?: string;

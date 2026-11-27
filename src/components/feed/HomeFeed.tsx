@@ -5,6 +5,7 @@ import { getHomeFeed } from "@/api/homefeed";
 import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import type { HomeFeedPost } from "@/types/homefeed";
+import type { UpdatedPost } from "@/types/editpost";
 import type { NewPostOutletContext } from "@/types/newpost";
 import { PostCard } from "./PostCard";
 import { FeedSkeleton } from "./FeedSkeleton";
@@ -187,6 +188,22 @@ export function HomeFeed() {
     [posts],
   );
 
+  const handlePostUpdated = useCallback((updated: UpdatedPost) => {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === updated.id
+          ? {
+              ...post,
+              caption: updated.caption,
+              hashtags: updated.hashtags.map((h) => ({
+                hashtag: h.hashtag,
+              })),
+            }
+          : post,
+      ),
+    );
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
       <StoriesBar />
@@ -229,6 +246,7 @@ export function HomeFeed() {
                 onToggleLike={toggleLike}
                 onToggleSave={toggleSave}
                 isSaving={pendingSaveIds.has(post.id)}
+                onPostUpdated={handlePostUpdated}
               />
             ))}
 
