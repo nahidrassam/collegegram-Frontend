@@ -3,6 +3,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { DialogTrigger } from "@/components/ui/dialog";
 import type { UserProfileInfo } from "@/types/profile";
 import { readProfile } from "@/lib/utils";
+import { getCurrentUserId } from "@/lib/auth";
 import { myFollowerListRequest, myFollowingListRequest } from "@/api/follow";
 import { useState } from "react";
 import FollowerFollowingModal from "../FollowerFollowingModal";
@@ -13,6 +14,7 @@ interface Props {
 }
 export function OwnerUserProfielInfo({ profile }: Props) {
   const isMobile = useIsMobile();
+  const requesterId = getCurrentUserId() ?? -1;
   const {
     userName,
     displayName,
@@ -97,6 +99,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
           <FollowerFollowingModal
             open={FollowListModalIsOpen}
             onOpenChange={setFollowListModalIsOpen}
+            requesterId={requesterId}
             user_name={userName}
             title={modalTitle}
             listFollowed={listFollowed}
@@ -161,15 +164,18 @@ export function OwnerUserProfielInfo({ profile }: Props) {
   }
 
   return (
-    <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[200px] border-b ">
-      <div className="flex flex-row space-x-10 items-center">
+    <section
+      className="mt-[32px] flex h-auto min-h-[200px] w-full max-w-[698px] flex-col gap-5 border-b bg-white pb-5"
+      dir="rtl"
+    >
+      <div className="flex min-w-0 items-start gap-6">
         <img
           src={picture ? picture : "/src/assets/unknown-face.jpg"}
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
 
-        <div className="space-y-2 w-full max-w-[219px]">
+        <div className="min-w-0 flex-1 space-y-2">
           <h3 className="text-[13px] text-[#57534E]">@{userName}</h3>
           <h1 className="text-[20px] font-bold">
             {displayName ? displayName : userName}
@@ -177,6 +183,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
           <FollowerFollowingModal
             open={FollowListModalIsOpen}
             onOpenChange={setFollowListModalIsOpen}
+            requesterId={requesterId}
             user_name={userName}
             title={modalTitle}
             listFollowed={listFollowed}
@@ -216,7 +223,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-row space-x-3">
+      <div className="flex w-full flex-row gap-3">
         <DialogTrigger className="flex flex-row justify-center items-center space-x-2 w-[80%] h-[36px] border border-[#E6E2DC] rounded-full cursor-pointer">
           <Pencil className="w-[15px]" />
           <span className="text-[13px] font-bold">ویرایش پروفایل</span>

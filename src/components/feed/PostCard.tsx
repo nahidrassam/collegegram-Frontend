@@ -20,6 +20,7 @@ interface PostCardProps {
   post: HomeFeedPost;
   onToggleLike: (postId: number) => void;
   onToggleSave: (postId: number) => void;
+  onOpenShare: () => void;
   isSaving?: boolean;
   onPostUpdated?: (post: UpdatedPost) => void;
 }
@@ -28,6 +29,7 @@ export function PostCard({
   post,
   onToggleLike,
   onToggleSave,
+  onOpenShare,
   isSaving = false,
   onPostUpdated,
 }: PostCardProps) {
@@ -113,8 +115,15 @@ export function PostCard({
 
           <button
             type="button"
+            onClick={onOpenShare}
+            disabled={post.is_close_friends}
             aria-label="اشتراک‌گذاری"
-            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+            title={
+              post.is_close_friends
+                ? "پست‌های کلوز فرند قابل ارسال نیستند"
+                : undefined
+            }
+            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Send className="size-6 text-[#1F1A17]" />
           </button>

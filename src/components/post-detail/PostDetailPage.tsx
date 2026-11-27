@@ -29,6 +29,11 @@ import { PostDetailMobile } from "./PostDetailMobile";
 import { PostDetailHeader, type StoryRing } from "./PostDetailHeader";
 import { CommentSuccessToast } from "./CommentSuccessToast";
 import EditPostModal from "@/components/posts/EditPostModal";
+import { SharePostModal } from "@/components/share-post/SharePostModal";
+import {
+  notifySavedPostStateChanged,
+  subscribeToSavedPostState,
+} from "@/lib/savedPostEvents";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
@@ -53,6 +58,7 @@ export function PostDetailPage() {
   const [replyTreeVersion, setReplyTreeVersion] = useState(0);
   const [replyTarget, setReplyTarget] = useState<PostComment | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -90,6 +96,7 @@ export function PostDetailPage() {
         if (cancelled) return;
 
         setPost(postResult.data);
+        setIsSaved(postResult.data.isSaved);
         setComments(commentsResult.data);
       } catch (loadError) {
         if (cancelled) return;
@@ -142,6 +149,14 @@ export function PostDetailPage() {
     };
   }, [post?.author.id]);
 
+  useEffect(
+    () =>
+      subscribeToSavedPostState(({ postId: changedPostId, isSaved: saved }) => {
+        if (post?.id === changedPostId) setIsSaved(saved);
+      }),
+    [post?.id],
+  );
+
   if (loading) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -186,6 +201,16 @@ export function PostDetailPage() {
     />
   );
   const media = <PostDetailMedia media={post.media} />;
+  const caption = post.caption ? (
+    <div className="shrink-0 border-b border-[#EBE2DA] px-4 py-3" dir="rtl">
+      <p className="text-sm leading-7 text-[#1F1A17]">
+        <span className="font-bold">
+          {post.author.display_name || post.author.user_name}
+        </span>{" "}
+        {post.caption}
+      </p>
+    </div>
+  ) : null;
   const toggleSave = async () => {
     if (isSaving) return;
 
@@ -198,7 +223,10 @@ export function PostDetailPage() {
       const result = nextState
         ? await savePost(post.id)
         : await unsavePost(post.id);
-      setIsSaved(result.data.isSaved);
+      notifySavedPostStateChanged({
+        postId: post.id,
+        isSaved: result.data.isSaved,
+      });
     } catch {
       setIsSaved(previousState);
     } finally {
@@ -404,11 +432,13 @@ export function PostDetailPage() {
       isLiked={post.isLiked}
       commentCount={comments.totalCount}
       isSaved={isSaved}
+      isCloseFriends={post.is_close_friends}
       isLiking={isLiking}
       isSaving={isSaving}
       onToggleLike={toggleLike}
       onToggleSave={toggleSave}
       onOpenComments={focusCommentInput}
+      onOpenShare={() => setIsShareOpen(true)}
     />
   );
   const commentsView = (
@@ -467,6 +497,7 @@ export function PostDetailPage() {
         author={author}
         media={media}
         actions={actions}
+        caption={caption}
         comments={commentsView}
         composer={mobileComposer}
         onBack={closePost}
@@ -480,6 +511,13 @@ export function PostDetailPage() {
         postId={post.id}
         onClose={() => setIsEditOpen(false)}
         onPostUpdated={handlePostUpdated}
+      />
+      <SharePostModal
+        open={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        postId={post.id}
+        isCloseFriends={post.is_close_friends}
+        isSaved={isSaved}
       />
     </div>
   );

@@ -162,7 +162,7 @@
   }
 
   .profilInfo {
-    @apply flex flex-row justify-between space-x-2 text-[13px] text-[#57534E];
+    @apply flex flex-row flex-wrap justify-start gap-x-4 gap-y-2 text-[13px] text-[#57534E];
   }
 
   .littleBtn {

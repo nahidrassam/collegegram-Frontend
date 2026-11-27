@@ -5,6 +5,7 @@ interface Props {
   author: ReactNode;
   media: ReactNode;
   actions: ReactNode;
+  caption: ReactNode;
   comments: ReactNode;
   composer: ReactNode;
   onBack: () => void;
@@ -14,6 +15,7 @@ export function PostDetailMobile({
   author,
   media,
   actions,
+  caption,
   comments,
   composer,
   onBack,
@@ -37,6 +39,8 @@ export function PostDetailMobile({
       <div className="h-[min(52dvh,520px)] shrink-0">{media}</div>
 
       {actions}
+
+      {caption}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {comments}
