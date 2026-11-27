@@ -1,6 +1,7 @@
-import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
+import { getCurrentUserId } from "@/lib/auth";
 import {
   formatCount,
   formatRelativeTime,
@@ -9,16 +10,26 @@ import {
 } from "@/lib/feed";
 import type { HomeFeedPost } from "@/types/homefeed";
 import { PostMediaCarousel } from "./PostMediaCarousel";
+import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
 import unknownFace from "@/assets/unknown-face.jpg";
 
 interface PostCardProps {
   post: HomeFeedPost;
   onToggleLike: (postId: number) => void;
+  onToggleSave: (postId: number) => void;
+  isSaving?: boolean;
 }
 
-export function PostCard({ post, onToggleLike }: PostCardProps) {
+export function PostCard({
+  post,
+  onToggleLike,
+  onToggleSave,
+  isSaving = false,
+}: PostCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentUserId = getCurrentUserId();
+  const isOwner = currentUserId !== null && currentUserId === post.user.id;
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
@@ -46,13 +57,12 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
           </span>
         </div>
 
-        <button
-          type="button"
-          aria-label="گزینه‌های بیشتر"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#70655E] transition hover:bg-[#F6F2EE]"
-        >
-          <MoreHorizontal className="size-5" />
-        </button>
+        <PostOptionsMenu
+          isOwner={isOwner}
+          onEdit={() => {}}
+          onCopyLink={() => {}}
+          onDelete={() => {}}
+        />
       </header>
 
       <PostMediaCarousel
@@ -105,10 +115,20 @@ export function PostCard({ post, onToggleLike }: PostCardProps) {
 
           <button
             type="button"
-            aria-label="ذخیره"
-            className="ms-auto flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+            onClick={() => onToggleSave(post.id)}
+            disabled={isSaving}
+            aria-label={post.isSaved ? "حذف از ذخیره‌شده‌ها" : "ذخیره"}
+            aria-pressed={post.isSaved}
+            className="ms-auto flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE] disabled:cursor-wait disabled:opacity-60"
           >
-            <Bookmark className="size-6 text-[#1F1A17]" />
+            <Bookmark
+              className={cn(
+                "size-6",
+                post.isSaved
+                  ? "fill-[#1F1A17] text-[#1F1A17]"
+                  : "text-[#1F1A17]",
+              )}
+            />
           </button>
         </div>
 
