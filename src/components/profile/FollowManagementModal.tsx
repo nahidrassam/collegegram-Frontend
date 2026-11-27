@@ -18,6 +18,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   user: User;
   isCloseFriend: boolean;
+  onCloseFriendStatusChange: (isCloseFriend: boolean) => void;
   onProfileRefresh: () => Promise<void>;
   onlyBlock?: boolean;
 }
@@ -27,21 +28,36 @@ function FollowManagementModal({
   onOpenChange,
   user,
   isCloseFriend,
+  onCloseFriendStatusChange,
   onProfileRefresh,
   onlyBlock,
 }: Props) {
   const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
+  const [isUpdatingCloseFriend, setIsUpdatingCloseFriend] = useState(false);
 
   const closeFriendHandler = async () => {
+    if (isUpdatingCloseFriend) return;
+
+    const previousStatus = isCloseFriend;
+    const nextStatus = !previousStatus;
+    onCloseFriendStatusChange(nextStatus);
+    setIsUpdatingCloseFriend(true);
+
     try {
-      if (!user.closeFriendStatus) await closeFriendRequest(user.id);
-      else uncloseFriendRequest(user.id);
-      onProfileRefresh();
+      if (nextStatus) await closeFriendRequest(user.id);
+      else await uncloseFriendRequest(user.id);
       onOpenChange(false);
+      try {
+        await onProfileRefresh();
+      } catch (refreshError) {
+        console.error(refreshError);
+      }
     } catch (error) {
+      onCloseFriendStatusChange(previousStatus);
       console.error(error);
+    } finally {
+      setIsUpdatingCloseFriend(false);
     }
-    console.log("Close friend clicked");
   };
 
   const UnfollowHandler = async () => {
@@ -147,6 +163,7 @@ function FollowManagementModal({
                   <>
                     <button
                       onClick={closeFriendHandler}
+                      disabled={isUpdatingCloseFriend}
                       className="flex items-center gap-3 py-5 text-[16px] font-medium"
                     >
                       <Star className="w-6 h-6 text-[#57534E]" />

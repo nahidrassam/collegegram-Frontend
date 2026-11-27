@@ -10,11 +10,18 @@ import type { NewPostOutletContext } from "@/types/newpost";
 import { PostCard } from "./PostCard";
 import { FeedSkeleton } from "./FeedSkeleton";
 import { StoriesBar } from "@/components/stories/StoriesBar";
+import { SharePostModal } from "@/components/share-post/SharePostModal";
+import {
+  notifySavedPostStateChanged,
+  subscribeToSavedPostState,
+} from "@/lib/savedPostEvents";
 
 export function HomeFeed() {
   const { postsVersion } = useOutletContext<NewPostOutletContext>();
 
   const [posts, setPosts] = useState<HomeFeedPost[]>([]);
+  const [shareTarget, setShareTarget] = useState<HomeFeedPost | null>(null);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -27,6 +34,21 @@ export function HomeFeed() {
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const saveLocks = useRef(new Set<number>());
+
+  useEffect(
+    () =>
+      subscribeToSavedPostState(({ postId, isSaved }) => {
+        setPosts((current) =>
+          current.map((post) =>
+            post.id === postId ? { ...post, isSaved } : post,
+          ),
+        );
+        setShareTarget((current) =>
+          current?.id === postId ? { ...current, isSaved } : current,
+        );
+      }),
+    [],
+  );
 
   // نگه‌داشتن آخرین وضعیت برای استفاده در callback پایدار و Observer
   const stateRef = useRef({ nextCursor, hasMore, loadingMore, initialLoading });
@@ -163,13 +185,10 @@ export function HomeFeed() {
           ? await savePost(postId)
           : await unsavePost(postId);
 
-        setPosts((current) =>
-          current.map((post) =>
-            post.id === postId
-              ? { ...post, isSaved: result.data.isSaved }
-              : post,
-          ),
-        );
+        notifySavedPostStateChanged({
+          postId,
+          isSaved: result.data.isSaved,
+        });
       } catch {
         setPosts((current) =>
           current.map((post) =>
@@ -245,10 +264,24 @@ export function HomeFeed() {
                 post={post}
                 onToggleLike={toggleLike}
                 onToggleSave={toggleSave}
+                onOpenShare={() => {
+                  setShareTarget(post);
+                  setIsShareOpen(true);
+                }}
                 isSaving={pendingSaveIds.has(post.id)}
                 onPostUpdated={handlePostUpdated}
               />
             ))}
+
+            {shareTarget && (
+              <SharePostModal
+                open={isShareOpen}
+                onOpenChange={setIsShareOpen}
+                postId={shareTarget.id}
+                isCloseFriends={shareTarget.is_close_friends}
+                isSaved={shareTarget.isSaved}
+              />
+            )}
 
             {loadingMore && <FeedSkeleton count={1} />}
 

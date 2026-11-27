@@ -9,6 +9,8 @@ import {
 import type { FollowRelation } from "@/types/follow";
 import FollowListItem from "./FollowListItem";
 import { followRequest } from "@/api/follow";
+import { unblockRequest } from "@/api/block";
+import { useEffect, useState } from "react";
 
 interface Props {
   open: boolean;
@@ -33,10 +35,26 @@ function FollowerFollowingModal({
   listMessage,
   ChangeList,
 }: Props) {
+  const [unblockedIds, setUnblockedIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+
+  useEffect(() => {
+    if (open) setUnblockedIds(new Set());
+  }, [open]);
+
   const onFollowHandler = async (userId: number) => {
     try {
       const respose = await followRequest(userId);
       if (respose.result.status == "ACCEPTED" && ChangeList) ChangeList(userId);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  const onUnblockHandler = async (userId: number) => {
+    try {
+      await unblockRequest(userId);
+      setUnblockedIds((current) => new Set(current).add(userId));
     } catch (err) {
       console.error(err);
     }
@@ -90,6 +108,11 @@ function FollowerFollowingModal({
                       requesterId={requesterId ? requesterId : -1}
                       buttonTitle="دنبال شده"
                       buttonColor="#FFFFFF"
+                      isBlockedByRequester={
+                        user.isBlockedByRequester &&
+                        !unblockedIds.has(user.id ?? -1)
+                      }
+                      onUnblockHandler={onUnblockHandler}
                     />
                   );
                 })}
@@ -104,6 +127,11 @@ function FollowerFollowingModal({
                       buttonTitle="دنبال کردن"
                       buttonColor="#D43A0C"
                       onFollowHandler={onFollowHandler}
+                      isBlockedByRequester={
+                        user.isBlockedByRequester &&
+                        !unblockedIds.has(user.id ?? -1)
+                      }
+                      onUnblockHandler={onUnblockHandler}
                     />
                   );
                 })}

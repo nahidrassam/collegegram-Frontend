@@ -1,4 +1,4 @@
-import { Link } from "lucide-react";
+import { Link, Star } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { User, ProfileViewMode } from "@/types/profile";
 
@@ -12,7 +12,7 @@ import { OwnerFollowBox } from "../littleComponent/OwnerFollowBox";
 import { FollowedFollowBox } from "../littleComponent/FollowedFollowBox";
 import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
 import FollowManagementModal from "../FollowManagementModal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toAbsoluteUrl } from "@/lib/feed";
 
 interface Props {
@@ -35,6 +35,19 @@ export function UserProfielInfo({
 }: Props) {
   const [FollowManagementIsOpen, setFollowManagementIsOpen] = useState(false);
   const [onlyBlock, setOnlyBlock] = useState(false);
+  const [isCloseFriend, setIsCloseFriend] = useState(p.closeFriendStatus);
+
+  useEffect(() => {
+    setIsCloseFriend(p.closeFriendStatus);
+  }, [p.closeFriendStatus]);
+
+  const closeFriendBadge =
+    isCloseFriend && mode !== "blocked" ? (
+      <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-[#E7F6EF] px-3 py-1 text-[13px] font-bold text-[#16834A]">
+        <Star aria-hidden="true" className="size-4" />
+        جمع صمیمی
+      </span>
+    ) : null;
   const renderProfileButtons = () => {
     switch (mode) {
       case "owner":
@@ -104,8 +117,9 @@ export function UserProfielInfo({
 
         <div className="flex flex-col space-y-2">
           <h3 className="text-[13px] text-[#57534E]">@{p.user_name}</h3>
-          <h1 className="text-[20px] font-bold">
+          <h1 className="flex flex-col items-start gap-2 text-[20px] font-bold">
             {p.profile?.display_name ? p.profile?.display_name : p.user_name}
+            {closeFriendBadge}
           </h1>
           <p className="text-[14px] text-[#57534E]">
             {p.profile?.bio ? p.profile?.bio : "هنوز بیویی نوشته نشده"}
@@ -123,7 +137,8 @@ export function UserProfielInfo({
           open={FollowManagementIsOpen}
           onOpenChange={setFollowManagementIsOpen}
           user={p}
-          isCloseFriend={p.closeFriendStatus}
+          isCloseFriend={isCloseFriend}
+          onCloseFriendStatusChange={setIsCloseFriend}
           onProfileRefresh={onProfileRefresh}
           onlyBlock={onlyBlock}
         />
@@ -133,8 +148,11 @@ export function UserProfielInfo({
   }
 
   return (
-    <section className="flex flex-col justify-between bg-white mt-[32px] pb-2 max-w-[698px] w-full h-[200px] border-b ">
-      <div className="flex flex-row space-x-10 items-center">
+    <section
+      className="mt-[32px] flex h-auto min-h-[200px] w-full max-w-[698px] flex-col gap-5 border-b bg-white pb-5"
+      dir="rtl"
+    >
+      <div className="flex min-w-0 items-start gap-6">
         <img
           src={
             toAbsoluteUrl(p.profile?.profile_pic) ??
@@ -144,10 +162,11 @@ export function UserProfielInfo({
           className="w-[80px] h-[80px] rounded-full"
         />
 
-        <div className="space-y-2 w-full max-w-[219px]">
+        <div className="min-w-0 flex-1 space-y-2">
           <h3 className="text-[13px] text-[#57534E]">@{p.user_name}</h3>
-          <h1 className="text-[20px] font-bold">
+          <h1 className="flex flex-col items-start gap-2 text-[20px] font-bold">
             {p.profile?.display_name ? p.profile?.display_name : p.user_name}
+            {closeFriendBadge}
           </h1>
           <ul className="profilInfo">{renderFollowBox()}</ul>
           <p className="text-[14px] text-[#57534E]">
@@ -164,12 +183,13 @@ export function UserProfielInfo({
         </div>
       </div>
 
-      {renderProfileButtons()}
+      <div className="w-full">{renderProfileButtons()}</div>
       <FollowManagementModal
         open={FollowManagementIsOpen}
         onOpenChange={setFollowManagementIsOpen}
         user={p}
-        isCloseFriend={p.closeFriendStatus}
+        isCloseFriend={isCloseFriend}
+        onCloseFriendStatusChange={setIsCloseFriend}
         onProfileRefresh={onProfileRefresh}
         onlyBlock={onlyBlock}
       />

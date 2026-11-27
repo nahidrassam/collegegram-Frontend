@@ -34,6 +34,7 @@ export interface PostDetail {
   author: PostAuthor;
   likeCount: number;
   isLiked: boolean;
+  isSaved: boolean;
 }
 
 export interface ApiResponse<T> {
