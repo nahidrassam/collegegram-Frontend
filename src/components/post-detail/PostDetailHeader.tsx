@@ -10,6 +10,7 @@ interface Props {
   relativeTime: string;
   storyRing?: StoryRing;
   isOwner: boolean;
+  onEdit: () => void;
 }
 
 export function PostDetailHeader({
@@ -19,6 +20,7 @@ export function PostDetailHeader({
   relativeTime,
   storyRing = null,
   isOwner,
+  onEdit,
 }: Props) {
   return (
     <div
@@ -48,7 +50,7 @@ export function PostDetailHeader({
 
       <PostOptionsMenu
         isOwner={isOwner}
-        onEdit={() => {}}
+        onEdit={onEdit}
         onCopyLink={() => {}}
         onDelete={() => {}}
       />

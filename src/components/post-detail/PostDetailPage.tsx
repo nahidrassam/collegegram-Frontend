@@ -18,6 +18,7 @@ import type {
   PostComment,
   PostDetail,
 } from "@/types/postDetail";
+import type { UpdatedPost } from "@/types/editpost";
 import unknownFace from "@/assets/unknown-face.jpg";
 import { CommentComposer } from "./CommentComposer";
 import { CommentList } from "./CommentList";
@@ -27,6 +28,7 @@ import { PostDetailMedia } from "./PostDetailMedia";
 import { PostDetailMobile } from "./PostDetailMobile";
 import { PostDetailHeader, type StoryRing } from "./PostDetailHeader";
 import { CommentSuccessToast } from "./CommentSuccessToast";
+import EditPostModal from "@/components/posts/EditPostModal";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
@@ -59,6 +61,7 @@ export function PostDetailPage() {
   );
   const [commentError, setCommentError] = useState<string | null>(null);
   const [showCommentSuccess, setShowCommentSuccess] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const likePendingRef = useRef(false);
@@ -179,6 +182,7 @@ export function PostDetailPage() {
       relativeTime={formatRelativeTime(post.created_at)}
       storyRing={storyRing}
       isOwner={isOwner}
+      onEdit={() => setIsEditOpen(true)}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
@@ -246,6 +250,13 @@ export function PostDetailPage() {
       likePendingRef.current = false;
       setIsLiking(false);
     }
+  };
+  const handlePostUpdated = (updated: UpdatedPost) => {
+    setPost((current) =>
+      current
+        ? { ...current, caption: updated.caption, hashtags: updated.hashtags }
+        : current,
+    );
   };
   const submitComment = async (content: string): Promise<boolean> => {
     if (isSubmittingComment || post.comments_disabled) return false;
@@ -437,6 +448,7 @@ export function PostDetailPage() {
       isOwner={isOwner}
       actions={actions}
       composer={desktopComposer}
+      onEdit={() => setIsEditOpen(true)}
       onLikeComment={toggleCommentLike}
       onReplyComment={(comment) => setReplyTarget(comment)}
       pendingLikeIds={pendingCommentLikes}
@@ -463,6 +475,12 @@ export function PostDetailPage() {
         show={showCommentSuccess}
         onHide={() => setShowCommentSuccess(false)}
       />
+      <EditPostModal
+        isOpen={isEditOpen}
+        postId={post.id}
+        onClose={() => setIsEditOpen(false)}
+        onPostUpdated={handlePostUpdated}
+      />
     </div>
   );
 }
@@ -475,6 +493,7 @@ function PostDetailPanel({
   isOwner,
   actions,
   composer,
+  onEdit,
   onLikeComment,
   onReplyComment,
   pendingLikeIds,
@@ -487,6 +506,7 @@ function PostDetailPanel({
   isOwner: boolean;
   actions: ReactNode;
   composer: ReactNode;
+  onEdit: () => void;
   onLikeComment: (commentId: number) => void;
   onReplyComment: (comment: PostComment) => void;
   pendingLikeIds: ReadonlySet<number>;
@@ -504,6 +524,7 @@ function PostDetailPanel({
         relativeTime={formatRelativeTime(post.created_at)}
         storyRing={storyRing}
         isOwner={isOwner}
+        onEdit={onEdit}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
