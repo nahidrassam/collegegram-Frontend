@@ -57,6 +57,21 @@ export async function getHashtagPosts(
   return handleResponse<HashtagPostsResponse>(response);
 }
 
+export async function saveSearchHistory(
+  query: string,
+  type: SearchHistoryType,
+): Promise<void> {
+  const response = await authFetch("/api/explore/history", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query, type }),
+  });
+
+  await handleResponse(response);
+}
+
 export async function getSearchHistory(
   type?: SearchHistoryType,
 ): Promise<SearchHistoryResponse> {

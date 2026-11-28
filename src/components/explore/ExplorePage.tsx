@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import {
@@ -6,11 +7,11 @@ import {
   Images,
   Clock3,
   X,
-  Trash2,
 } from "lucide-react";
 import {
   getExplore,
   getSearchHistory,
+  saveSearchHistory,
   deleteSearchHistoryItem,
   clearSearchHistory,
 } from "@/api/explore";
@@ -19,7 +20,6 @@ import type {
   ExploreData,
   ExploreFilter,
   ExplorePeopleData,
-  ExplorePostsData,
   ExploreHashtagsData,
   ExploreAllData,
   ExplorePerson,
@@ -63,7 +63,7 @@ export default function ExplorePage() {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  const [showHistory, setShowHistory] = useState(false);
+  const [showHistory, setShowHistory] = useState(true);
   const [history, setHistory] = useState<SearchHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -75,7 +75,6 @@ export default function ExplorePage() {
   const observerTarget = useRef<HTMLDivElement | null>(null);
   const loadingMoreRef = useRef(false);
 
-  const historyType = getHistoryType(filter);
   const showingHistory = showHistory && !search.trim();
 
   useEffect(() => {
@@ -138,7 +137,7 @@ export default function ExplorePage() {
       setHistoryError(null);
 
       try {
-        const response = await getSearchHistory(historyType);
+        const response = await getSearchHistory();
 
         if (isActive) {
           setHistory(response.history);
@@ -161,7 +160,29 @@ export default function ExplorePage() {
     return () => {
       isActive = false;
     };
-  }, [showingHistory, historyType]);
+  }, [showingHistory]);
+
+  const handleSaveSearch = async (
+    query: string = search,
+    selectedFilter: ExploreFilter = filter,
+  ) => {
+    const normalizedQuery = query.trim();
+
+    if (!normalizedQuery) return;
+
+    try {
+      await saveSearchHistory(
+        normalizedQuery,
+        getHistoryType(selectedFilter),
+      );
+    } catch (err) {
+      setHistoryError(
+        err instanceof Error
+          ? err.message
+          : "ثبت جست‌وجو در تاریخچه انجام نشد",
+      );
+    }
+  };
 
   const handleLoadMore = useCallback(async () => {
     if (!nextCursor || !hasMore || loadingMoreRef.current) return;
@@ -374,7 +395,7 @@ export default function ExplorePage() {
     setHistoryError(null);
 
     try {
-      await clearSearchHistory(historyType);
+      await clearSearchHistory();
       setHistory([]);
     } catch (err) {
       setHistoryError(
@@ -394,7 +415,7 @@ export default function ExplorePage() {
   const clearSearch = () => {
     setSearch("");
     setFilter("all");
-    setShowHistory(false);
+    setShowHistory(true);
   };
 
   const renderPerson = (person: ExplorePerson) => {
@@ -413,9 +434,10 @@ export default function ExplorePage() {
         <button
           type="button"
           className="explore-person-profile"
-          onClick={() =>
-            navigate(`/profile/${encodeURIComponent(person.user_name)}`)
-          }
+          onClick={async () => {
+            await handleSaveSearch(debouncedSearch);
+            navigate(`/profile/${encodeURIComponent(person.user_name)}`);
+          }}
         >
           <img
             src={person.profile?.profile_pic || unknownFace}
@@ -456,7 +478,9 @@ export default function ExplorePage() {
         <input
           type="search"
           value={search}
-          onFocus={() => setShowHistory(true)}
+          onFocus={() => {
+            if (!search.trim()) setShowHistory(true);
+          }}
           onChange={(event) => {
             const value = event.target.value;
             setSearch(value);
@@ -465,6 +489,11 @@ export default function ExplorePage() {
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setShowHistory(false);
+            }
+
+            if (event.key === "Enter") {
+              event.preventDefault();
+              void handleSaveSearch(search);
             }
           }}
           placeholder="جست‌وجو"
@@ -475,10 +504,7 @@ export default function ExplorePage() {
           <button
             type="button"
             className="explore-search-clear"
-            onClick={() => {
-              setSearch("");
-              setShowHistory(true);
-            }}
+            onClick={clearSearch}
             aria-label="پاک کردن جست‌وجو"
           >
             <X size={16} />
@@ -486,75 +512,107 @@ export default function ExplorePage() {
         )}
       </div>
 
-      <div className="explore-filters">
-        {filters.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            onClick={() => setFilter(item.value)}
-            className={`explore-filter ${
-              filter === item.value ? "explore-filter-active" : ""
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {!showingHistory && (
+        <div className="explore-filters">
+          {filters.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => setFilter(item.value)}
+              className={`explore-filter ${
+                filter === item.value ? "explore-filter-active" : ""
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {showingHistory ? (
-        <div className="explore-history">
-          <div className="explore-history-header">
-            <h2>جست‌وجوهای اخیر</h2>
-            {history.length > 0 && (
-              <button
-                type="button"
-                onClick={handleClearHistory}
-                disabled={historyActionLoading}
-                className="explore-history-clear"
-              >
-                پاک کردن همه
-              </button>
+        <>
+          <div className="explore-history">
+            <div className="explore-history-header">
+              <h2>جست‌وجوهای اخیر</h2>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearHistory}
+                  disabled={historyActionLoading}
+                  className="explore-history-clear"
+                >
+                  پاک کردن همه
+                </button>
+              )}
+            </div>
+
+            {historyLoading ? (
+              <div className="explore-history-message">
+                در حال دریافت تاریخچه...
+              </div>
+            ) : historyError ? (
+              <div className="explore-history-message explore-history-error">
+                {historyError}
+              </div>
+            ) : history.length === 0 ? (
+              <div className="explore-history-message">
+                هنوز جست‌وجویی ثبت نشده است.
+              </div>
+            ) : (
+              <div className="explore-history-list">
+                {history.map((item) => (
+                  <div key={item.id} className="explore-history-item">
+                    <button
+                      type="button"
+                      className="explore-history-query"
+                      onClick={() => handleSelectHistory(item)}
+                    >
+                      <Clock3 size={17} />
+                      <span>{item.query}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="explore-history-delete"
+                      onClick={() => handleDeleteHistoryItem(item.id)}
+                      disabled={historyActionLoading}
+                      aria-label="حذف جست‌وجو"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
-          {historyLoading ? (
-            <div className="explore-history-message">
-              در حال دریافت تاریخچه...
-            </div>
-          ) : historyError ? (
-            <div className="explore-history-message explore-history-error">
-              {historyError}
-            </div>
-          ) : history.length === 0 ? (
-            <div className="explore-history-message">
-              هنوز جست‌وجویی ثبت نشده است.
-            </div>
-          ) : (
-            <div className="explore-history-list">
-              {history.map((item) => (
-                <div key={item.id} className="explore-history-item">
-                  <button
-                    type="button"
-                    className="explore-history-query"
-                    onClick={() => handleSelectHistory(item)}
-                  >
-                    <Clock3 size={17} />
-                    <span>{item.query}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="explore-history-delete"
-                    onClick={() => handleDeleteHistoryItem(item.id)}
-                    disabled={historyActionLoading}
-                    aria-label="حذف جست‌وجو"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
+          <section className="explore-people-section">
+            <h2 className="explore-section-heading">
+              حساب‌های کاربری
+            </h2>
+
+            {loading ? (
+              <div className="explore-history-message">
+                در حال دریافت حساب‌های کاربری...
+              </div>
+            ) : error ? (
+              <div className="explore-history-message explore-history-error">
+                {error}
+              </div>
+            ) : data && "people" in data && data.people.length > 0 ? (
+              <div className="explore-people">
+                {data.people.slice(0, 6).map(renderPerson)}
+              </div>
+            ) : (
+              <div className="explore-history-message">
+                حساب کاربری برای پیشنهاد وجود ندارد.
+              </div>
+            )}
+          </section>
+
+          {followError && (
+            <p className="explore-follow-error">{followError}</p>
           )}
-        </div>
+        </>
       ) : (
         <>
           <h1 className="explore-heading">برای کشف</h1>
@@ -611,7 +669,7 @@ export default function ExplorePage() {
                     افراد پیشنهادی
                   </h2>
                   <div className="explore-people">
-                    {data.people.map(renderPerson)}
+                    {data.people.slice(0, 6).map(renderPerson)}
                   </div>
                 </section>
               )}
@@ -629,11 +687,12 @@ export default function ExplorePage() {
                         key={post.id}
                         type="button"
                         className="explore-post"
-                        onClick={() =>
+                        onClick={async () => {
+                          await handleSaveSearch(debouncedSearch);
                           navigate(`/posts/${post.id}`, {
                             state: { backgroundLocation: location },
-                          })
-                        }
+                          });
+                        }}
                         aria-label={post.caption || "مشاهده پست"}
                       >
                         {post.media.length > 0 ? (
@@ -677,9 +736,10 @@ export default function ExplorePage() {
                         key={hashtag.id}
                         type="button"
                         className="explore-hashtag"
-                        onClick={() =>
-                          navigate(`/explore/hashtags/${hashtag.id}`)
-                        }
+                        onClick={async () => {
+                          await handleSaveSearch(debouncedSearch);
+                          navigate(`/explore/hashtags/${hashtag.id}`);
+                        }}
                       >
                         #{hashtag.name}
                       </button>
