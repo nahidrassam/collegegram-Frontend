@@ -671,9 +671,12 @@ export default function ExplorePage() {
       {showingHistory ? (
         <>
           <div className="explore-history">
-            <div className="explore-history-header">
-              <h2>جست‌وجوهای اخیر</h2>
-              {(history.length > 0 || recentUsers.length > 0) && (
+            {(history.length > 0 || recentUsers.length > 0) && (
+              <div className="explore-history-header">
+                {history.length > 0 && (
+                  <h2>جست‌وجوهای اخیر</h2>
+                )}
+
                 <button
                   type="button"
                   onClick={handleClearHistory}
@@ -682,22 +685,16 @@ export default function ExplorePage() {
                 >
                   پاک کردن همه
                 </button>
-              )}
-            </div>
-
-            {historyLoading ? (
-              <div className="explore-history-message">
-                در حال دریافت تاریخچه...
               </div>
-            ) : historyError ? (
+            )}
+
+            {!historyLoading && historyError && (
               <div className="explore-history-message explore-history-error">
                 {historyError}
               </div>
-            ) : history.length === 0 ? (
-              <div className="explore-history-message">
-                هنوز جست‌وجویی ثبت نشده است.
-              </div>
-            ) : (
+            )}
+
+            {!historyLoading && !historyError && history.length > 0 && (
               <div className="explore-history-list">
                 {history.map((item) => (
                   <div key={item.id} className="explore-history-item">
@@ -725,62 +722,60 @@ export default function ExplorePage() {
           </div>
 
           <section className="explore-people-section">
-            <h2 className="explore-section-heading">
-              حساب‌های کاربری
-            </h2>
+            {recentUsers.length > 0 && (
+              <h2 className="explore-section-heading">
+                حساب‌های کاربری
+              </h2>
+            )}
 
-            {recentUsersLoading ? (
-              <div className="explore-history-message">
-                در حال دریافت حساب‌های بازدیدشده...
-              </div>
-            ) : recentUsersError ? (
+            {!recentUsersLoading && recentUsersError && (
               <div className="explore-history-message explore-history-error">
                 {recentUsersError}
               </div>
-            ) : recentUsers.length > 0 ? (
-              <div className="explore-people">
-                {recentUsers.map((person) => (
-                  <div key={person.id} className="explore-person">
-                    <button
-                      type="button"
-                      className="explore-person-profile"
-                      onClick={() => {
-                        navigate(
-                          `/profile/${encodeURIComponent(person.user_name)}`,
-                        );
-                      }}
-                    >
-                      <img
-                        src={person.profile?.profile_pic || unknownFace}
-                        alt=""
-                        className="explore-person-image"
-                      />
-
-                      <div className="explore-person-info">
-                        <span>
-                          {person.profile?.display_name || person.user_name}
-                        </span>
-                        <span dir="ltr">@{person.user_name}</span>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="explore-history-delete"
-                      onClick={() => handleDeleteRecentUser(person.id)}
-                      disabled={historyActionLoading}
-                      aria-label="حذف کاربر از تاریخچه بازدید"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="explore-history-message">
-                هنوز پروفایلی بازدید نکرده‌اید.
-              </div>
             )}
+
+            {!recentUsersLoading &&
+              !recentUsersError &&
+              recentUsers.length > 0 && (
+                <div className="explore-people">
+                  {recentUsers.map((person) => (
+                    <div key={person.id} className="explore-person">
+                      <button
+                        type="button"
+                        className="explore-person-profile"
+                        onClick={() => {
+                          navigate(
+                            `/profile/${encodeURIComponent(person.user_name)}`,
+                          );
+                        }}
+                      >
+                        <img
+                          src={person.profile?.profile_pic || unknownFace}
+                          alt=""
+                          className="explore-person-image"
+                        />
+
+                        <div className="explore-person-info">
+                          <span>
+                            {person.profile?.display_name || person.user_name}
+                          </span>
+                          <span dir="ltr">@{person.user_name}</span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="explore-history-delete"
+                        onClick={() => handleDeleteRecentUser(person.id)}
+                        disabled={historyActionLoading}
+                        aria-label="حذف کاربر از تاریخچه بازدید"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
           </section>
 
           {historyError && (
@@ -872,7 +867,7 @@ export default function ExplorePage() {
                 "posts" in data &&
                 data.posts.length > 0 && (
                   <div className="explore-posts-section">
-                    {data.people.length > 0 && (
+                    {"people" in data && data.people.length > 0 && (
                       <h2 className="explore-section-heading">
                         پست‌ها
                       </h2>
