@@ -7,6 +7,7 @@ import {
   Images,
   Clock3,
   X,
+  Check,
 } from "lucide-react";
 import {
   getExplore,
@@ -14,6 +15,9 @@ import {
   saveSearchHistory,
   deleteSearchHistoryItem,
   clearSearchHistory,
+  getRecentProfileVisits,
+  deleteRecentProfileVisit,
+  clearRecentProfileVisits,
 } from "@/api/explore";
 import { followRequest, unfollowRequest } from "@/api/follow";
 import type {
@@ -69,8 +73,13 @@ export default function ExplorePage() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyActionLoading, setHistoryActionLoading] = useState(false);
 
+  const [recentUsers, setRecentUsers] = useState<ExplorePerson[]>([]);
+  const [recentUsersLoading, setRecentUsersLoading] = useState(false);
+  const [recentUsersError, setRecentUsersError] = useState<string | null>(null);
+
   const [followLoadingIds, setFollowLoadingIds] = useState<number[]>([]);
   const [followError, setFollowError] = useState<string | null>(null);
+  const [followToast, setFollowToast] = useState<string | null>(null);
 
   const observerTarget = useRef<HTMLDivElement | null>(null);
   const loadingMoreRef = useRef(false);
@@ -86,6 +95,26 @@ export default function ExplorePage() {
   }, [search]);
 
   useEffect(() => {
+    if (!followToast) return;
+
+    const timer = setTimeout(() => {
+      setFollowToast(null);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [followToast]);
+
+  useEffect(() => {
+    if (showingHistory) {
+      setLoading(false);
+      setError(null);
+      setData(null);
+      setNextCursor(null);
+      setHasMore(false);
+      loadingMoreRef.current = false;
+      return;
+    }
+
     let isActive = true;
 
     async function fetchExplore() {
@@ -125,7 +154,7 @@ export default function ExplorePage() {
     return () => {
       isActive = false;
     };
-  }, [filter, debouncedSearch, retryCount]);
+  }, [filter, debouncedSearch, retryCount, showingHistory]);
 
   useEffect(() => {
     if (!showingHistory) return;
@@ -156,6 +185,41 @@ export default function ExplorePage() {
     }
 
     fetchHistory();
+
+    return () => {
+      isActive = false;
+    };
+  }, [showingHistory]);
+
+  useEffect(() => {
+    if (!showingHistory) return;
+
+    let isActive = true;
+
+    async function fetchRecentUsers() {
+      setRecentUsersLoading(true);
+      setRecentUsersError(null);
+
+      try {
+        const response = await getRecentProfileVisits();
+
+        if (isActive) {
+          setRecentUsers(response.users);
+        }
+      } catch (err) {
+        if (!isActive) return;
+
+        setRecentUsersError(
+          err instanceof Error
+            ? err.message
+            : "خطا در دریافت کاربران بازدیدشده",
+        );
+      } finally {
+        if (isActive) setRecentUsersLoading(false);
+      }
+    }
+
+    fetchRecentUsers();
 
     return () => {
       isActive = false;
@@ -291,7 +355,16 @@ export default function ExplorePage() {
   useEffect(() => {
     const target = observerTarget.current;
 
-    if (!target || !hasMore || loading || loadingMore || error) return;
+    if (
+      !target ||
+      !hasMore ||
+      loading ||
+      loadingMore ||
+      error ||
+      showingHistory
+    ) {
+      return;
+    }
 
     const scrollContainer = document.querySelector(
       ".explore-scroll-container",
@@ -312,7 +385,14 @@ export default function ExplorePage() {
     observer.observe(target);
 
     return () => observer.disconnect();
-  }, [hasMore, loading, loadingMore, error, handleLoadMore]);
+  }, [
+    hasMore,
+    loading,
+    loadingMore,
+    error,
+    handleLoadMore,
+    showingHistory,
+  ]);
 
   const hasItems = data
     ? filter === "all"
@@ -322,6 +402,15 @@ export default function ExplorePage() {
         ? "people" in data && data.people.length > 0
         : "hashtags" in data && data.hashtags.length > 0
     : false;
+
+  const isPeopleEmpty =
+    !loading &&
+    !error &&
+    !!data &&
+    filter === "people" &&
+    "people" in data &&
+    data.people.length === 0 &&
+    !hasMore;
 
   const updatePersonFollowStatus = (
     userId: number,
@@ -348,6 +437,7 @@ export default function ExplorePage() {
 
     setFollowLoadingIds((previous) => [...previous, person.id]);
     setFollowError(null);
+    setFollowToast(null);
 
     try {
       if (person.followStatus) {
@@ -355,11 +445,21 @@ export default function ExplorePage() {
         updatePersonFollowStatus(person.id, null);
       } else {
         const response = await followRequest(person.id);
-        updatePersonFollowStatus(person.id, response.result.status);
+        const status = response.result.status;
+
+        updatePersonFollowStatus(person.id, status);
+
+        setFollowToast(
+          status === "PENDING"
+            ? "درخواست دنبال‌کردن ارسال شد."
+            : "حالا این حساب را دنبال می‌کنی.",
+        );
       }
     } catch (err) {
       setFollowError(
-        err instanceof Error ? err.message : "تغییر وضعیت دنبال‌کردن انجام نشد",
+        err instanceof Error
+          ? err.message
+          : "تغییر وضعیت دنبال‌کردن انجام نشد",
       );
     } finally {
       setFollowLoadingIds((previous) =>
@@ -388,18 +488,53 @@ export default function ExplorePage() {
     }
   };
 
-  const handleClearHistory = async () => {
-    if (historyActionLoading || history.length === 0) return;
+  const handleDeleteRecentUser = async (userId: number) => {
+    if (historyActionLoading) return;
 
     setHistoryActionLoading(true);
     setHistoryError(null);
 
     try {
-      await clearSearchHistory();
-      setHistory([]);
+      await deleteRecentProfileVisit(userId);
+
+      setRecentUsers((previous) =>
+        previous.filter((user) => user.id !== userId),
+      );
     } catch (err) {
       setHistoryError(
-        err instanceof Error ? err.message : "پاک‌کردن تاریخچه انجام نشد",
+        err instanceof Error
+          ? err.message
+          : "حذف کاربر از تاریخچه بازدید انجام نشد",
+      );
+    } finally {
+      setHistoryActionLoading(false);
+    }
+  };
+
+  const handleClearHistory = async () => {
+    if (
+      historyActionLoading ||
+      (history.length === 0 && recentUsers.length === 0)
+    ) {
+      return;
+    }
+
+    setHistoryActionLoading(true);
+    setHistoryError(null);
+
+    try {
+      await Promise.all([
+        clearSearchHistory(),
+        clearRecentProfileVisits(),
+      ]);
+
+      setHistory([]);
+      setRecentUsers([]);
+    } catch (err) {
+      setHistoryError(
+        err instanceof Error
+          ? err.message
+          : "پاک‌کردن تاریخچه انجام نشد",
       );
     } finally {
       setHistoryActionLoading(false);
@@ -458,7 +593,11 @@ export default function ExplorePage() {
             person.followStatus
               ? "explore-follow-button-active"
               : ""
-          } ${person.followStatus === "PENDING" ? "explore-follow-button-requested" : ""}`}
+          } ${
+            person.followStatus === "PENDING"
+              ? "explore-follow-button-requested"
+              : ""
+          }`}
           onClick={() => handleFollowToggle(person)}
           disabled={isLoading}
         >
@@ -476,7 +615,7 @@ export default function ExplorePage() {
       <div className="explore-search">
         <Search className="explore-search-icon" />
         <input
-          type="search"
+          type="text"
           value={search}
           onFocus={() => {
             if (!search.trim()) setShowHistory(true);
@@ -534,7 +673,7 @@ export default function ExplorePage() {
           <div className="explore-history">
             <div className="explore-history-header">
               <h2>جست‌وجوهای اخیر</h2>
-              {history.length > 0 && (
+              {(history.length > 0 || recentUsers.length > 0) && (
                 <button
                   type="button"
                   onClick={handleClearHistory}
@@ -590,24 +729,63 @@ export default function ExplorePage() {
               حساب‌های کاربری
             </h2>
 
-            {loading ? (
+            {recentUsersLoading ? (
               <div className="explore-history-message">
-                در حال دریافت حساب‌های کاربری...
+                در حال دریافت حساب‌های بازدیدشده...
               </div>
-            ) : error ? (
+            ) : recentUsersError ? (
               <div className="explore-history-message explore-history-error">
-                {error}
+                {recentUsersError}
               </div>
-            ) : data && "people" in data && data.people.length > 0 ? (
+            ) : recentUsers.length > 0 ? (
               <div className="explore-people">
-                {data.people.slice(0, 6).map(renderPerson)}
+                {recentUsers.map((person) => (
+                  <div key={person.id} className="explore-person">
+                    <button
+                      type="button"
+                      className="explore-person-profile"
+                      onClick={() => {
+                        navigate(
+                          `/profile/${encodeURIComponent(person.user_name)}`,
+                        );
+                      }}
+                    >
+                      <img
+                        src={person.profile?.profile_pic || unknownFace}
+                        alt=""
+                        className="explore-person-image"
+                      />
+
+                      <div className="explore-person-info">
+                        <span>
+                          {person.profile?.display_name || person.user_name}
+                        </span>
+                        <span dir="ltr">@{person.user_name}</span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="explore-history-delete"
+                      onClick={() => handleDeleteRecentUser(person.id)}
+                      disabled={historyActionLoading}
+                      aria-label="حذف کاربر از تاریخچه بازدید"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="explore-history-message">
-                حساب کاربری برای پیشنهاد وجود ندارد.
+                هنوز پروفایلی بازدید نکرده‌اید.
               </div>
             )}
           </section>
+
+          {historyError && (
+            <p className="explore-follow-error">{historyError}</p>
+          )}
 
           {followError && (
             <p className="explore-follow-error">{followError}</p>
@@ -615,7 +793,9 @@ export default function ExplorePage() {
         </>
       ) : (
         <>
-          <h1 className="explore-heading">برای کشف</h1>
+          {!isPeopleEmpty && (
+            <h1 className="explore-heading">برای کشف</h1>
+          )}
 
           {loading && (
             <div className="explore-loading" aria-label="در حال بارگذاری">
@@ -649,10 +829,22 @@ export default function ExplorePage() {
           {!loading && !error && data && !hasItems && (
             <div className="explore-empty">
               <div className="explore-state-icon">
-                <Image />
+                <Search />
               </div>
-              <h2>محتوایی برای نمایش وجود ندارد</h2>
-              <p>در حال حاضر چیزی برای کاوش پیدا نکردیم.</p>
+              <h2>
+                {filter === "people"
+                  ? "کسی پیدا نشد"
+                  : filter === "hashtags"
+                    ? "هشتگی پیدا نشد"
+                    : "محتوایی برای نمایش وجود ندارد"}
+              </h2>
+              <p>
+                {filter === "people"
+                  ? "نام یا نام کاربری دیگری را امتحان کن."
+                  : filter === "hashtags"
+                    ? "عبارت دیگری را برای جست‌وجو امتحان کن."
+                    : "در حال حاضر چیزی برای کاوش پیدا نکردیم."}
+              </p>
               {(search || filter !== "all") && (
                 <button type="button" onClick={clearSearch}>
                   پاک کردن جست‌وجو
@@ -663,61 +855,65 @@ export default function ExplorePage() {
 
           {!loading && data && (
             <>
-              {filter === "all" && "people" in data && data.people.length > 0 && (
-                <section className="explore-people-section">
-                  <h2 className="explore-section-heading">
-                    افراد پیشنهادی
-                  </h2>
-                  <div className="explore-people">
-                    {data.people.slice(0, 6).map(renderPerson)}
-                  </div>
-                </section>
-              )}
-
-              {filter === "all" && "posts" in data && data.posts.length > 0 && (
-                <div className="explore-posts-section">
-                  {data.people.length > 0 && (
+              {filter === "all" &&
+                "people" in data &&
+                data.people.length > 0 && (
+                  <section className="explore-people-section">
                     <h2 className="explore-section-heading">
-                      پست‌ها
+                      افراد پیشنهادی
                     </h2>
-                  )}
-                  <div className="explore-grid">
-                    {data.posts.map((post) => (
-                      <button
-                        key={post.id}
-                        type="button"
-                        className="explore-post"
-                        onClick={async () => {
-                          await handleSaveSearch(debouncedSearch);
-                          navigate(`/posts/${post.id}`, {
-                            state: { backgroundLocation: location },
-                          });
-                        }}
-                        aria-label={post.caption || "مشاهده پست"}
-                      >
-                        {post.media.length > 0 ? (
-                          <img
-                            src={post.media[0].image_url}
-                            alt={post.caption || "تصویر پست"}
-                            className="explore-post-image"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="explore-post-no-media">
-                            {post.caption || "بدون تصویر"}
-                          </div>
-                        )}
+                    <div className="explore-people">
+                      {data.people.slice(0, 6).map(renderPerson)}
+                    </div>
+                  </section>
+                )}
 
-                        {post.media.length > 1 && (
-                          <div className="explore-post-indicator">
-                            <Images size={20} />
-                          </div>
-                        )}
-                      </button>
-                    ))}
+              {filter === "all" &&
+                "posts" in data &&
+                data.posts.length > 0 && (
+                  <div className="explore-posts-section">
+                    {data.people.length > 0 && (
+                      <h2 className="explore-section-heading">
+                        پست‌ها
+                      </h2>
+                    )}
+                    <div className="explore-grid">
+                      {data.posts.map((post) => (
+                        <button
+                          key={post.id}
+                          type="button"
+                          className="explore-post"
+                          onClick={async () => {
+                            await handleSaveSearch(debouncedSearch);
+                            navigate(`/posts/${post.id}`, {
+                              state: { backgroundLocation: location },
+                            });
+                          }}
+                          aria-label={post.caption || "مشاهده پست"}
+                        >
+                          {post.media.length > 0 ? (
+                            <img
+                              src={post.media[0].image_url}
+                              alt={post.caption || "تصویر پست"}
+                              className="explore-post-image"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="explore-post-no-media">
+                              {post.caption || "بدون تصویر"}
+                            </div>
+                          )}
+
+                          {post.media.length > 1 && (
+                            <div className="explore-post-indicator">
+                              <Images size={20} />
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {filter === "people" &&
                 "people" in data &&
@@ -774,6 +970,13 @@ export default function ExplorePage() {
             </p>
           )}
         </>
+      )}
+
+      {followToast && (
+        <div className="explore-toast" role="status" aria-live="polite">
+          <Check size={17} />
+          <span>{followToast}</span>
+        </div>
       )}
     </section>
   );

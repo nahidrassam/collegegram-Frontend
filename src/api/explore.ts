@@ -4,6 +4,7 @@ import { handleResponse } from "./auth";
 import type {
   ExploreFilter,
   ExploreResponse,
+  ExplorePerson,
   HashtagPostsResponse,
   SearchHistoryType,
   SearchHistoryResponse,
@@ -117,4 +118,48 @@ export async function clearSearchHistory(
   );
 
   return handleResponse<ClearSearchHistoryResponse>(response);
+}
+
+export async function saveRecentProfileVisit(
+  userId: number,
+): Promise<void> {
+  const response = await authFetch(
+    `/api/explore/recent-users/${userId}`,
+    {
+      method: "POST",
+    },
+  );
+
+  await handleResponse(response);
+}
+
+export async function getRecentProfileVisits(): Promise<{
+  users: ExplorePerson[];
+}> {
+  const response = await authFetch("/api/explore/recent-users");
+
+  return handleResponse<{ users: ExplorePerson[] }>(response);
+}
+
+export async function deleteRecentProfileVisit(
+  userId: number,
+): Promise<{ deleted: boolean }> {
+  const response = await authFetch(
+    `/api/explore/recent-users/${userId}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  return handleResponse<{ deleted: boolean }>(response);
+}
+
+export async function clearRecentProfileVisits(): Promise<{
+  deletedCount: number;
+}> {
+  const response = await authFetch("/api/explore/recent-users", {
+    method: "DELETE",
+  });
+
+  return handleResponse<{ deletedCount: number }>(response);
 }

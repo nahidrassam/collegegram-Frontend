@@ -1148,11 +1148,11 @@
 
   .explore-history-list {
     @apply flex flex-col;
+    gap: 4px;
   }
 
   .explore-history-item {
-    @apply flex min-h-12 items-center justify-between gap-3 border-b py-2;
-    border-color: #e8ded7;
+    @apply flex min-h-[54px] items-center justify-between gap-4 py-2;
   }
 
   .explore-history-query {
@@ -1161,7 +1161,9 @@
   }
 
   .explore-history-query svg {
-    @apply shrink-0;
+    @apply h-[17px] w-[17px] shrink-0;
+    color: #a69a91;
+    stroke-width: 1.8;
   }
 
   .explore-history-query span {
@@ -1170,13 +1172,14 @@
   }
 
   .explore-history-delete {
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors;
     color: #a69a91;
+    background-color: transparent;
   }
 
   .explore-history-delete:hover {
-    background-color: #f5eee9;
-    color: #bc4318;
+    background-color: #f8f3ef;
+    color: #70655e;
   }
 
   .explore-history-delete:disabled {
@@ -1276,6 +1279,10 @@
       @apply text-xs;
     }
 
+    .explore-history-query svg {
+      @apply h-4 w-4;
+    }
+
     .explore-follow-button {
       @apply px-3 py-2 text-[11px];
     }
@@ -1285,6 +1292,45 @@
     }
   }
 }
+
+
+@layer components {
+  .explore-toast {
+    @apply fixed bottom-8 left-1/2 z-50 flex items-center gap-3 rounded-2xl px-5 py-3 text-sm font-medium;
+    transform: translateX(-50%);
+    direction: rtl;
+    white-space: nowrap;
+    background-color: #393431;
+    color: #ffffff;
+    box-shadow: 0 8px 25px rgb(0 0 0 / 15%);
+    animation: explore-toast-in 200ms ease-out;
+  }
+
+  .explore-toast svg {
+    @apply shrink-0;
+    color: #d8cfc8;
+  }
+
+  @keyframes explore-toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .explore-toast {
+      @apply bottom-6 max-w-[calc(100%-32px)] px-4 py-3 text-xs;
+    }
+  }
+}
+
+
 
 
 @layer components {

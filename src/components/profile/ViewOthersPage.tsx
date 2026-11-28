@@ -1,9 +1,11 @@
+
 import { useEffect, useState } from "react";
 
 import { UserProfielInfo } from "./childComponent/UserProfileInfo";
 import { PostContainer } from "./childComponent/PostContainer";
 import type { GetUserProfileResponse, User } from "@/types/profile";
 import { getUserProfileResponse, userProfileInfo } from "@/api/profile";
+import { saveRecentProfileVisit } from "@/api/explore";
 import { getProfileViewMode } from "@/lib/profile";
 import { useParams } from "react-router";
 import { followRequest, unfollowRequest } from "@/api/follow";
@@ -16,8 +18,10 @@ export function ViewOtherProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [requesterId, setRequesterId] = useState<number | null>(null);
+
   useEffect(() => {
     if (!username) return;
+
     let ignore = false;
 
     setLoading(true);
@@ -26,9 +30,16 @@ export function ViewOtherProfile() {
     Promise.all([getUserProfileResponse(username), userProfileInfo()])
       .then(([profileData, me]) => {
         if (ignore) return;
+
         setInfo(profileData);
         setCurrentUserName(me.profile.userName);
         setRequesterId(me.profile.id);
+
+        if (me.profile.id !== profileData.user.id) {
+          saveRecentProfileVisit(profileData.user.id).catch((err) => {
+            console.error("Failed to save recent profile visit:", err);
+          });
+        }
       })
       .catch((err: Error) => {
         if (!ignore) setError(err.message);
@@ -69,6 +80,7 @@ export function ViewOtherProfile() {
     if (!username) return;
     setInfo(await getUserProfileResponse(username));
   };
+
   const mode = getProfileViewMode(info.user, currentUserName);
 
   return (
