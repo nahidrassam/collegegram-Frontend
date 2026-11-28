@@ -1,6 +1,15 @@
 
 export type ExploreFilter = "all" | "people" | "hashtags";
 
+export type SearchHistoryType = "ALL" | "PEOPLE" | "HASHTAGS";
+
+export type SearchHistoryItem = {
+  id: number;
+  query: string;
+  type: SearchHistoryType;
+  updated_at: string;
+};
+
 export type ExplorePost = {
   id: number;
   caption: string;
@@ -33,6 +42,7 @@ export type ExplorePerson = {
     profile_pic: string | null;
     display_name: string | null;
   } | null;
+  followStatus: "PENDING" | "ACCEPTED" | null;
 };
 
 export type ExploreHashtag = {
@@ -43,6 +53,12 @@ export type ExploreHashtag = {
 export type ExplorePagination = {
   nextCursor: string | null;
   hasMore: boolean;
+};
+
+export type ExploreAllData = {
+  people: ExplorePerson[];
+  posts: ExplorePost[];
+  pagination: ExplorePagination;
 };
 
 export type ExplorePostsData = {
@@ -61,6 +77,7 @@ export type ExploreHashtagsData = {
 };
 
 export type ExploreData =
+  | ExploreAllData
   | ExplorePostsData
   | ExplorePeopleData
   | ExploreHashtagsData;
@@ -77,4 +94,16 @@ export type HashtagPostsResponse = {
     posts: ExplorePost[];
     pagination: ExplorePagination;
   };
+};
+
+export type SearchHistoryResponse = {
+  history: SearchHistoryItem[];
+};
+
+export type DeleteSearchHistoryResponse = {
+  deleted: boolean;
+};
+
+export type ClearSearchHistoryResponse = {
+  deletedCount: number;
 };

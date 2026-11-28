@@ -860,6 +860,8 @@
 /* Explor */
 
 
+/* Explore */
+
 @layer components {
   .explore-page {
     @apply mx-auto w-full max-w-[556px] pb-10;
@@ -885,6 +887,11 @@
 
   .explore-search input::placeholder {
     color: #a69a91;
+  }
+
+  .explore-search-clear {
+    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full;
+    color: #70655e;
   }
 
   .explore-filters {
@@ -1024,14 +1031,35 @@
     color: #a69a91;
   }
 
+  .explore-section-heading {
+    @apply mb-3 text-right text-sm font-bold;
+    color: #1f1a17;
+  }
+
+  .explore-people-section {
+    @apply mb-7;
+  }
+
+  .explore-posts-section {
+    @apply mb-6;
+  }
+
   .explore-people {
     @apply flex flex-col gap-3;
   }
 
   .explore-person {
-    @apply flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-right;
+    @apply flex min-h-16 w-full items-center gap-3 rounded-xl border p-3 text-right;
+    justify-content: space-between;
     background-color: #ffffff;
     border-color: #e8ded7;
+  }
+
+  .explore-person-profile {
+    @apply flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-right;
+    background: transparent;
+    border: 0;
+    padding: 0;
   }
 
   .explore-person-image {
@@ -1052,6 +1080,39 @@
     color: #70655e;
   }
 
+  .explore-follow-button {
+    @apply shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors;
+    background-color: #bc4318;
+    color: #ffffff;
+  }
+
+  .explore-follow-button:hover {
+    background-color: #a93814;
+  }
+
+  .explore-follow-button:disabled {
+    @apply cursor-wait opacity-60;
+  }
+
+  .explore-follow-button-active {
+    background-color: #f5eee9;
+    color: #70655e;
+    border: 1px solid #e8ded7;
+  }
+
+  .explore-follow-button-active:hover {
+    background-color: #eee4dd;
+  }
+
+  .explore-follow-button-requested {
+    color: #bc4318;
+  }
+
+  .explore-follow-error {
+    @apply mt-3 text-center text-xs;
+    color: #bc4318;
+  }
+
   .explore-hashtags {
     @apply flex flex-wrap gap-3;
   }
@@ -1060,6 +1121,74 @@
     @apply rounded-xl border px-4 py-3 text-sm font-semibold;
     background-color: #ffffff;
     border-color: #e8ded7;
+    color: #bc4318;
+  }
+
+  .explore-history {
+    @apply w-full;
+  }
+
+  .explore-history-header {
+    @apply mb-4 flex items-center justify-between;
+  }
+
+  .explore-history-header h2 {
+    @apply text-sm font-bold;
+    color: #1f1a17;
+  }
+
+  .explore-history-clear {
+    @apply text-xs font-semibold;
+    color: #bc4318;
+  }
+
+  .explore-history-clear:disabled {
+    @apply cursor-wait opacity-50;
+  }
+
+  .explore-history-list {
+    @apply flex flex-col;
+  }
+
+  .explore-history-item {
+    @apply flex min-h-12 items-center justify-between gap-3 border-b py-2;
+    border-color: #e8ded7;
+  }
+
+  .explore-history-query {
+    @apply flex min-w-0 flex-1 items-center gap-3 text-right text-sm;
+    color: #70655e;
+  }
+
+  .explore-history-query svg {
+    @apply shrink-0;
+  }
+
+  .explore-history-query span {
+    @apply truncate;
+    color: #29231f;
+  }
+
+  .explore-history-delete {
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full;
+    color: #a69a91;
+  }
+
+  .explore-history-delete:hover {
+    background-color: #f5eee9;
+    color: #bc4318;
+  }
+
+  .explore-history-delete:disabled {
+    @apply cursor-wait opacity-50;
+  }
+
+  .explore-history-message {
+    @apply py-10 text-center text-xs;
+    color: #a69a91;
+  }
+
+  .explore-history-error {
     color: #bc4318;
   }
 
@@ -1123,8 +1252,32 @@
       @apply px-3;
     }
 
+    .explore-people-section {
+      @apply px-3;
+    }
+
+    .explore-posts-section {
+      @apply px-0;
+    }
+
     .explore-hashtags {
       @apply px-3;
+    }
+
+    .explore-history {
+      @apply px-3;
+    }
+
+    .explore-history-header h2 {
+      @apply text-xs;
+    }
+
+    .explore-history-query {
+      @apply text-xs;
+    }
+
+    .explore-follow-button {
+      @apply px-3 py-2 text-[11px];
     }
 
     .explore-end-message {
@@ -1132,6 +1285,7 @@
     }
   }
 }
+
 
 @layer components {
   .hashtag-page {

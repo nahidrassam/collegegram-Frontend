@@ -1,9 +1,14 @@
+
 import { authFetch } from "./authFetch";
 import { handleResponse } from "./auth";
 import type {
   ExploreFilter,
   ExploreResponse,
   HashtagPostsResponse,
+  SearchHistoryType,
+  SearchHistoryResponse,
+  DeleteSearchHistoryResponse,
+  ClearSearchHistoryResponse,
 } from "@/types/explore";
 
 export async function getExplore(
@@ -50,4 +55,51 @@ export async function getHashtagPosts(
   );
 
   return handleResponse<HashtagPostsResponse>(response);
+}
+
+export async function getSearchHistory(
+  type?: SearchHistoryType,
+): Promise<SearchHistoryResponse> {
+  const params = new URLSearchParams();
+
+  if (type) {
+    params.set("type", type);
+  }
+
+  const query = params.toString();
+  const response = await authFetch(
+    `/api/explore/history${query ? `?${query}` : ""}`,
+  );
+
+  return handleResponse<SearchHistoryResponse>(response);
+}
+
+export async function deleteSearchHistoryItem(
+  id: number,
+): Promise<DeleteSearchHistoryResponse> {
+  const response = await authFetch(`/api/explore/history/${id}`, {
+    method: "DELETE",
+  });
+
+  return handleResponse<DeleteSearchHistoryResponse>(response);
+}
+
+export async function clearSearchHistory(
+  type?: SearchHistoryType,
+): Promise<ClearSearchHistoryResponse> {
+  const params = new URLSearchParams();
+
+  if (type) {
+    params.set("type", type);
+  }
+
+  const query = params.toString();
+  const response = await authFetch(
+    `/api/explore/history${query ? `?${query}` : ""}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  return handleResponse<ClearSearchHistoryResponse>(response);
 }
