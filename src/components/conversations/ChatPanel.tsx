@@ -170,17 +170,17 @@ export function ChatPanel({
       {/* Messages Area */}
       <div className="flex min-h-0 flex-1 flex-col bg-[#FAF8F6]">
         {messagesLoading ? (
-          <p className="m-auto text-sm text-[#81766F]">
+          <div className="m-auto text-sm text-[#81766F]">
             در حال بارگذاری پیام‌ها...
-          </p>
+          </div>
         ) : messagesError ? (
-          <p role="alert" className="m-auto text-sm text-red-600">
+          <div role="alert" className="m-auto text-sm text-red-600">
             {messagesError}
-          </p>
+          </div>
         ) : messages.length === 0 ? (
-          <p className="m-auto text-sm text-[#81766F]">
+          <div className="m-auto text-sm text-[#81766F]">
             هنوز پیامی در این گفتگو نیست.
-          </p>
+          </div>
         ) : (
           <div
             dir="ltr"
@@ -233,6 +233,7 @@ export function ChatPanel({
                     )}
 
                     <time
+                      dateTime={message.sent_at}
                       className={`mt-1 block text-left text-[10px] ${
                         isMine ? "text-white/75" : "text-[#81766F]"
                       }`}
