@@ -4,9 +4,9 @@ import type {
   MessageType,
   SendMessageRequest,
 } from "@/types/message";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Paperclip, Send, Smile, X } from "lucide-react";
 import { toAbsoluteUrl } from "@/lib/feed";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 interface Props {
   conversation: Conversation | null;
@@ -36,6 +36,10 @@ export function ChatPanel({
   const [storyId, setStoryId] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const emojis = ["😀", "😂", "🥰", "😍", "😊", "👍", "❤️", "🙏"];
   if (!conversation) {
     return (
       <div className="flex h-full flex-1 items-center justify-center bg-[#FAF8F6]">
@@ -47,73 +51,41 @@ export function ChatPanel({
   }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     if (!conversation || sending) return;
+
+    const trimmedText = text.trim();
+
+    if (!image && !trimmedText) {
+      setSendError("متن پیام را بنویس یا عکسی انتخاب کن");
+      return;
+    }
+
+    const request: SendMessageRequest = image
+      ? {
+          receiver_id: conversation.otherUser.id,
+          type: "IMAGE",
+          image,
+          ...(trimmedText ? { text: trimmedText } : {}),
+        }
+      : {
+          receiver_id: conversation.otherUser.id,
+          type: "TEXT",
+          text: trimmedText,
+        };
 
     setSending(true);
     setSendError("");
 
     try {
-      let request: SendMessageRequest;
-
-      switch (messageType) {
-        case "TEXT":
-          if (!text.trim()) {
-            throw new Error("متن پیام را بنویس");
-          }
-          request = {
-            receiver_id: conversation.otherUser.id,
-            type: "TEXT",
-            text: text.trim(),
-          };
-          break;
-
-        case "IMAGE":
-          if (!image) {
-            throw new Error("برای پیام تصویری یک عکس انتخاب کن");
-          }
-          request = {
-            receiver_id: conversation.otherUser.id,
-            type: "IMAGE",
-            image,
-            ...(text.trim() ? { text: text.trim() } : {}),
-          };
-          break;
-
-        case "POST": {
-          const id = Number(postId);
-          if (!Number.isInteger(id) || id <= 0) {
-            throw new Error("شناسهٔ پست معتبر نیست");
-          }
-          request = {
-            receiver_id: conversation.otherUser.id,
-            type: "POST",
-            post_id: id,
-            ...(text.trim() ? { text: text.trim() } : {}),
-          };
-          break;
-        }
-
-        case "STORY_REPLY": {
-          const id = Number(storyId);
-          if (!Number.isInteger(id) || id <= 0 || !text.trim()) {
-            throw new Error("شناسهٔ استوری و متن پاسخ لازم است");
-          }
-          request = {
-            receiver_id: conversation.otherUser.id,
-            type: "STORY_REPLY",
-            story_id: id,
-            text: text.trim(),
-          };
-          break;
-        }
-      }
-
       await onSendMessage(request);
-
       setText("");
       setImage(null);
-      setPostId("");
-      setStoryId("");
+      setEmojiPickerOpen(false);
+
+      if (imageInputRef.current) {
+        imageInputRef.current.value = "";
+      }
     } catch (error) {
       setSendError(
         error instanceof Error ? error.message : "ارسال پیام ناموفق بود",
@@ -123,7 +95,14 @@ export function ChatPanel({
     }
   }
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col bg-white">
+    <div
+      className={
+        isMobile
+          ? "fixed inset-0 z-[60] flex h-dvh w-full flex-col bg-white"
+          : "flex h-full min-h-0 min-w-0 flex-1 flex-col bg-white"
+      }
+    >
+      {" "}
       {/* Chat Header */}
       <div
         dir="rtl"
@@ -166,7 +145,6 @@ export function ChatPanel({
           </p>
         </div>
       </div>
-
       {/* Messages Area */}
       <div className="flex min-h-0 flex-1 flex-col bg-[#FAF8F6]">
         {messagesLoading ? (
@@ -247,6 +225,120 @@ export function ChatPanel({
           </div>
         )}
       </div>
+      <form
+        onSubmit={handleSubmit}
+        dir="rtl"
+        className="relative shrink-0 border-t border-[#F0E2D9] bg-white p-3"
+      >
+        {emojiPickerOpen && (
+          <div className="absolute bottom-full right-3 mb-2 grid grid-cols-4 gap-1 rounded-xl border border-[#F0E2D9] bg-white p-2 shadow-lg">
+            {emojis.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => {
+                  setText((current) => current + emoji);
+                  setEmojiPickerOpen(false);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-xl hover:bg-[#FAF6F2]"
+                aria-label={`افزودن ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {/* ایموجی؛ اولین کنترل از سمت راست */}
+          <button
+            type="button"
+            onClick={() => setEmojiPickerOpen((open) => !open)}
+            aria-label="انتخاب ایموجی"
+            aria-expanded={emojiPickerOpen}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#70655E] hover:bg-[#FAF6F2]"
+          >
+            <Smile size={22} />
+          </button>
+
+          {/* ورودی متن */}
+          <textarea
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder="پیامت را بنویس..."
+            rows={1}
+            className="max-h-28 min-h-10 min-w-0 flex-1 resize-y rounded-2xl border border-[#F0E2D9] bg-[#FAF8F6] px-4 py-2.5 text-sm outline-none focus:border-[#B94418]"
+          />
+
+          {/* ورودی فایل مخفی؛ دکمهٔ سنجاق آن را باز می‌کند */}
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(event) => {
+              setImage(event.target.files?.[0] ?? null);
+              setSendError("");
+            }}
+          />
+
+          {/* پیوست عکس */}
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            title={image?.name ?? "پیوست عکس"}
+            aria-label={image ? `عکس انتخاب‌شده: ${image.name}` : "انتخاب عکس"}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+              image
+                ? "bg-[#FAE4D9] text-[#B94418]"
+                : "text-[#70655E] hover:bg-[#FAF6F2]"
+            }`}
+          >
+            <Paperclip size={21} />
+          </button>
+
+          {/* ارسال */}
+          <button
+            type="submit"
+            disabled={sending || (!text.trim() && !image)}
+            aria-label="ارسال پیام"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#B94418] text-white hover:bg-[#A43C16] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Send size={19} />
+          </button>
+        </div>
+
+        {image && (
+          <div className="mt-2 flex items-center gap-2 text-xs text-[#70655E]">
+            <span className="max-w-[240px] truncate">{image.name}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setImage(null);
+                if (imageInputRef.current) {
+                  imageInputRef.current.value = "";
+                }
+              }}
+              aria-label="حذف عکس انتخاب‌شده"
+              className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-[#FAF6F2]"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {sendError && (
+          <p role="alert" className="mt-2 text-sm text-red-600">
+            {sendError}
+          </p>
+        )}
+      </form>
     </div>
   );
 }

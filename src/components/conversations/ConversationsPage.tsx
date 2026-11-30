@@ -100,32 +100,30 @@ export function ConversationsPage() {
   if (conversations.length === 0) return <div>هنوز گفت‌وگویی نداری.</div>;
 
   return (
-    <div>
-      <h1 className="text-lg font-bold text-[#292522]">پیام‌ها</h1>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <h1 className="shrink-0 text-lg font-bold text-[#292522]">پیام‌ها</h1>
 
-      <div className="flex min-h-[calc(100dvh-40px)] w-full">
-        <div className="flex h-full min-h-0 w-full">
-          {!(isMobile && selectedConversation) && (
-            <ConversationsList
-              conversations={conversations}
-              selectedId={selectedConversation?.id ?? null}
-              onSelect={handleSelectConversation}
-            />
-          )}
+      <div className="flex min-h-0 flex-1 w-full">
+        {!(isMobile && selectedConversation) && (
+          <ConversationsList
+            conversations={conversations}
+            selectedId={selectedConversation?.id ?? null}
+            onSelect={handleSelectConversation}
+          />
+        )}
 
-          {(!isMobile || selectedConversation) && (
-            <ChatPanel
-              conversation={selectedConversation}
-              messages={messages}
-              messagesLoading={messagesLoading}
-              messagesError={messagesError}
-              onBack={handleBackToList}
-              currentUserId={currentUserId}
-              onSendMessage={handleSendMessage}
-              isMobile={isMobile}
-            />
-          )}
-        </div>
+        {(!isMobile || selectedConversation) && (
+          <ChatPanel
+            conversation={selectedConversation}
+            messages={messages}
+            messagesLoading={messagesLoading}
+            messagesError={messagesError}
+            onBack={handleBackToList}
+            currentUserId={currentUserId}
+            onSendMessage={handleSendMessage}
+            isMobile={isMobile}
+          />
+        )}
       </div>
     </div>
   );
