@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { MESSAGES_UPDATED_EVENT } from "@/lib/messageEvents";
 import {
   GetAConversation,
   GetAllConversations,
@@ -13,6 +14,8 @@ import { ConversationsList } from "./ConversationList";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ChatPanel } from "./ChatPanel";
 import { getCurrentUserId } from "@/lib/auth";
+import { SquarePen } from "lucide-react";
+import { NewMessageModal } from "../messages/NewMessageModal";
 
 export function ConversationsPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -25,6 +28,7 @@ export function ConversationsPage() {
   const [messagesError, setMessagesError] = useState("");
   const currentUserId = getCurrentUserId();
   const isMobile = useIsMobile();
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
 
   function handleBackToList() {
     setSelectedConversation(null);
@@ -95,14 +99,44 @@ export function ConversationsPage() {
     loadConversations();
   }, []);
 
+  const loadConversations = useCallback(async () => {
+    try {
+      const result = await GetAllConversations();
+      setConversations(result.conversations);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadConversations();
+
+    window.addEventListener(MESSAGES_UPDATED_EVENT, loadConversations);
+
+    return () => {
+      window.removeEventListener(MESSAGES_UPDATED_EVENT, loadConversations);
+    };
+  }, [loadConversations]);
+
   if (loading) return <div>در حال بارگذاری گفت‌وگوها...</div>;
   if (error) return <div role="alert">{error}</div>;
-  if (conversations.length === 0) return <div>هنوز گفت‌وگویی نداری.</div>;
+  // if (conversations.length === 0) return <div>هنوز گفت‌وگویی نداری.</div>;
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <h1 className="shrink-0 text-lg font-bold text-[#292522]">پیام‌ها</h1>
 
+      <button
+        type="button"
+        onClick={() => setIsComposerOpen(true)}
+        aria-label="پیام جدید"
+        className="flex size-10 items-center justify-center rounded-full bg-[#F7F3EF] text-[#1F1A17] transition-colors hover:bg-[#F9DCCF]"
+      >
+        <SquarePen aria-hidden="true" className="size-5" />
+      </button>
       <div className="flex min-h-0 flex-1 w-full">
         {!(isMobile && selectedConversation) && (
           <ConversationsList
@@ -125,6 +159,7 @@ export function ConversationsPage() {
           />
         )}
       </div>
+      <NewMessageModal open={isComposerOpen} onOpenChange={setIsComposerOpen} />
     </div>
   );
 }

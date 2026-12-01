@@ -19,6 +19,7 @@ import { ViewOtherProfile } from "./components/profile/ViewOthersPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { HomeFeed } from "./components/feed/HomeFeed";
 import { NotificationsPage } from "./components/notifications/NotificationsPage";
+// import { MessagesPage } from "./components/messages/MessagesPage";
 import ExplorePage from "@/components/explore/ExplorePage";
 import HashtagPage from "@/components/explore/HashtagPage";
 import { PostDetailPage } from "@/components/post-detail/PostDetailPage";
@@ -54,6 +55,7 @@ function AppRoutes() {
             <Route path="/profile/:username" element={<ViewOtherProfile />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/notification" element={<NotificationsPage />} />
+            {/* <Route path="/messages" element={<MessagesPage />} /> */}
             <Route
               path="/explore/hashtags/:hashtagId"
               element={<HashtagPage />}
