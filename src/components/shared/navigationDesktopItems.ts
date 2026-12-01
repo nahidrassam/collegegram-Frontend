@@ -24,7 +24,7 @@ export const navigationDesktopItems = [
     icon: Compass,
   },
   {
-    path: "/messages",
+    path: "/conversations",
     title: "پیام‌ها",
     icon: MessageCircle,
   },
