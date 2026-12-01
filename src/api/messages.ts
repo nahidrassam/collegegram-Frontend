@@ -6,7 +6,7 @@ import type {
   ConversationListItem,
   ConversationsResponse,
   MessageRecipient,
-  SendMessageRequest,
+  SendMessageRequestv,
   SendMessageResponse,
 } from "@/types/message";
 
@@ -50,7 +50,7 @@ export async function getMessageRecipients(): Promise<MessageRecipient[]> {
 }
 
 export async function sendMessage(
-  input: SendMessageRequest,
+  input: SendMessageRequestv,
 ): Promise<SendMessageResponse> {
   if (!Number.isSafeInteger(input.recipientId) || input.recipientId < 1) {
     throw new Error("شناسه‌ی مخاطب معتبر نیست");
