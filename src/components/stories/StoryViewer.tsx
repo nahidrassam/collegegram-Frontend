@@ -476,10 +476,10 @@ export function StoryViewer({
             )}
 
             <div
-              className="pointer-events-auto flex items-center gap-2.5"
+              className="pointer-events-auto flex h-[72px] w-full flex-row items-center justify-end gap-[10px] px-3 pb-4 pt-3"
               dir="rtl"
             >
-              <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-white/60 bg-[rgba(34,29,26,0.23)] px-4 backdrop-blur-sm">
+              <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-white/60 bg-[rgba(34,29,26,0.23)] px-4">
                 <input
                   type="text"
                   value={replyText}
@@ -496,9 +496,19 @@ export function StoryViewer({
                   placeholder={`پاسخ به ${displayName(group)}…`}
                   aria-label={`پاسخ به ${displayName(group)}`}
                   dir="rtl"
-                  className="h-full w-full bg-transparent text-[13px] text-[rgba(255,255,255,0.85)] outline-none placeholder:text-[rgba(255,255,255,0.85)]"
+                  className="h-full w-full bg-transparent text-[13px] leading-[22px] text-[rgba(255,255,255,0.85)] outline-none placeholder:text-[rgba(255,255,255,0.85)]"
                 />
               </div>
+
+              <button
+                type="button"
+                onClick={handleReplySubmit}
+                disabled={replySending || group.isOwnStory}
+                aria-label="ارسال پاسخ"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-[#F7EFE9] transition active:scale-90 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Send className="size-[22px]" />
+              </button>
 
               <button
                 type="button"
@@ -515,13 +525,13 @@ export function StoryViewer({
                   group.isOwnStory ? undefined : (currentLike?.isLiked ?? false)
                 }
                 className={cn(
-                  "relative grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-white transition active:scale-90 disabled:cursor-wait",
+                  "relative grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-[#F7EFE9] transition active:scale-90 disabled:cursor-wait",
                   currentLike?.isLiked && "text-[#FF3B5C]",
                 )}
               >
                 <Heart
                   className={cn(
-                    "size-5 transition-transform",
+                    "size-[22px] transition-transform",
                     currentLike?.isLiked && "scale-110 fill-current",
                   )}
                 />
@@ -531,18 +541,6 @@ export function StoryViewer({
                   </span>
                 )}
               </button>
-
-              {replyText.trim() && (
-                <button
-                  type="button"
-                  onClick={handleReplySubmit}
-                  disabled={replySending || group.isOwnStory}
-                  aria-label="ارسال پاسخ"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-white transition active:scale-90 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <Send className="size-5" />
-                </button>
-              )}
             </div>
           </div>
 

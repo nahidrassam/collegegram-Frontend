@@ -179,10 +179,14 @@ export function ChatPanel({
                 >
                   <article
                     dir="rtl"
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                    className={`max-w-[80%] rounded-[18px] ${
                       isMine
-                        ? "rounded-br-md bg-[#B94418] text-white"
-                        : "rounded-bl-md bg-white text-[#292522]"
+                        ? "rounded-br-[4px] bg-[#B94418] px-3.5 py-2.5 text-white"
+                        : "rounded-bl-[4px] bg-white px-3.5 py-2.5 text-[#292522]"
+                    } ${
+                      message.type === "STORY_REPLY"
+                        ? "border-[6px] border-[#B94418]"
+                        : ""
                     }`}
                   >
                     {message.image_url && (
@@ -192,6 +196,32 @@ export function ChatPanel({
                         className="mb-2 max-h-80 max-w-full rounded-xl object-contain"
                       />
                     )}
+
+                    {message.type === "STORY_REPLY" &&
+                      message.story &&
+                      new Date(message.story.expires_at) > new Date() && (
+                        <div className="mb-1.5 w-full max-w-[220px]">
+                          {message.story.media_url ? (
+                            message.story.type === "VIDEO" ? (
+                              <video
+                                src={toAbsoluteUrl(message.story.media_url)}
+                                controls
+                                className="aspect-[9/16] w-full rounded-[10px] object-cover"
+                              />
+                            ) : (
+                              <img
+                                src={toAbsoluteUrl(message.story.media_url)}
+                                alt="پیش‌نمایش استوری"
+                                className="aspect-[9/16] w-full rounded-[10px] object-cover"
+                              />
+                            )
+                          ) : (
+                            <div className="flex aspect-[9/16] w-full items-center justify-center rounded-[10px] bg-gradient-to-br from-[#B94418] to-[#F1A46B] p-4 text-center text-white">
+                              {message.story.text || "استوری متنی"}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                     {message.text && (
                       <p className="whitespace-pre-wrap break-words text-sm">
@@ -229,42 +259,6 @@ export function ChatPanel({
                           این پست دیگر در دسترس نیست.
                         </p>
                       ))}
-
-                    {message.type === "STORY_REPLY" && (
-                      <div className="mt-2 w-64 max-w-full overflow-hidden rounded-xl border border-current/10 bg-black/5">
-                        {message.story?.media_url ? (
-                          message.story.type === "VIDEO" ? (
-                            <video
-                              src={toAbsoluteUrl(message.story.media_url)}
-                              controls
-                              className="max-h-64 w-full object-contain"
-                            />
-                          ) : (
-                            <img
-                              src={toAbsoluteUrl(message.story.media_url)}
-                              alt="پیش‌نمایش استوری"
-                              className="max-h-64 w-full object-contain"
-                            />
-                          )
-                        ) : (
-                          <div className="min-h-24 bg-gradient-to-br from-[#B94418] to-[#F1A46B] p-4 text-white">
-                            {message.story?.text || "استوری متنی"}
-                          </div>
-                        )}
-
-                        {message.story && (
-                          <p className="p-2 text-xs opacity-75">
-                            پاسخ به استوری
-                          </p>
-                        )}
-
-                        {!message.story && (
-                          <p className="p-3 text-xs">
-                            این استوری دیگر در دسترس نیست.
-                          </p>
-                        )}
-                      </div>
-                    )}
 
                     <time
                       dateTime={message.sent_at}
