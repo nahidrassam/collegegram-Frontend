@@ -72,8 +72,29 @@ export interface Message {
   sent_at: string;
   is_sent: boolean;
   is_seen: boolean;
+  post?: MessagePost | null;
+  story?: MessageStory | null;
+}
+export interface MessagePost {
+  id: number;
+  caption: string;
+  media: MessagePostImage[];
 }
 
+export interface MessagePostImage {
+  id: number;
+  image_url: string;
+  position: number;
+}
+
+export interface MessageStory {
+  id: number;
+  type: "IMAGE" | "VIDEO" | "TEXT";
+  media_url: string | null;
+  text: string | null;
+  created_at: string;
+  expires_at: string;
+}
 export interface ConversationMessagesResponse {
   success: boolean;
   message: string;

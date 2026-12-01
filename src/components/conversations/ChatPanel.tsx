@@ -1,12 +1,12 @@
 import type {
   Conversation,
   Message,
-  MessageType,
   SendMessageRequest,
 } from "@/types/message";
 import { ArrowRight, Paperclip, Send, Smile, X } from "lucide-react";
 import { toAbsoluteUrl } from "@/lib/feed";
 import { useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 
 interface Props {
   conversation: Conversation | null;
@@ -29,11 +29,8 @@ export function ChatPanel({
   isMobile,
   onSendMessage,
 }: Props) {
-  const [messageType, setMessageType] = useState<MessageType>("TEXT");
   const [text, setText] = useState("");
   const [image, setImage] = useState<File | null>(null);
-  const [postId, setPostId] = useState("");
-  const [storyId, setStoryId] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
@@ -202,12 +199,71 @@ export function ChatPanel({
                       </p>
                     )}
 
-                    {!message.text && message.type === "POST" && (
-                      <p className="text-sm">پست شمارهٔ {message.post_id}</p>
-                    )}
+                    {message.type === "POST" &&
+                      (message.post ? (
+                        <Link
+                          to={`/posts/${message.post.id}`}
+                          className="mt-2 block w-64 max-w-full overflow-hidden rounded-xl bg-white/10"
+                        >
+                          {message.post.media[0] && (
+                            <img
+                              src={toAbsoluteUrl(
+                                message.post.media[0].image_url,
+                              )}
+                              alt="پیش‌نمایش پست"
+                              className="h-48 w-full object-cover"
+                            />
+                          )}
 
-                    {!message.text && message.type === "STORY_REPLY" && (
-                      <p className="text-sm">پاسخ به استوری</p>
+                          <div className="p-3">
+                            <p className="mb-1 text-xs opacity-75">
+                              پست به‌اشتراک‌گذاشته‌شده
+                            </p>
+                            <p className="line-clamp-3 whitespace-pre-wrap text-sm">
+                              {message.post.caption || "این پست کپشن ندارد"}
+                            </p>
+                          </div>
+                        </Link>
+                      ) : (
+                        <p className="mt-2 text-sm">
+                          این پست دیگر در دسترس نیست.
+                        </p>
+                      ))}
+
+                    {message.type === "STORY_REPLY" && (
+                      <div className="mt-2 w-64 max-w-full overflow-hidden rounded-xl border border-current/10 bg-black/5">
+                        {message.story?.media_url ? (
+                          message.story.type === "VIDEO" ? (
+                            <video
+                              src={toAbsoluteUrl(message.story.media_url)}
+                              controls
+                              className="max-h-64 w-full object-contain"
+                            />
+                          ) : (
+                            <img
+                              src={toAbsoluteUrl(message.story.media_url)}
+                              alt="پیش‌نمایش استوری"
+                              className="max-h-64 w-full object-contain"
+                            />
+                          )
+                        ) : (
+                          <div className="min-h-24 bg-gradient-to-br from-[#B94418] to-[#F1A46B] p-4 text-white">
+                            {message.story?.text || "استوری متنی"}
+                          </div>
+                        )}
+
+                        {message.story && (
+                          <p className="p-2 text-xs opacity-75">
+                            پاسخ به استوری
+                          </p>
+                        )}
+
+                        {!message.story && (
+                          <p className="p-3 text-xs">
+                            این استوری دیگر در دسترس نیست.
+                          </p>
+                        )}
+                      </div>
                     )}
 
                     <time
