@@ -13,10 +13,10 @@ function ButtonComponent({
   isdisable,
   onClick,
 }: ButtonProps) {
-  const ButtonStyle = `h-[48px] w-[390px] rounded-full ${color} ${textColor} text-[14.5px]`;
+  const ButtonStyle = `h-[48px] w-full rounded-full ${color} ${textColor} text-[14.5px]`;
 
   return (
-    <div className=" rounded-full flex flex-wrap items-center gap-2 md:flex-row">
+    <div className="flex w-full max-w-[390px] flex-wrap items-center gap-2 rounded-full md:flex-row">
       <Button disabled={isdisable} className={ButtonStyle} onClick={onClick}>
         {title}
       </Button>

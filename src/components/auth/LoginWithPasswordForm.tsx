@@ -74,15 +74,15 @@ function LoginWithPasswordForm() {
     navigate("/LoginWithEmailOTP");
   }
   return (
-    <div className="box-border h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
+    <div className="box-border w-full max-w-[570px] rounded-2xl bg-card px-4 py-6 sm:px-10 lg:h-174.5">
       <AuthHeader />{" "}
-      <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
+      <div className="mt-6 flex w-full flex-col items-center lg:h-138.5 lg:w-[490px]">
         <div className="mb-8 flex flex-col items-center gap-2">
-          <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
+          <h1 className="h-8.5 w-full text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
             خوش آمدید!
           </h1>
 
-          <p className="whitespace-nowrap h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+          <p className="h-[20px] w-full text-center font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
             برای ادامه وارد حساب خود شوید.
           </p>
         </div>
@@ -105,12 +105,12 @@ function LoginWithPasswordForm() {
           isdisable={!isIdentifierValid || !isPasswordValid || isLoading}
           onClick={handleLoginWithPass}
         />
-        <div className="my-5 flex w-[390px] items-center gap-3">
+        <div className="my-5 flex w-full max-w-[390px] items-center gap-3">
           <div className="h-px flex-1 bg-border" />
           <span className="text-xs text-muted-foreground">یا</span>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <div className="mb-2 flex w-[390px] text-[#B94418] justify-end">
+        <div className="mb-2 flex w-full max-w-[390px] justify-end text-[#B94418]">
           <Link
             to="/Reset/Request"
             className="text-[12px] text-primary hover:underline"
@@ -125,7 +125,7 @@ function LoginWithPasswordForm() {
           isdisable={false}
           onClick={handleNavigateToOTPPage}
         />
-        <div className="mt-20 flex w-[390px] items-center justify-center gap-1">
+        <div className="mt-10 flex w-full max-w-[390px] items-center justify-center gap-1 lg:mt-20">
           <span className="text-[13.5px] text-[#70655E]">
             حساب کاربری ندارید؟
           </span>
