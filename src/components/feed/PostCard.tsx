@@ -3,6 +3,8 @@ import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { getCurrentUserId } from "@/lib/auth";
+import { copyPostLink } from "@/lib/postLink";
+import { deletePost } from "@/api/posts";
 import {
   formatCount,
   formatRelativeTime,
@@ -23,6 +25,7 @@ interface PostCardProps {
   onOpenShare: () => void;
   isSaving?: boolean;
   onPostUpdated?: (post: UpdatedPost) => void;
+  onPostDeleted: (postId: number) => void;
 }
 
 export function PostCard({
@@ -32,6 +35,7 @@ export function PostCard({
   onOpenShare,
   isSaving = false,
   onPostUpdated,
+  onPostDeleted,
 }: PostCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,8 +72,11 @@ export function PostCard({
         <PostOptionsMenu
           isOwner={isOwner}
           onEdit={() => setIsEditOpen(true)}
-          onCopyLink={() => {}}
-          onDelete={() => {}}
+          onCopyLink={() => copyPostLink(post.id)}
+          onDelete={async () => {
+            await deletePost(post.id);
+            onPostDeleted(post.id);
+          }}
         />
       </header>
 

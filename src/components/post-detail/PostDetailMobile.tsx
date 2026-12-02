@@ -21,7 +21,7 @@ export function PostDetailMobile({
   onBack,
 }: Props) {
   return (
-    <div className="flex h-full flex-col bg-white md:hidden" dir="rtl">
+    <div className="flex min-h-full flex-col bg-white lg:hidden" dir="rtl">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#EBE2DA] px-4">
         <button
           type="button"
@@ -36,13 +36,13 @@ export function PostDetailMobile({
 
       {author}
 
-      <div className="h-[min(52dvh,520px)] shrink-0">{media}</div>
+      <div className="h-[min(45dvh,420px)] min-h-[220px] shrink-0">{media}</div>
 
       {actions}
 
       {caption}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      <div className="max-h-[35dvh] min-h-32 overflow-y-auto px-4 py-3">
         {comments}
       </div>
 
