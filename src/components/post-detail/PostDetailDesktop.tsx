@@ -21,7 +21,7 @@ export function PostDetailDesktop({ panel, media, onClose }: Props) {
 
       <section
         dir="ltr"
-        className="grid h-[min(calc(100dvh-2rem),900px)] w-full max-w-[1320px] grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] overflow-hidden rounded-3xl bg-white"
+        className="grid h-[min(80dvh,720px)] w-[80%] max-w-[1056px] grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] overflow-hidden rounded-3xl bg-white"
       >
         {panel}
         {media}
