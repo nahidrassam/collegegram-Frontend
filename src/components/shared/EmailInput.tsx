@@ -14,7 +14,7 @@ function EmailInput(props: EmailInputProps) {
   const isInvalidEmpty = props.isTouched && !props.email.trim();
 
   return (
-    <div className="flex w-[390px] flex-col gap-[6px] pb-[32px]">
+    <div className="flex w-full max-w-[390px] flex-col gap-[6px] pb-[32px]">
       <label
         htmlFor="email"
         className="h-[18px] w-[28px] text-right font-(--font-sans) text-[12.5px] leading-[18px] font-semibold text-muted-foreground"

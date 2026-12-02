@@ -86,15 +86,15 @@ function SignupForm() {
     }
   }
   return (
-    <div className="box-border min-h-174.5 w-142.5 rounded-2xl bg-card px-10 py-6">
+    <div className="box-border w-full max-w-[570px] rounded-2xl bg-card px-4 py-6 sm:px-10 lg:min-h-174.5">
       <AuthHeader email={email} />{" "}
-      <div className="mt-6 flex min-h-138.5 w-[490px] flex-col items-center">
+      <div className="mt-6 flex w-full flex-col items-center lg:min-h-138.5 lg:w-[490px]">
         <div className="mb-8 flex flex-col items-center gap-2">
-          <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
+          <h1 className="h-8.5 w-full text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
             ساخت حساب تازه
           </h1>
 
-          <p className="h-[20px] w-[115px] text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+          <p className="h-[20px] w-full text-center font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
             چند ثانیه وقت می‌برد.
           </p>
         </div>
@@ -108,7 +108,7 @@ function SignupForm() {
         />
 
         {/* Username input */}
-        <div className="flex w-[390px] flex-col gap-[6px] pb-8">
+        <div className="flex w-full max-w-[390px] flex-col gap-[6px] pb-8">
           <label
             htmlFor="username"
             className="h-[18px] w-[49px] text-right font-(--font-sans) text-[12.5px] leading-[18px] font-semibold text-muted-foreground"
@@ -173,13 +173,13 @@ function SignupForm() {
         {errorMessage && (
           <p
             role="alert"
-            className="w-[390px] text-right text-[12px] leading-5 text-[#B3261E]"
+            className="w-full max-w-[390px] text-right text-[12px] leading-5 text-[#B3261E]"
           >
             {errorMessage}
           </p>
         )}
         <CheckboxComponent
-          className="h-[60px] w-[390px] gap-[10px] pt-[16px] pb-[24px] font-sans text-[13px] leading-[20px] font-normal text-right text-[#70655E]"
+          className="min-h-[60px] w-full max-w-[390px] gap-[10px] pt-[16px] pb-[24px] font-sans text-[13px] leading-[20px] font-normal text-right text-[#70655E]"
           description={
             <>
               با
