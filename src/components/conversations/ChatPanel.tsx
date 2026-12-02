@@ -235,6 +235,29 @@ export function ChatPanel({
                           to={`/posts/${message.post.id}`}
                           className="mt-2 block w-64 max-w-full overflow-hidden rounded-xl bg-white/10"
                         >
+                          <div className="flex items-center gap-2 p-3">
+                            {message.post.user.profile?.profile_pic ? (
+                              <img
+                                src={toAbsoluteUrl(
+                                  message.post.user.profile.profile_pic,
+                                )}
+                                alt=""
+                                className="size-8 rounded-full object-cover"
+                              />
+                            ) : (
+                              <div className="grid size-8 place-items-center rounded-full bg-[#E8D6CB] text-sm font-bold text-[#8C3A20]">
+                                {(
+                                  message.post.user.profile?.display_name ||
+                                  message.post.user.user_name
+                                ).charAt(0)}
+                              </div>
+                            )}
+
+                            <span className="truncate text-sm font-semibold">
+                              {message.post.user.profile?.display_name ||
+                                message.post.user.user_name}
+                            </span>
+                          </div>
                           {message.post.media[0] && (
                             <img
                               src={toAbsoluteUrl(
@@ -246,9 +269,6 @@ export function ChatPanel({
                           )}
 
                           <div className="p-3">
-                            <p className="mb-1 text-xs opacity-75">
-                              پست به‌اشتراک‌گذاشته‌شده
-                            </p>
                             <p className="line-clamp-3 whitespace-pre-wrap text-sm">
                               {message.post.caption || "این پست کپشن ندارد"}
                             </p>

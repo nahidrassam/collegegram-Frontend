@@ -127,25 +127,31 @@ export function ConversationsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <h1 className="shrink-0 text-lg font-bold text-[#292522]">پیام‌ها</h1>
-
-      <button
-        type="button"
-        onClick={() => setIsComposerOpen(true)}
-        aria-label="پیام جدید"
-        className="flex size-10 items-center justify-center rounded-full bg-[#F7F3EF] text-[#1F1A17] transition-colors hover:bg-[#F9DCCF]"
-      >
-        <SquarePen aria-hidden="true" className="size-5" />
-      </button>
       <div className="flex min-h-0 flex-1 w-full">
-        {!(isMobile && selectedConversation) && (
-          <ConversationsList
-            conversations={conversations}
-            selectedId={selectedConversation?.id ?? null}
-            onSelect={handleSelectConversation}
-          />
-        )}
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="shrink-0 text-lg font-bold text-[#292522]">
+              پیام‌ها
+            </h1>
 
+            <button
+              type="button"
+              onClick={() => setIsComposerOpen(true)}
+              aria-label="پیام جدید"
+              className="flex size-10 items-center justify-center rounded-full bg-[#F7F3EF] text-[#1F1A17] transition-colors hover:bg-[#F9DCCF]"
+            >
+              <SquarePen aria-hidden="true" className="size-5" />
+            </button>
+          </div>
+          {!(isMobile && selectedConversation) && (
+            <ConversationsList
+              conversations={conversations}
+              selectedId={selectedConversation?.id ?? null}
+              onSelect={handleSelectConversation}
+              currentUserId={currentUserId}
+            />
+          )}
+        </div>
         {(!isMobile || selectedConversation) && (
           <ChatPanel
             conversation={selectedConversation}
