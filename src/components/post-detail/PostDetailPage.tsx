@@ -13,6 +13,8 @@ import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
 import { getCurrentUserId } from "@/lib/auth";
+import { deletePost } from "@/api/posts";
+import { notifyPostDeleted } from "@/lib/postEvents";
 import type {
   CommentListData,
   PostComment,
@@ -187,6 +189,11 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
+  const handleDeletePost = async () => {
+    await deletePost(post.id);
+    notifyPostDeleted(post.id);
+    closePost();
+  };
   const currentUserId = getCurrentUserId();
   const isOwner = currentUserId !== null && currentUserId === post.author.id;
   const author = (
@@ -198,6 +205,8 @@ export function PostDetailPage() {
       storyRing={storyRing}
       isOwner={isOwner}
       onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
+      postId={post.id}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
@@ -476,9 +485,11 @@ export function PostDetailPage() {
       avatar={avatar}
       storyRing={storyRing}
       isOwner={isOwner}
+      postId={post.id}
       actions={actions}
       composer={desktopComposer}
       onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
       onLikeComment={toggleCommentLike}
       onReplyComment={(comment) => setReplyTarget(comment)}
       pendingLikeIds={pendingCommentLikes}
@@ -487,7 +498,7 @@ export function PostDetailPage() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55">
       <PostDetailDesktop
         panel={desktopPanel}
         media={media}
@@ -532,6 +543,7 @@ function PostDetailPanel({
   actions,
   composer,
   onEdit,
+  onDelete,
   onLikeComment,
   onReplyComment,
   pendingLikeIds,
@@ -545,6 +557,7 @@ function PostDetailPanel({
   actions: ReactNode;
   composer: ReactNode;
   onEdit: () => void;
+  onDelete: () => Promise<void>;
   onLikeComment: (commentId: number) => void;
   onReplyComment: (comment: PostComment) => void;
   pendingLikeIds: ReadonlySet<number>;
@@ -563,6 +576,8 @@ function PostDetailPanel({
         storyRing={storyRing}
         isOwner={isOwner}
         onEdit={onEdit}
+        onDelete={onDelete}
+        postId={post.id}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
