@@ -10,6 +10,7 @@ import type { NewPostOutletContext } from "@/types/newpost";
 import { PostCard } from "./PostCard";
 import { FeedSkeleton } from "./FeedSkeleton";
 import { StoriesBar } from "@/components/stories/StoriesBar";
+import { POST_DELETED_EVENT } from "@/lib/postEvents";
 import { SharePostModal } from "@/components/share-post/SharePostModal";
 import {
   notifySavedPostStateChanged,
@@ -34,6 +35,16 @@ export function HomeFeed() {
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const saveLocks = useRef(new Set<number>());
+
+  useEffect(() => {
+    function handlePostDeleted(event: Event) {
+      const postId = (event as CustomEvent<number>).detail;
+      setPosts((current) => current.filter((post) => post.id !== postId));
+    }
+
+    window.addEventListener(POST_DELETED_EVENT, handlePostDeleted);
+    return () => window.removeEventListener(POST_DELETED_EVENT, handlePostDeleted);
+  }, []);
 
   useEffect(
     () =>
@@ -270,6 +281,9 @@ export function HomeFeed() {
                 }}
                 isSaving={pendingSaveIds.has(post.id)}
                 onPostUpdated={handlePostUpdated}
+                onPostDeleted={(postId) =>
+                  setPosts((current) => current.filter((item) => item.id !== postId))
+                }
               />
             ))}
 
