@@ -5,6 +5,7 @@ interface conversationListProps {
   conversations: Conversation[];
   selectedId: number | null;
   onSelect: (conversation: Conversation) => void;
+  currentUserId: number | null;
 }
 
 function formatTime(date: string) {
@@ -17,6 +18,7 @@ export function ConversationsList({
   conversations,
   selectedId,
   onSelect,
+  currentUserId,
 }: conversationListProps) {
   const [search, setSearch] = useState("");
 
@@ -31,6 +33,36 @@ export function ConversationsList({
     );
   });
 
+  function getLastMessagePreview(
+    conversation: Conversation,
+    currentUserId: number | null,
+  ): string {
+    const lastMessage = conversation.lastMessage;
+
+    if (!lastMessage) {
+      return "هنوز پیامی نیست";
+    }
+
+    const isMine =
+      currentUserId !== null && lastMessage.sender_id === currentUserId;
+    const prefix = isMine ? "شما: " : "";
+
+    switch (lastMessage.type) {
+      case "TEXT":
+        return `${prefix}${lastMessage.text ?? "پیام متنی"}`;
+
+      case "IMAGE":
+        return `${prefix}عکس`;
+
+      case "POST":
+        return isMine ? "شما: یک پست فرستادید" : "یک پست فرستاد";
+
+      case "STORY_REPLY":
+        return isMine
+          ? "شما: به یک استوری پاسخ دادید"
+          : "به یک استوری پاسخ داد";
+    }
+  }
   return (
     <aside
       dir="rtl"
@@ -99,10 +131,7 @@ export function ConversationsList({
                     </div>
 
                     <p className="mt-1 truncate text-xs text-[#81766F]">
-                      {conversation.lastMessage?.text ||
-                        (conversation.lastMessage?.image_url
-                          ? "عکس"
-                          : "هنوز پیامی نیست")}
+                      {getLastMessagePreview(conversation, currentUserId)}
                     </p>
                   </div>
                 </button>

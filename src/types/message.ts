@@ -79,6 +79,14 @@ export interface MessagePost {
   id: number;
   caption: string;
   media: MessagePostImage[];
+  user: {
+    id: number;
+    user_name: string;
+    profile: {
+      display_name: string | null;
+      profile_pic: string | null;
+    } | null;
+  };
 }
 
 export interface MessagePostImage {
