@@ -49,3 +49,15 @@ export async function updatePost(
 
   return handleResponse<UpdatePostResponse>(response);
 }
+
+export async function deletePost(postId: number): Promise<void> {
+  if (!Number.isSafeInteger(postId) || postId < 1) {
+    throw new Error("شناسه‌ی پست معتبر نیست");
+  }
+
+  const response = await authFetch(`/api/posts/${postId}`, {
+    method: "DELETE",
+  });
+
+  await handleResponse(response);
+}

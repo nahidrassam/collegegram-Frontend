@@ -13,6 +13,8 @@ import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
 import { getCurrentUserId } from "@/lib/auth";
+import { deletePost } from "@/api/posts";
+import { notifyPostDeleted } from "@/lib/postEvents";
 import type {
   CommentListData,
   PostComment,
@@ -187,6 +189,11 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
+  const handleDeletePost = async () => {
+    await deletePost(post.id);
+    notifyPostDeleted(post.id);
+    closePost();
+  };
   const currentUserId = getCurrentUserId();
   const isOwner = currentUserId !== null && currentUserId === post.author.id;
   const author = (
@@ -198,6 +205,7 @@ export function PostDetailPage() {
       storyRing={storyRing}
       isOwner={isOwner}
       onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
       postId={post.id}
     />
   );
@@ -481,6 +489,7 @@ export function PostDetailPage() {
       actions={actions}
       composer={desktopComposer}
       onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
       onLikeComment={toggleCommentLike}
       onReplyComment={(comment) => setReplyTarget(comment)}
       pendingLikeIds={pendingCommentLikes}
@@ -534,6 +543,7 @@ function PostDetailPanel({
   actions,
   composer,
   onEdit,
+  onDelete,
   onLikeComment,
   onReplyComment,
   pendingLikeIds,
@@ -547,6 +557,7 @@ function PostDetailPanel({
   actions: ReactNode;
   composer: ReactNode;
   onEdit: () => void;
+  onDelete: () => Promise<void>;
   onLikeComment: (commentId: number) => void;
   onReplyComment: (comment: PostComment) => void;
   pendingLikeIds: ReadonlySet<number>;
@@ -565,6 +576,7 @@ function PostDetailPanel({
         storyRing={storyRing}
         isOwner={isOwner}
         onEdit={onEdit}
+        onDelete={onDelete}
         postId={post.id}
       />
 

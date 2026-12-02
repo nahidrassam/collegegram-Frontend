@@ -12,6 +12,7 @@ interface Props {
   storyRing?: StoryRing;
   isOwner: boolean;
   onEdit: () => void;
+  onDelete: () => Promise<void>;
   postId: number;
 }
 
@@ -23,6 +24,7 @@ export function PostDetailHeader({
   storyRing = null,
   isOwner,
   onEdit,
+  onDelete,
   postId,
 }: Props) {
   return (
@@ -55,7 +57,7 @@ export function PostDetailHeader({
         isOwner={isOwner}
         onEdit={onEdit}
         onCopyLink={() => copyPostLink(postId)}
-        onDelete={() => {}}
+        onDelete={onDelete}
       />
     </div>
   );

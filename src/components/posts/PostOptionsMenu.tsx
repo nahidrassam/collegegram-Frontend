@@ -5,7 +5,7 @@ interface PostOptionsMenuProps {
   isOwner: boolean;
   onEdit: () => void;
   onCopyLink: () => Promise<void>;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
 }
 
 export function PostOptionsMenu({
@@ -16,6 +16,7 @@ export function PostOptionsMenu({
 }: PostOptionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState("");
+  const [deleteFeedback, setDeleteFeedback] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,6 +60,19 @@ export function PostOptionsMenu({
       setIsOpen(false);
     } catch {
       setCopyFeedback("کپی لینک انجام نشد");
+    }
+  }
+
+  async function handleDelete() {
+    setDeleteFeedback("");
+    if (!window.confirm("از حذف این پست مطمئنی؟")) return;
+
+    try {
+      await onDelete();
+      setDeleteFeedback("پست حذف شد");
+      setIsOpen(false);
+    } catch {
+      setDeleteFeedback("حذف پست انجام نشد");
     }
   }
 
@@ -109,7 +123,7 @@ export function PostOptionsMenu({
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => runAction(onDelete)}
+                onClick={() => void handleDelete()}
                 className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-right text-sm font-medium text-[#C62828] transition hover:bg-[#FFF1F0] focus-visible:outline-2 focus-visible:outline-[#C62828]"
               >
                 <span>حذف پست</span>
@@ -127,6 +141,16 @@ export function PostOptionsMenu({
           className="absolute end-0 top-full z-50 mt-2 whitespace-nowrap rounded-lg bg-[#1F1A17] px-3 py-2 text-xs text-white shadow-lg"
         >
           {copyFeedback}
+        </p>
+      )}
+
+      {deleteFeedback && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="absolute end-0 top-full z-50 mt-2 whitespace-nowrap rounded-lg bg-[#1F1A17] px-3 py-2 text-xs text-white shadow-lg"
+        >
+          {deleteFeedback}
         </p>
       )}
     </div>
