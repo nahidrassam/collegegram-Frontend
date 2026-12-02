@@ -4,7 +4,7 @@ import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 interface PostOptionsMenuProps {
   isOwner: boolean;
   onEdit: () => void;
-  onCopyLink: () => void;
+  onCopyLink: () => Promise<void>;
   onDelete: () => void;
 }
 
@@ -15,6 +15,7 @@ export function PostOptionsMenu({
   onDelete,
 }: PostOptionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,6 +48,18 @@ export function PostOptionsMenu({
   function runAction(action: () => void) {
     setIsOpen(false);
     action();
+  }
+
+  async function handleCopyLink() {
+    setCopyFeedback("");
+
+    try {
+      await onCopyLink();
+      setCopyFeedback("لینک پست کپی شد");
+      setIsOpen(false);
+    } catch {
+      setCopyFeedback("کپی لینک انجام نشد");
+    }
   }
 
   return (
@@ -83,7 +96,7 @@ export function PostOptionsMenu({
           <button
             type="button"
             role="menuitem"
-            onClick={() => runAction(onCopyLink)}
+            onClick={() => void handleCopyLink()}
             className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 text-right text-sm font-medium text-[#1F1A17] transition hover:bg-[#F6F2EE] focus-visible:outline-2 focus-visible:outline-[#B94418]"
           >
             <span>کپی لینک پست</span>
@@ -105,6 +118,16 @@ export function PostOptionsMenu({
             </>
           )}
         </div>
+      )}
+
+      {copyFeedback && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="absolute end-0 top-full z-50 mt-2 whitespace-nowrap rounded-lg bg-[#1F1A17] px-3 py-2 text-xs text-white shadow-lg"
+        >
+          {copyFeedback}
+        </p>
       )}
     </div>
   );

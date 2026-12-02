@@ -1,4 +1,5 @@
 import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
+import { copyPostLink } from "@/lib/postLink";
 import type { PostAuthor } from "@/types/postDetail";
 
 export type StoryRing = "regular" | "close-friends" | null;
@@ -11,6 +12,7 @@ interface Props {
   storyRing?: StoryRing;
   isOwner: boolean;
   onEdit: () => void;
+  postId: number;
 }
 
 export function PostDetailHeader({
@@ -21,6 +23,7 @@ export function PostDetailHeader({
   storyRing = null,
   isOwner,
   onEdit,
+  postId,
 }: Props) {
   return (
     <div
@@ -51,7 +54,7 @@ export function PostDetailHeader({
       <PostOptionsMenu
         isOwner={isOwner}
         onEdit={onEdit}
-        onCopyLink={() => {}}
+        onCopyLink={() => copyPostLink(postId)}
         onDelete={() => {}}
       />
     </div>

@@ -198,6 +198,7 @@ export function PostDetailPage() {
       storyRing={storyRing}
       isOwner={isOwner}
       onEdit={() => setIsEditOpen(true)}
+      postId={post.id}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
@@ -476,6 +477,7 @@ export function PostDetailPage() {
       avatar={avatar}
       storyRing={storyRing}
       isOwner={isOwner}
+      postId={post.id}
       actions={actions}
       composer={desktopComposer}
       onEdit={() => setIsEditOpen(true)}
@@ -563,6 +565,7 @@ function PostDetailPanel({
         storyRing={storyRing}
         isOwner={isOwner}
         onEdit={onEdit}
+        postId={post.id}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">

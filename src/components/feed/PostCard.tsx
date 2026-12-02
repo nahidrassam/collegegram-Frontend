@@ -3,6 +3,7 @@ import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { getCurrentUserId } from "@/lib/auth";
+import { copyPostLink } from "@/lib/postLink";
 import {
   formatCount,
   formatRelativeTime,
@@ -68,7 +69,7 @@ export function PostCard({
         <PostOptionsMenu
           isOwner={isOwner}
           onEdit={() => setIsEditOpen(true)}
-          onCopyLink={() => {}}
+          onCopyLink={() => copyPostLink(post.id)}
           onDelete={() => {}}
         />
       </header>
