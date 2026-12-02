@@ -9,7 +9,7 @@ interface Props {
 
 export function PostDetailDesktop({ panel, media, onClose }: Props) {
   return (
-    <div className="hidden h-full items-center justify-center p-8 md:flex">
+    <div className="hidden h-full min-h-0 items-center justify-center p-4 lg:flex">
       <button
         type="button"
         onClick={onClose}
@@ -21,7 +21,7 @@ export function PostDetailDesktop({ panel, media, onClose }: Props) {
 
       <section
         dir="ltr"
-        className="grid h-[min(82vh,900px)] w-full max-w-[1320px] grid-cols-[minmax(360px,0.8fr)_minmax(480px,1.2fr)] overflow-hidden rounded-3xl bg-white"
+        className="grid h-[min(calc(100dvh-2rem),900px)] w-full max-w-[1320px] grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] overflow-hidden rounded-3xl bg-white"
       >
         {panel}
         {media}

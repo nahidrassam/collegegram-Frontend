@@ -498,7 +498,7 @@ export function PostDetailPage() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55">
       <PostDetailDesktop
         panel={desktopPanel}
         media={media}

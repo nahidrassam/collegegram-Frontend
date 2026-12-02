@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 
@@ -11,7 +18,7 @@ interface PostOptionsMenuProps {
 
 interface MenuPosition {
   top: number;
-  right: number;
+  left: number;
 }
 
 export function PostOptionsMenu({
@@ -27,17 +34,31 @@ export function PostOptionsMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
-  function updatePosition() {
+  const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
 
-    const rect = trigger.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    const menuRect = menuRef.current?.getBoundingClientRect();
+    const menuWidth =
+      menuRect?.width ?? Math.min(224, window.innerWidth - 16);
+    const menuHeight = menuRect?.height ?? (isOwner ? 150 : 60);
+    const maxLeft = Math.max(8, window.innerWidth - menuWidth - 8);
+    const left = Math.min(
+      Math.max(8, triggerRect.right - menuWidth),
+      maxLeft,
+    );
 
-    setPosition({
-      top: rect.bottom + 8,
-      right: Math.max(8, window.innerWidth - rect.right),
-    });
-  }
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const preferredTop =
+      spaceBelow >= menuHeight + 16
+        ? triggerRect.bottom + 8
+        : triggerRect.top - menuHeight - 8;
+    const maxTop = Math.max(8, window.innerHeight - menuHeight - 8);
+    const top = Math.min(Math.max(8, preferredTop), maxTop);
+
+    setPosition({ top, left });
+  }, [isOwner]);
 
   function toggleMenu() {
     if (isOpen) {
@@ -49,6 +70,10 @@ export function PostOptionsMenu({
     updatePosition();
     setIsOpen(true);
   }
+
+  useLayoutEffect(() => {
+    if (isOpen) updatePosition();
+  }, [isOpen, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -83,7 +108,7 @@ export function PostOptionsMenu({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [isOpen]);
+  }, [isOpen, updatePosition]);
 
   function runAction(action: () => void) {
     setIsOpen(false);
@@ -136,8 +161,8 @@ export function PostOptionsMenu({
             ref={menuRef}
             id={menuId}
             aria-label="گزینه‌های پست"
-            className="fixed z-[100] w-[min(14rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-[#EBE2DA] bg-white p-1.5 shadow-[0_8px_28px_rgba(31,26,23,0.14)]"
-            style={{ top: position.top, right: position.right }}
+            className="fixed z-[100] max-h-[calc(100dvh-1rem)] w-[min(14rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-[#EBE2DA] bg-white p-1.5 shadow-[0_8px_28px_rgba(31,26,23,0.14)]"
+            style={{ top: position.top, left: position.left }}
           >
             {isOwner && (
               <button
