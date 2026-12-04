@@ -128,8 +128,8 @@ export function ConversationsPage() {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <div className="flex min-h-0 flex-1 w-full">
-        <div>
-          <div className="flex items-center justify-between gap-2">
+        <div className={isMobile ? "w-full min-w-0" : "w-[320px] shrink-0"}>
+          <div dir="rtl" className="flex items-center justify-between gap-2 pe-4">
             <h1 className="space-y-4 p-4 shrink-0 text-lg font-bold text-[25px] text-[#292522]">
               پیام‌ها
             </h1>
@@ -138,7 +138,7 @@ export function ConversationsPage() {
               type="button"
               onClick={() => setIsComposerOpen(true)}
               aria-label="پیام جدید"
-              className="flex size-10 items-center justify-center rounded-full bg-[#F7F3EF] text-[#1F1A17] transition-colors hover:bg-[#F9DCCF]"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#F7F3EF] text-[#1F1A17] transition-colors hover:bg-[#F9DCCF]"
             >
               <SquarePen aria-hidden="true" className="size-5" />
             </button>
