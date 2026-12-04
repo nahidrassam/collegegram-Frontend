@@ -433,6 +433,41 @@ export function ChatPanel({
           </div>
         )}
 
+        {replyTarget && (
+          <div className="mb-3 flex min-w-0 items-center gap-2 rounded-xl bg-[#FCEDEA] p-3">
+            <Reply
+              aria-hidden="true"
+              className="size-4 shrink-0 text-[#B94418]"
+            />
+
+            <div className="min-w-0 flex-1 border-r-2 border-[#B94418] pr-2">
+              <p className="text-xs font-semibold text-[#B94418]">
+                پاسخ به{" "}
+                {replyTarget.sender_id === currentUserId
+                  ? "شما"
+                  : conversation.otherUser.profile?.display_name ||
+                    conversation.otherUser.user_name}
+              </p>
+
+              <p className="truncate text-sm text-[#5F514D]">
+                {getReplyPreviewText(replyTarget)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setReplyTarget(null);
+                setReplyToId(null);
+              }}
+              aria-label="لغو پاسخ"
+              className="grid size-7 shrink-0 place-items-center rounded-full text-[#70655E] hover:bg-white/70"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
           {/* ایموجی؛ اولین کنترل از سمت راست */}
           <button
@@ -444,41 +479,6 @@ export function ChatPanel({
           >
             <Smile size={22} />
           </button>
-
-          {replyTarget && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl bg-[#FCEDEA] p-3">
-              <Reply
-                aria-hidden="true"
-                className="size-4 shrink-0 text-[#B94418]"
-              />
-
-              <div className="min-w-0 flex-1 border-r-2 border-[#B94418] pr-2">
-                <p className="text-xs font-semibold text-[#B94418]">
-                  پاسخ به{" "}
-                  {replyTarget.sender_id === currentUserId
-                    ? "شما"
-                    : conversation.otherUser.profile?.display_name ||
-                      conversation.otherUser.user_name}
-                </p>
-
-                <p className="truncate text-sm text-[#5F514D]">
-                  {getReplyPreviewText(replyTarget)}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setReplyTarget(null);
-                  setReplyToId(null);
-                }}
-                aria-label="لغو پاسخ"
-                className="grid size-7 shrink-0 place-items-center rounded-full text-[#70655E] hover:bg-white/70"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          )}
 
           {/* ورودی متن */}
           <textarea
