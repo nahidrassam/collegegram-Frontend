@@ -201,16 +201,20 @@ export function PostDetailPage() {
     />
   );
   const media = <PostDetailMedia media={post.media} />;
-  const caption = post.caption ? (
-    <div className="shrink-0 border-b border-[#EBE2DA] px-4 py-3" dir="rtl">
-      <p className="text-sm leading-7 text-[#1F1A17]">
-        <span className="font-bold">
-          {post.author.display_name || post.author.user_name}
-        </span>{" "}
-        {post.caption}
-      </p>
-    </div>
-  ) : null;
+  const caption =
+    post.caption || post.hashtags.length > 0 ? (
+      <div className="shrink-0 border-b border-[#EBE2DA] px-4 py-3" dir="rtl">
+        {post.caption && (
+          <p className="text-sm leading-7 text-[#1F1A17]">
+            <span className="font-bold">
+              {post.author.display_name || post.author.user_name}
+            </span>{" "}
+            {post.caption}
+          </p>
+        )}
+        <PostHashtags hashtags={post.hashtags} />
+      </div>
+    ) : null;
   const toggleSave = async () => {
     if (isSaving) return;
 
@@ -574,6 +578,7 @@ function PostDetailPanel({
             {post.caption}
           </p>
         )}
+        <PostHashtags hashtags={post.hashtags} />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">
@@ -589,6 +594,18 @@ function PostDetailPanel({
       {actions}
       {composer}
     </div>
+  );
+}
+
+function PostHashtags({ hashtags }: { hashtags: PostDetail["hashtags"] }) {
+  if (hashtags.length === 0) return null;
+
+  return (
+    <p className="mt-2 flex flex-wrap gap-x-2 text-sm font-medium text-[#B94418]" dir="rtl">
+      {hashtags.map((item) => (
+        <span key={item.hashtag.id}>#{item.hashtag.name}</span>
+      ))}
+    </p>
   );
 }
 
