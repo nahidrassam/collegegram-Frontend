@@ -51,7 +51,7 @@ export function ChatPanel({
     return (
       <div className="flex h-full flex-1 items-center justify-center bg-[#FAF8F6]">
         <p className="text-sm text-[#81766F]">
-          برای شروع، یک گفت‌وگو انتخاب کن.
+          برای شروع، یک گفت‌وگو را انتخاب کن.
         </p>
       </div>
     );
