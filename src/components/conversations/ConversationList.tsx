@@ -6,6 +6,7 @@ interface conversationListProps {
   selectedId: number | null;
   onSelect: (conversation: Conversation) => void;
   currentUserId: number | null;
+  isMobile: boolean;
 }
 
 function formatTime(date: string) {
@@ -19,6 +20,7 @@ export function ConversationsList({
   selectedId,
   onSelect,
   currentUserId,
+  isMobile,
 }: conversationListProps) {
   const [search, setSearch] = useState("");
 
@@ -66,7 +68,11 @@ export function ConversationsList({
   return (
     <aside
       dir="rtl"
-      className="flex h-full w-[320px] shrink-0 flex-col border-l border-[#F0E2D9] bg-white"
+      className={
+        isMobile
+          ? "fixed flex h-full w-full shrink-0 flex-col border-l border-[#F0E2D9] bg-white"
+          : "flex h-full w-[320px] shrink-0 flex-col border-l border-[#F0E2D9] bg-white"
+      }
     >
       {/* Header */}
       <div className="space-y-4 p-4">
