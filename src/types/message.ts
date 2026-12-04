@@ -1,5 +1,6 @@
 type SendMessageBase = {
   receiver_id: number;
+  reply_to_id?: number | null;
 };
 
 export type SendMessageRequest = SendMessageBase &
@@ -37,6 +38,26 @@ export interface SendMessageResponse {
   };
 }
 
+export interface ReplyTargetMessage {
+  id: number;
+  type: MessageType;
+  text: string | null;
+  image_url: string | null;
+  post_id: number | null;
+  story_id: number | null;
+  sender: {
+    id: number;
+    user_name: string;
+    profile: {
+      display_name: string | null;
+    } | null;
+  };
+}
+
+export type ReplyPreviewContent = Pick<
+  Message,
+  "type" | "text" | "image_url" | "post_id" | "story_id"
+>;
 export interface OtherUser {
   id: number;
   user_name: string;
@@ -74,6 +95,8 @@ export interface Message {
   is_seen: boolean;
   post?: MessagePost | null;
   story?: MessageStory | null;
+  reply_to_id?: number | null;
+  reply_to?: ReplyTargetMessage | null;
 }
 export interface MessagePost {
   id: number;

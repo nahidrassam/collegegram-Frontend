@@ -17,7 +17,7 @@ export function UserActivityLayout() {
         if (isMobile) {
           return (
             <div className="relative flex min-h-dvh w-full flex-col bg-white pb-20">
-              <Navbar />
+              {!isConversationsPage && <Navbar />}
               <main className="flex flex-1 flex-col bg-white">
                 <Outlet context={{ openModal, postsVersion }} />
               </main>

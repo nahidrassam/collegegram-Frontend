@@ -12,6 +12,9 @@ export async function sendMessage(
 ): Promise<SendMessageResponse> {
   const formData = new FormData();
 
+  if (message.reply_to_id != null) {
+    formData.append("reply_to_id", String(message.reply_to_id));
+  }
   formData.append("type", message.type);
   if (message.text !== undefined) {
     formData.append("text", message.text);
