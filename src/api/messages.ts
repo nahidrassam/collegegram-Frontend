@@ -1,103 +1,49 @@
-import { handleResponse } from "./auth";
-import { authFetch } from "./authFetch";
-import type { FollowingsResponse, FollowingRelation } from "@/types/follow";
-import { MAX_MESSAGE_LENGTH } from "@/types/message";
-import type {
-  ConversationListItem,
-  ConversationsResponse,
-  MessageRecipient,
-  SendMessageRequestv,
-  SendMessageResponse,
-} from "@/types/message";
+import { getExplore } from "./explore";
+import type { ExplorePeopleData } from "@/types/explore";
+import type { MessageRecipient } from "@/types/message";
+
+const ALL_USERS_PAGE_SIZE = 50;
 
 /**
- * فهرست مخاطبان «پیام جدید» از دنبال‌شده‌های کاربر ساخته می‌شود.
- * بک‌اند آن را از `GET /api/users/followings` برمی‌گرداند.
+ * فهرست همه‌ی کاربران برای «پیام جدید».
+ * بک‌اند این فهرست را از `GET /api/explore?filter=people` به‌صورت صفحه‌بندی‌شده
+ * برمی‌گرداند؛ این‌جا همه‌ی صفحات را یکی‌یکی واکشی می‌کنیم تا همه‌ی کاربران را
+ * (نه فقط دنبال‌شده‌ها) داشته باشیم.
  */
 export async function getMessageRecipients(): Promise<MessageRecipient[]> {
-  const response = await authFetch("/api/users/followings", {
-    method: "GET",
-  });
+  const users: MessageRecipient[] = [];
+  const seenIds = new Set<number>();
+  let cursor: string | undefined;
 
-  const result = await handleResponse<FollowingsResponse>(response);
+  do {
+    const result = await getExplore(
+      ALL_USERS_PAGE_SIZE,
+      cursor,
+      undefined,
+      "people",
+    );
 
-  // بک‌اند برای حساب‌هایی که فهرستشان قابل مشاهده نیست یک رشته برمی‌گرداند.
-  if (typeof result.followings === "string") {
-    return [];
-  }
+    const data = result.data as ExplorePeopleData;
+    const people = data.people ?? [];
 
-  const relations: FollowingRelation[] = [
-    ...result.followings.followingsWhichFollowByRequestedUser,
-    ...result.followings.followingsWhichNotFollowByRequestedUser,
-  ];
+    for (const person of people) {
+      if (!Number.isSafeInteger(person.id) || person.id < 1) continue;
+      if (seenIds.has(person.id)) continue;
+      seenIds.add(person.id);
 
-  return relations
-    .map((relation) => relation.following)
-    .filter(
-      (user) =>
-        Number.isSafeInteger(user.id) &&
-        user.id !== null &&
-        user.id > 0 &&
-        typeof user.user_name === "string" &&
-        user.user_name.length > 0,
-    )
-    .map((user) => ({
-      id: user.id as number,
-      user_name: user.user_name as string,
-      display_name: user.profile?.display_name ?? null,
-      profile_pic: user.profile?.profile_pic ?? null,
-    }));
-}
+      users.push({
+        id: person.id,
+        user_name: person.user_name,
+        display_name: person.profile?.display_name ?? null,
+        profile_pic: person.profile?.profile_pic ?? null,
+      });
+    }
 
-export async function sendMessage(
-  input: SendMessageRequestv,
-): Promise<SendMessageResponse> {
-  if (!Number.isSafeInteger(input.recipientId) || input.recipientId < 1) {
-    throw new Error("شناسه‌ی مخاطب معتبر نیست");
-  }
+    cursor =
+      data.pagination?.hasMore && data.pagination.nextCursor
+        ? data.pagination.nextCursor
+        : undefined;
+  } while (cursor);
 
-  const text = input.text.trim();
-  if (text.length < 1 || text.length > MAX_MESSAGE_LENGTH) {
-    throw new Error("متن پیام معتبر نیست");
-  }
-
-  const response = await authFetch(`/api/user/${input.recipientId}/message`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ type: "TEXT", text }),
-  });
-
-  return handleResponse<SendMessageResponse>(response);
-}
-
-export async function getConversations(): Promise<ConversationListItem[]> {
-  const response = await authFetch("/api/users/conversations", {
-    method: "GET",
-  });
-
-  const result = await handleResponse<ConversationsResponse>(response);
-
-  return result.conversations
-    .filter(
-      (conversation) =>
-        Number.isSafeInteger(conversation.otherUser.id) &&
-        conversation.otherUser.id > 0 &&
-        typeof conversation.otherUser.user_name === "string",
-    )
-    .map((conversation) => {
-      const other = conversation.otherUser;
-
-      return {
-        id: conversation.id,
-        recipient: {
-          id: other.id,
-          user_name: other.user_name,
-          display_name: other.profile?.display_name ?? null,
-          profile_pic: other.profile?.profile_pic ?? null,
-        },
-        lastMessage: conversation.lastMessage ?? null,
-      };
-    });
+  return users;
 }
