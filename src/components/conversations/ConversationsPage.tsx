@@ -8,6 +8,7 @@ import {
 import type {
   Conversation,
   Message,
+  MessageRecipient,
   SendMessageRequest,
 } from "@/types/message";
 import { ConversationsList } from "./ConversationList";
@@ -43,7 +44,21 @@ export function ConversationsPage() {
 
     try {
       const result = await GetAConversation(conversation.otherUser.id);
-      setMessages([...(result.alllMessages?.messages ?? [])].reverse());
+      const fetched = result.alllMessages;
+
+      if (fetched) {
+        setSelectedConversation({
+          id: fetched.id,
+          user_low_id: fetched.user_low_id,
+          user_high_id: fetched.user_high_id,
+          created_at: fetched.created_at,
+          updated_at: fetched.updated_at,
+          otherUser: fetched.otherUser,
+          lastMessage: fetched.messages[0] ?? null,
+        });
+      }
+
+      setMessages([...(fetched?.messages ?? [])].reverse());
     } catch (error) {
       setMessagesError(
         error instanceof Error ? error.message : "دریافت پیام‌ها ناموفق بود",
@@ -51,6 +66,30 @@ export function ConversationsPage() {
     } finally {
       setMessagesLoading(false);
     }
+  }
+
+  function handleOpenConversation(recipient: MessageRecipient) {
+    const conversation: Conversation = {
+      id: recipient.id,
+      user_low_id: currentUserId ?? 0,
+      user_high_id: recipient.id,
+      created_at: "",
+      updated_at: "",
+      otherUser: {
+        id: recipient.id,
+        user_name: recipient.user_name,
+        profile:
+          recipient.display_name !== null || recipient.profile_pic !== null
+            ? {
+                display_name: recipient.display_name,
+                profile_pic: recipient.profile_pic,
+              }
+            : null,
+      },
+      lastMessage: null,
+    };
+
+    void handleSelectConversation(conversation);
   }
 
   async function handleSendMessage(request: SendMessageRequest) {
@@ -65,22 +104,37 @@ export function ConversationsPage() {
 
     setMessages((current) => [...current, sentMessage]);
 
-    setConversations((current) =>
-      current
-        .map((conversation) =>
-          conversation.id === selectedConversation.id
-            ? {
-                ...conversation,
-                lastMessage: sentMessage,
-                updated_at: sentMessage.sent_at,
-              }
-            : conversation,
-        )
-        .sort(
-          (a, b) =>
-            new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
-        ),
-    );
+    // بک‌اند در پاسخ، گفت‌وگو را با شناسهٔ واقعی‌اش برمی‌گرداند؛ برای گفت‌وگوهای
+    // تازه‌ساخته‌شده که هنوز شناسهٔ واقعی ندارند، این شناسه را همین‌جا به‌روز می‌کنیم.
+    const updatedConversation: Conversation = {
+      id: response.messages.id,
+      user_low_id: response.messages.user_low_id,
+      user_high_id: response.messages.user_high_id,
+      created_at: response.messages.created_at,
+      updated_at: response.messages.updated_at,
+      otherUser: selectedConversation.otherUser,
+      lastMessage: sentMessage,
+    };
+    setSelectedConversation(updatedConversation);
+
+    setConversations((current) => {
+      const exists = current.some(
+        (conversation) => conversation.id === updatedConversation.id,
+      );
+
+      const next = exists
+        ? current.map((conversation) =>
+            conversation.id === updatedConversation.id
+              ? updatedConversation
+              : conversation,
+          )
+        : [updatedConversation, ...current];
+
+      return next.sort(
+        (a, b) =>
+          new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+      );
+    });
   }
   useEffect(() => {
     async function loadConversations() {
@@ -166,7 +220,11 @@ export function ConversationsPage() {
           />
         )}
       </div>
-      <NewMessageModal open={isComposerOpen} onOpenChange={setIsComposerOpen} />
+      <NewMessageModal
+        open={isComposerOpen}
+        onOpenChange={setIsComposerOpen}
+        onOpenConversation={handleOpenConversation}
+      />
     </div>
   );
 }
