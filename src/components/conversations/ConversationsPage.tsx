@@ -130,7 +130,7 @@ export function ConversationsPage() {
       <div className="flex min-h-0 flex-1 w-full">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="shrink-0 text-lg font-bold text-[#292522]">
+            <h1 className="space-y-4 p-4 shrink-0 text-lg font-bold text-[25px] text-[#292522]">
               پیام‌ها
             </h1>
 
@@ -149,6 +149,7 @@ export function ConversationsPage() {
               selectedId={selectedConversation?.id ?? null}
               onSelect={handleSelectConversation}
               currentUserId={currentUserId}
+              isMobile={isMobile}
             />
           )}
         </div>
