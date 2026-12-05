@@ -5,6 +5,7 @@ import {
   GetAConversation,
   GetAllConversations,
   sendMessage,
+  markConversationRead,
 } from "@/api/message";
 import type {
   Conversation,
@@ -129,6 +130,44 @@ export function ConversationsPage() {
     void loadMessages();
     return () => { cancelled = true; };
   }, [selectedUserId, messagesVersion]);
+
+  useEffect(() => {
+    if (selectedUserId === undefined || messagesUserId !== selectedUserId || messagesLoading) return;
+    const unreadMessages = messages.filter((message) =>
+      message.sender_id === selectedUserId && !message.is_seen,
+    );
+    if (unreadMessages.length === 0) return;
+    const throughMessageId = Math.max(...unreadMessages.map((message) => message.id));
+    let cancelled = false;
+    let pending = false;
+    async function markRead() {
+      if (cancelled || pending || document.visibilityState !== "visible" || window.location.pathname !== "/conversations") return;
+      pending = true;
+      try {
+        const result = await markConversationRead(selectedUserId!, throughMessageId);
+        if (cancelled) return;
+        setMessages((current) => current.map((message) =>
+          message.sender_id === selectedUserId && message.id <= throughMessageId
+            ? { ...message, is_seen: true } : message,
+        ));
+        if (result.count > 0) setListVersion((version) => version + 1);
+      } catch {
+        // Keep messages unread and retry when the tab becomes active or chat syncs.
+      } finally {
+        pending = false;
+      }
+    }
+    void markRead();
+    document.addEventListener("visibilitychange", markRead);
+    window.addEventListener("focus", markRead);
+    window.addEventListener("popstate", markRead);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", markRead);
+      window.removeEventListener("focus", markRead);
+      window.removeEventListener("popstate", markRead);
+    };
+  }, [selectedUserId, messagesUserId, messagesLoading, messages]);
 
   function handleOpenConversation(recipient: MessageRecipient) {
     const conversation: Conversation = {

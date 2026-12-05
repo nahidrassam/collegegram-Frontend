@@ -72,6 +72,7 @@ export interface Conversation {
   updated_at: string;
   otherUser: OtherUser;
   lastMessage: Message | null;
+  unreadCount?: number;
 }
 export interface ConversationsResponse {
   success: boolean;
