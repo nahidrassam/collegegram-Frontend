@@ -7,7 +7,7 @@ import type {
 import { ArrowRight, Paperclip, Reply, Send, Smile, X } from "lucide-react";
 import { toAbsoluteUrl } from "@/lib/feed";
 import { useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 interface Props {
   conversation: Conversation | null;
@@ -30,6 +30,7 @@ export function ChatPanel({
   isMobile,
   onSendMessage,
 }: Props) {
+  const location = useLocation();
   const [text, setText] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
@@ -327,6 +328,7 @@ export function ChatPanel({
                         (message.post ? (
                           <Link
                             to={`/posts/${message.post.id}`}
+                            state={{ backgroundLocation: location }}
                             className="mt-2 block w-64 max-w-full overflow-hidden rounded-xl bg-white/10"
                           >
                             <div className="flex items-center gap-2 p-3">
