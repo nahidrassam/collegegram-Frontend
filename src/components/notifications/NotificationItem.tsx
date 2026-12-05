@@ -93,7 +93,8 @@ export function NotificationItem({
       : notificationContent[notification.type];
   const ActionIcon = content.icon;
 
-  const actorName = actor?.user_name || "کاربر حذف‌شده";
+  const actorName =
+    actor?.profile?.display_name || actor?.user_name || "کاربر حذف‌شده";
   const actorImagePath = getImagePath(actor?.profile?.profile_pic);
   const actorImage =
     actorImagePath && actorImagePath !== failedActorImage
