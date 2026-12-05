@@ -1,5 +1,7 @@
 import { Bell } from "lucide-react";
 import { NavLink } from "react-router";
+import logocollegeram from "@/assets/logocollegeram.png";
+import collegegeram from "@/assets/collegegeram.svg";
 
 const navbarIconLinkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -14,12 +16,12 @@ export function Navbar() {
     <nav className="flex flex-row justify-between border-b px-6 py-5">
       <div className="flex flex-row">
         <img
-          src="/src/assets/logocollegeram.png"
+          src={logocollegeram}
           className="h-[22px] w-[28px]"
           alt=""
         />
         <img
-          src="/src/assets/collegegeram.svg"
+          src={collegegeram}
           className="h-[22px] w-[67px]"
           alt=""
         />
