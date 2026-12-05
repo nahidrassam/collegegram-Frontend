@@ -84,10 +84,17 @@ export function NotificationItem({
   const [failedPostImage, setFailedPostImage] = useState<string | null>(null);
 
   const { actor, post } = notification;
-  const content = notificationContent[notification.type];
+  const content =
+    notification.type === "LIKE" && notification.story
+      ? {
+          ...notificationContent.LIKE,
+          text: "استوری‌ات را پسندید.",
+        }
+      : notificationContent[notification.type];
   const ActionIcon = content.icon;
 
-  const actorName = actor?.user_name || "کاربر حذف‌شده";
+  const actorName =
+    actor?.profile?.display_name || actor?.user_name || "کاربر حذف‌شده";
   const actorImagePath = getImagePath(actor?.profile?.profile_pic);
   const actorImage =
     actorImagePath && actorImagePath !== failedActorImage
