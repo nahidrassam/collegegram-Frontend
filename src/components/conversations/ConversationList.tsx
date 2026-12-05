@@ -126,9 +126,11 @@ export function ConversationsList({
                   {/* User Information */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-bold text-[#292522]">
-                        {name}
-                      </span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-sm font-bold text-[#292522]">
+                          {name}
+                        </span>
+                      </div>
                       <span className="shrink-0 text-[10px] text-[#968B83]">
                         {conversation.lastMessage
                           ? formatTime(conversation.lastMessage.sent_at)
@@ -136,9 +138,19 @@ export function ConversationsList({
                       </span>
                     </div>
 
-                    <p className="mt-1 truncate text-xs text-[#81766F]">
-                      {getLastMessagePreview(conversation, currentUserId)}
-                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <p className="min-w-0 truncate text-xs text-[#81766F]">
+                        {getLastMessagePreview(conversation, currentUserId)}
+                      </p>
+                      {(conversation.unreadCount ?? 0) > 0 && (
+                        <span
+                          aria-label={`${conversation.unreadCount} پیام خوانده‌نشده`}
+                          className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-bold text-white"
+                        >
+                          {conversation.unreadCount!.toLocaleString("fa-IR")}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </button>
               );

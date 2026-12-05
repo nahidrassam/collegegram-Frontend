@@ -52,6 +52,15 @@ export async function GetAllConversations(): Promise<ConversationsResponse> {
   return handleResponse<ConversationsResponse>(response);
 }
 
+export async function markConversationRead(receiverId: number, throughMessageId: number) {
+  const response = await authFetch(`/api/users/${receiverId}/conversation/read`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ throughMessageId }),
+  });
+  return handleResponse<{ success: boolean; count: number }>(response);
+}
+
 export async function GetAConversation(
   reciever_id: number,
 ): Promise<ConversationMessagesResponse> {
