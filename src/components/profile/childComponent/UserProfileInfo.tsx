@@ -14,6 +14,7 @@ import { PrivateFollowBox } from "../littleComponent/PrivateFollowBox";
 import FollowManagementModal from "../FollowManagementModal";
 import { useEffect, useState } from "react";
 import { toAbsoluteUrl } from "@/lib/feed";
+import unknownFace from "@/assets/unknown-face.jpg";
 
 interface Props {
   requesterId: number;
@@ -107,7 +108,7 @@ export function UserProfielInfo({
           <img
             src={
               toAbsoluteUrl(p.profile?.profile_pic) ??
-              "/src/assets/unknown-face.jpg"
+              unknownFace
             }
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
@@ -156,7 +157,7 @@ export function UserProfielInfo({
         <img
           src={
             toAbsoluteUrl(p.profile?.profile_pic) ??
-            "/src/assets/unknown-face.jpg"
+            unknownFace
           }
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
