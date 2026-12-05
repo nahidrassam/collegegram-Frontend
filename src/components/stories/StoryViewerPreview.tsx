@@ -60,6 +60,8 @@ function mapFeedGroup(group: StoryFeedGroup): StoryGroup | null {
       isCloseFriends: story.isCloseFriends,
       viewersCount: story.viewersCount,
       publishedAt: Date.parse(story.createdAt),
+      likeCount: story.likeCount,
+      isLiked: story.isLiked,
     })),
   };
 }

@@ -110,14 +110,14 @@ function LoginWithOTP() {
   }
 
   return (
-    <div className="box-border flex h-[694px] w-[570px] flex-col rounded-2xl bg-card px-10 py-6">
+    <div className="box-border flex w-full max-w-[570px] flex-col rounded-2xl bg-card px-4 py-6 sm:px-10 lg:h-[694px]">
       <AuthHeader />
 
-      <div className="flex h-[586px] w-[490px] shrink-0 flex-col">
+      <div className="flex w-full shrink-0 flex-col lg:h-[586px] lg:w-[490px]">
         <div className="flex min-h-0 flex-1 items-center justify-center">
-          <div className="flex h-[266px] w-[390px] shrink-0 flex-col">
+          <div className="flex w-full shrink-0 flex-col lg:h-[266px] lg:w-[390px]">
             <div className="flex h-[86px] w-full shrink-0 flex-col items-center gap-[6px] pb-[26px]">
-              <h1 className="h-[34px] w-[192px] shrink-0 text-center font-sans text-[25px] leading-[34px] font-extrabold text-foreground">
+              <h1 className="h-[34px] w-full shrink-0 text-center font-sans text-[25px] leading-[34px] font-extrabold text-foreground">
                 کد تأیید را وارد کنید
               </h1>
 
@@ -154,7 +154,7 @@ function LoginWithOTP() {
             />
 
             <Link
-              to="/loginWithOTP"
+              to="/LoginWithEmailOTP"
               className="mt-4 flex h-5 items-center justify-center self-center font-sans text-[13.5px] leading-5 font-bold text-primary"
             >
               تغییر ایمیل ←

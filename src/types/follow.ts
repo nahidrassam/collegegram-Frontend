@@ -7,6 +7,7 @@ export interface FollowerRelation {
       bio: string | null;
       profile_pic: string | null;
     };
+    isBlockedByRequester: boolean;
   };
 }
 
@@ -30,6 +31,7 @@ export interface FollowingRelation {
       bio: string | null;
       profile_pic: string | null;
     };
+    isBlockedByRequester: boolean;
   };
 }
 

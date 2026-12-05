@@ -46,6 +46,40 @@ export interface StoryItem {
   expiresAt: string;
   viewersCount: number;
   isViewed: boolean;
+  likeCount: number;
+  isLiked: boolean;
+}
+
+export interface StoryLikeState {
+  likeCount: number;
+  isLiked: boolean;
+}
+
+export interface StoryLikeResponse {
+  success: boolean;
+  message: string;
+  data: StoryLikeState;
+}
+
+export interface StoryLiker {
+  userId: number;
+  user_name: string;
+  display_name: string | null;
+  profile_pic: string | null;
+  likedAt: string;
+}
+
+export interface StoryLikersData {
+  likers: StoryLiker[];
+  totalCount: number;
+  page: number;
+  limit: number;
+}
+
+export interface StoryLikersResponse {
+  success: boolean;
+  message: string;
+  data: StoryLikersData;
 }
 
 export interface StoryFeedGroup {

@@ -8,10 +8,10 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ className }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen w-full items-center justify-center p-4">
       <div
         className={cn(
-          "flex min-h-182.5 w-full max-w-290 gap-4 overflow-hidden rounded-3xl border border-border bg-card p-4",
+          "flex w-full max-w-290 gap-4 overflow-hidden rounded-3xl border border-border bg-card p-4 lg:min-h-182.5",
           className,
         )}
       >

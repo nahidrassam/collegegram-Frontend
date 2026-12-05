@@ -2,7 +2,6 @@ import {
   House,
   Compass,
   Bell,
-  Search,
   MessageCircle,
   User,
 } from "lucide-react";
@@ -14,17 +13,12 @@ export const navigationDesktopItems = [
     icon: House,
   },
   {
-    path: "/search",
-    title: "جست‌وجو",
-    icon: Search,
-  },
-  {
     path: "/explore",
     title: "کاوش",
     icon: Compass,
   },
   {
-    path: "/create",
+    path: "/conversations",
     title: "پیام‌ها",
     icon: MessageCircle,
   },

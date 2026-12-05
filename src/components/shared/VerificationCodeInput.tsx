@@ -29,12 +29,12 @@ function VerificationCodeInput({
   }
 
   return (
-    <div className="flex w-[390px] flex-col gap-[6px] pb-8">
+    <div className="flex w-full max-w-[390px] flex-col gap-[6px] pb-8">
       <p className="h-[18px] w-full shrink-0 text-right font-sans text-[12.5px] leading-[18px] font-semibold text-muted-foreground">
         {showSentTo}
       </p>
 
-      <div className="relative h-[var(--input-height)] w-[var(--input-width)] shrink-0">
+      <div className="relative h-[var(--input-height)] w-full max-w-[var(--input-width)] shrink-0">
         <input
           type="text"
           inputMode="numeric"

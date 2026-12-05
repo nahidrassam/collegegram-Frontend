@@ -3,19 +3,29 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Heart,
   Pause,
   Play,
+  Send,
   Star,
   X,
 } from "lucide-react";
-import { recordStoryView, storyUrl } from "@/api/stories";
+import {
+  likeStory,
+  replyToStory,
+  recordStoryView,
+  storyUrl,
+  unlikeStory,
+} from "@/api/stories";
+import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/feed";
-import type { StoryFeedGroup } from "@/types/story";
+import type { StoryFeedGroup, StoryLikeState } from "@/types/story";
 import type {
   StoryGroup as LegacyStoryGroup,
   StoryViewerProps as LegacyStoryViewerProps,
 } from "@/types/storyViewer";
 import unknownFace from "@/assets/unknown-face.jpg";
+import StoryLikersModal from "./StoryLikersModal";
 
 const SLIDE_DURATION_MS = 5000;
 const TICK_MS = 100;
@@ -48,6 +58,15 @@ export function StoryViewer({
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const [likeStates, setLikeStates] = useState<Record<number, StoryLikeState>>(
+    {},
+  );
+  const [pendingLikes, setPendingLikes] = useState<Record<number, boolean>>({});
+  const [likersStoryId, setLikersStoryId] = useState<number | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [replyFocused, setReplyFocused] = useState(false);
+  const [replySending, setReplySending] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const viewedRef = useRef<Set<number>>(new Set());
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -66,6 +85,18 @@ export function StoryViewer({
   const group = orderedGroups[groupIndex];
   const story = group?.stories[slideIndex];
   const mediaUrl = story ? storyUrl(story.mediaUrl) : undefined;
+  const currentLike = useMemo<StoryLikeState | null>(() => {
+    if (!story) return null;
+
+    return (
+      likeStates[story.id] ?? {
+        likeCount: story.likeCount ?? 0,
+        isLiked: story.isLiked ?? false,
+      }
+    );
+  }, [likeStates, story]);
+  const isInteracting = replyFocused || likersStoryId !== null;
+  const isPaused = paused || isInteracting;
 
   useEffect(() => {
     setGroupIndex(
@@ -90,14 +121,16 @@ export function StoryViewer({
     const video = videoRef.current;
     if (!video) return;
 
-    if (paused) {
+    if (isPaused) {
       video.pause();
     } else {
       void video.play().catch(() => {});
     }
-  }, [paused, story?.id]);
+  }, [isPaused, story?.id]);
 
   const goNext = useCallback(() => {
+    setReplyText("");
+
     const currentGroup = orderedGroups[groupIndex];
     if (!currentGroup) {
       onClose();
@@ -115,6 +148,8 @@ export function StoryViewer({
   }, [orderedGroups, groupIndex, slideIndex, onClose]);
 
   const goPrev = useCallback(() => {
+    setReplyText("");
+
     if (slideIndex > 0) {
       setSlideIndex((index) => index - 1);
     } else if (groupIndex > 0) {
@@ -124,8 +159,72 @@ export function StoryViewer({
     }
   }, [orderedGroups, groupIndex, slideIndex]);
 
+  const handleReplySubmit = useCallback(async () => {
+    const text = replyText.trim();
+    if (
+      !story ||
+      !text ||
+      group.isOwnStory ||
+      story.id <= 0 ||
+      replySending
+    ) {
+      return;
+    }
+
+    setReplySending(true);
+    try {
+      await replyToStory(story.id, text);
+      setReplyText("");
+      setToast(`پاسخ تو برای ${displayName(group)} فرستاده شد.`);
+    } catch (error) {
+      setToast(
+        error instanceof Error
+          ? error.message
+          : "ارسال پاسخ ناموفق بود. دوباره تلاش کن.",
+      );
+    } finally {
+      setReplySending(false);
+    }
+  }, [group, replySending, replyText, story]);
+
+  const handleLikeToggle = useCallback(async () => {
+    if (!story || !currentLike) return;
+
+    if (group?.isOwnStory) {
+      setLikersStoryId(story.id);
+      return;
+    }
+
+    if (story.id <= 0 || pendingLikes[story.id]) return;
+
+    const previous = currentLike;
+    const optimistic: StoryLikeState = {
+      likeCount: Math.max(0, previous.likeCount + (previous.isLiked ? -1 : 1)),
+      isLiked: !previous.isLiked,
+    };
+
+    setLikeStates((state) => ({ ...state, [story.id]: optimistic }));
+    setPendingLikes((state) => ({ ...state, [story.id]: true }));
+
+    try {
+      const result = previous.isLiked
+        ? await unlikeStory(story.id)
+        : await likeStory(story.id);
+      setLikeStates((state) => ({ ...state, [story.id]: result }));
+    } catch {
+      setLikeStates((state) => ({ ...state, [story.id]: previous }));
+      setToast("ثبت پسند ناموفق بود. دوباره تلاش کن.");
+    } finally {
+      setPendingLikes((state) => {
+        const next = { ...state };
+        delete next[story.id];
+        return next;
+      });
+    }
+  }, [currentLike, group?.isOwnStory, pendingLikes, story]);
+
   useEffect(() => {
-    if (paused || !story) return;
+    if (isPaused || !story) return;
     setProgress(0);
     setCaptionExpanded(false);
 
@@ -141,10 +240,30 @@ export function StoryViewer({
     }, TICK_MS);
 
     return () => window.clearInterval(timer);
-  }, [groupIndex, slideIndex, paused, story, slideDurationMs, goNext]);
+  }, [groupIndex, slideIndex, isPaused, story, slideDurationMs, goNext]);
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (likersStoryId !== null) return;
+
+      const target = event.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
+      if (isTyping) {
+        if (event.key === "Escape") target.blur();
+        return;
+      }
+
       if (event.key === "Escape") onClose();
       else if (event.key === "ArrowLeft") goNext();
       else if (event.key === "ArrowRight") goPrev();
@@ -152,7 +271,7 @@ export function StoryViewer({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goNext, goPrev, onClose]);
+  }, [goNext, goPrev, onClose, likersStoryId]);
 
   if (!group || !story) return null;
 
@@ -296,7 +415,7 @@ export function StoryViewer({
                     <Star className="size-3" />
                   </span>
                 )}
-                <span className="whitespace-nowrap text-xs text-white/75">
+                <span dir="rtl" className="whitespace-nowrap text-xs text-white/75">
                   {formatRelativeTime(story.createdAt)}
                 </span>
                 <span className="max-w-28 truncate text-[13px] font-semibold">
@@ -313,43 +432,120 @@ export function StoryViewer({
 
           <div className="min-h-0 flex-1" />
 
-          {(caption || group.isOwnStory) && (
-            <footer className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-row-reverse items-end gap-3" dir="ltr">
-              {group.isOwnStory && (
-                <div
-                  className="pointer-events-auto flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-3.5 text-white"
-                  aria-label={`${story.viewersCount} بیننده`}
-                  dir="ltr"
-                >
-                  <span className="whitespace-nowrap text-[13px] font-semibold">
-                    {story.viewersCount} بیننده
-                  </span>
-                  <Eye className="size-4" />
-                </div>
-              )}
+          <div
+            className="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex flex-col gap-3"
+            dir="rtl"
+          >
+            {(caption || group.isOwnStory) && (
+              <div className="flex flex-row-reverse items-end gap-3" dir="ltr">
+                {group.isOwnStory && (
+                  <div
+                    className="pointer-events-auto mr-px flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-3.5 text-white"
+                    aria-label={`${story.viewersCount} بیننده`}
+                    dir="ltr"
+                  >
+                    <span className="whitespace-nowrap text-[13px] font-semibold">
+                      {story.viewersCount} بیننده
+                    </span>
+                    <Eye className="size-4" />
+                  </div>
+                )}
 
-              <div className="pointer-events-auto min-w-0 flex-1 text-right" dir="rtl">
-                {caption && !captionExpanded &&
-                  (hasLongCaption ? (
-                    <button
-                      type="button"
-                      onClick={() => setCaptionExpanded(true)}
-                      aria-expanded={captionExpanded}
-                      className="block max-w-full break-words text-right text-[13px] leading-5 text-white drop-shadow"
-                    >
-                      {captionExpanded ? caption : captionPreview}
-                    </button>
-                  ) : (
-                    <p className="break-words text-right text-[13px] leading-5 text-white drop-shadow">
-                      {caption}
-                    </p>
-                  ))}
+                <div
+                  className="pointer-events-auto min-w-0 flex-1 text-right"
+                  dir="rtl"
+                >
+                  {caption &&
+                    !captionExpanded &&
+                    (hasLongCaption ? (
+                      <button
+                        type="button"
+                        onClick={() => setCaptionExpanded(true)}
+                        aria-expanded={captionExpanded}
+                        className="block max-w-full break-words text-right text-[13px] leading-5 text-white drop-shadow"
+                      >
+                        {captionPreview}
+                      </button>
+                    ) : (
+                      <p className="break-words text-right text-[13px] leading-5 text-white drop-shadow">
+                        {caption}
+                      </p>
+                    ))}
+                </div>
               </div>
-            </footer>
-          )}
+            )}
+
+            <div
+              className="pointer-events-auto flex h-[72px] w-full flex-row items-center justify-end gap-[10px] px-3 pb-4 pt-3"
+              dir="rtl"
+            >
+              <div className="flex h-11 min-w-0 flex-1 items-center rounded-full border border-white/60 bg-[rgba(34,29,26,0.23)] px-4">
+                <input
+                  type="text"
+                  value={replyText}
+                  disabled={replySending || group.isOwnStory}
+                  onChange={(event) => setReplyText(event.target.value)}
+                  onFocus={() => setReplyFocused(true)}
+                  onBlur={() => setReplyFocused(false)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      handleReplySubmit();
+                    }
+                  }}
+                  placeholder={`پاسخ به ${displayName(group)}…`}
+                  aria-label={`پاسخ به ${displayName(group)}`}
+                  dir="rtl"
+                  className="h-full w-full bg-transparent text-[13px] leading-[22px] text-[rgba(255,255,255,0.85)] outline-none placeholder:text-[rgba(255,255,255,0.85)]"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleReplySubmit}
+                disabled={replySending || group.isOwnStory}
+                aria-label="ارسال پاسخ"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-[#F7EFE9] transition active:scale-90 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Send className="size-[22px]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLikeToggle}
+                disabled={pendingLikes[story.id] === true}
+                aria-label={
+                  group.isOwnStory
+                    ? `${currentLike?.likeCount ?? 0} پسند؛ دیدن فهرست پسندها`
+                    : currentLike?.isLiked
+                      ? "برداشتن پسند"
+                      : "پسندیدن استوری"
+                }
+                aria-pressed={
+                  group.isOwnStory ? undefined : (currentLike?.isLiked ?? false)
+                }
+                className={cn(
+                  "relative grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(34,29,26,0.506)] text-[#F7EFE9] transition active:scale-90 disabled:cursor-wait",
+                  currentLike?.isLiked && "text-[#FF3B5C]",
+                )}
+              >
+                <Heart
+                  className={cn(
+                    "size-[22px] transition-transform",
+                    currentLike?.isLiked && "scale-110 fill-current",
+                  )}
+                />
+                {group.isOwnStory && (currentLike?.likeCount ?? 0) > 0 && (
+                  <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-white px-1 text-[10px] font-bold leading-4 text-[#1A1715]">
+                    {currentLike?.likeCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
 
           {captionExpanded && hasLongCaption && (
-            <div className="pointer-events-auto absolute inset-x-4 bottom-16 z-30 max-h-[48%] overflow-y-auto rounded-xl bg-black/65 p-3 text-right text-[13px] leading-6 text-white shadow-lg">
+            <div className="pointer-events-auto absolute inset-x-4 bottom-28 z-30 max-h-[48%] overflow-y-auto rounded-xl bg-black/65 p-3 text-right text-[13px] leading-6 text-white shadow-lg">
               <p className="whitespace-pre-wrap break-words">{caption}</p>
               <button
                 type="button"
@@ -360,8 +556,28 @@ export function StoryViewer({
               </button>
             </div>
           )}
+
+          {toast && (
+            <div
+              className="pointer-events-none absolute inset-x-4 bottom-24 z-40 flex justify-center"
+              role="status"
+              aria-live="polite"
+            >
+              <p className="max-w-full rounded-2xl bg-[rgba(34,29,26,0.8648)] px-4 py-2.5 text-center text-[13px] font-bold text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+                {toast}
+              </p>
+            </div>
+          )}
         </div>
       </section>
+
+      {likersStoryId !== null && (
+        <StoryLikersModal
+          key={likersStoryId}
+          storyId={likersStoryId}
+          onClose={() => setLikersStoryId(null)}
+        />
+      )}
     </div>
   );
 }
@@ -391,6 +607,8 @@ function toFeedGroups(groups: LegacyStoryGroup[]): StoryFeedGroup[] {
         expiresAt: new Date(publishedAt + 24 * 60 * 60 * 1000).toISOString(),
         viewersCount: slide.viewersCount ?? 0,
         isViewed: false,
+        likeCount: slide.likeCount ?? 0,
+        isLiked: slide.isLiked ?? false,
       };
     }),
   }));

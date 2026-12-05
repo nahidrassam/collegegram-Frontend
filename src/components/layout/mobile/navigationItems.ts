@@ -1,4 +1,4 @@
-import { House, Compass, Bell, Plus, User } from "lucide-react";
+import { House, Compass, Plus, User, MessageCircle } from "lucide-react";
 
 export const navigationItems = [
   {
@@ -15,8 +15,8 @@ export const navigationItems = [
   },
 
   {
-    path: "/notification",
-    icon: Bell,
+    path: "/conversations",
+    icon: MessageCircle,
   },
   {
     path: "/profile",

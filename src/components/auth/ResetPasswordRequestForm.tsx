@@ -52,18 +52,18 @@ function ResetPasswordRequestForm() {
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#FAF5F0] p-4">
-      <section className="box-border flex h-[652px] w-[520px] shrink-0 flex-col rounded-[28px] border border-[#EBE2DA] bg-white px-4 pt-8 pb-4">
-        <div className="mx-auto flex h-10 w-[408px] shrink-0 items-center justify-between">
+      <section className="box-border flex w-full max-w-[520px] shrink-0 flex-col rounded-[28px] border border-[#EBE2DA] bg-white px-4 pt-8 pb-4 lg:h-[652px]">
+        <div className="mx-auto flex h-10 w-full max-w-[408px] shrink-0 items-center justify-between">
           <AuthHeader showAuthSwitch={false} />
         </div>
 
-        <div className="mt-6 flex h-138.5 w-[490px] flex-col items-center">
+        <div className="mt-6 flex w-full flex-col items-center lg:h-138.5 lg:w-[490px]">
           <div className="mb-8 flex flex-col items-center gap-2">
-            <h1 className="h-8.5 w-45.75 text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
+            <h1 className="h-8.5 w-full text-center font-(--font-sans) text-[25px] leading-8.5 font-extrabold text-foreground">
               بازیابی گذرواژه
             </h1>
 
-            <p className="h-[20px] w-[115px] whitespace-nowrap text-right font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
+            <p className="h-[20px] w-full text-center font-(--font-sans) text-[13.5px] leading-[20px] font-normal text-muted-foreground">
               ایمیل خود را وارد کنید.
             </p>
           </div>
@@ -88,7 +88,7 @@ function ResetPasswordRequestForm() {
             onClick={handleSendOTP}
           />
 
-          <div className="mt-2 flex w-[390px] items-center justify-center gap-1">
+          <div className="mt-2 flex w-full max-w-[390px] items-center justify-center gap-1">
             <Link
               to="/loginWithPass"
               className="text-[13.5px] font-bold text-[#70655E] hover:underline"

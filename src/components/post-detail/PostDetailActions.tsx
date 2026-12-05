@@ -6,11 +6,13 @@ interface Props {
   isLiked: boolean;
   commentCount: number;
   isSaved: boolean;
+  isCloseFriends: boolean;
   isLiking?: boolean;
   isSaving?: boolean;
   onToggleLike?: () => void;
   onToggleSave?: () => void;
   onOpenComments?: () => void;
+  onOpenShare?: () => void;
 }
 
 export function PostDetailActions({
@@ -18,11 +20,13 @@ export function PostDetailActions({
   isLiked,
   commentCount,
   isSaved,
+  isCloseFriends,
   isLiking = false,
   isSaving = false,
   onToggleLike,
   onToggleSave,
   onOpenComments,
+  onOpenShare,
 }: Props) {
   return (
     <div
@@ -59,10 +63,13 @@ export function PostDetailActions({
 
       <button
         type="button"
-        disabled
-        aria-label="ارسال پست"
-        title="ارسال پست فعلاً در دسترس نیست"
-        className="inline-flex cursor-not-allowed items-center text-[#A8A29E]"
+        onClick={onOpenShare}
+        disabled={isCloseFriends || !onOpenShare}
+        aria-label="اشتراک‌گذاری"
+        title={
+          isCloseFriends ? "پست‌های کلوز فرند قابل ارسال نیستند" : undefined
+        }
+        className="inline-flex items-center text-[#1F1A17] disabled:cursor-not-allowed disabled:text-[#A8A29E]"
       >
         <Send aria-hidden="true" className="size-6" />
       </button>

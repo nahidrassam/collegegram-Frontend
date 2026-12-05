@@ -7,7 +7,9 @@ interface FollowListItemProps {
   requesterId: number;
   buttonTitle: string;
   buttonColor: string;
+  isBlockedByRequester: boolean;
   onFollowHandler?: (userId: number) => void;
+  onUnblockHandler?: (userId: number) => void;
 }
 
 export default function FollowListItem({
@@ -15,8 +17,11 @@ export default function FollowListItem({
   requesterId,
   buttonTitle,
   buttonColor,
+  isBlockedByRequester,
   onFollowHandler,
+  onUnblockHandler,
 }: FollowListItemProps) {
+  const actionTitle = isBlockedByRequester ? "رفع مسدودی" : buttonTitle;
   const ButtonStyle = `shrink-0 rounded-full border border-[#E6E2DC] px-4 py-2 text-sm font-medium bg-[${buttonColor}]`;
   const userSummary = (
     <>
@@ -73,11 +78,13 @@ export default function FollowListItem({
       {requesterId !== id && (
         <button
           onClick={() => {
-            if (id && user_name) onFollowHandler?.(id);
+            if (!id || !user_name) return;
+            if (isBlockedByRequester) onUnblockHandler?.(id);
+            else onFollowHandler?.(id);
           }}
           className={ButtonStyle}
         >
-          {buttonTitle}
+          {actionTitle}
         </button>
       )}
     </div>
