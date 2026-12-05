@@ -16,12 +16,15 @@ function AuthHeader({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const activePage =
-    location.pathname === "/loginWithPass" ? "login" : "signup";
+  const activePage = location.pathname
+    .toLowerCase()
+    .startsWith("/login")
+    ? "login"
+    : "signup";
 
   return (
     <header
-      className={`flex w-122.5 items-center justify-between ${className ?? ""}`}
+      className={`flex w-full max-w-122.5 flex-wrap items-center justify-between gap-2 ${className ?? ""}`}
     >
       <div className="flex items-center gap-2">
         <img

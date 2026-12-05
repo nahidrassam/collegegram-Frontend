@@ -1,6 +1,10 @@
-import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
+import { useState } from "react";
+import { Bookmark, Heart, MessageCircle, Send } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
+import { getCurrentUserId } from "@/lib/auth";
+import { copyPostLink } from "@/lib/postLink";
+import { deletePost } from "@/api/posts";
 import {
   formatCount,
   formatRelativeTime,
@@ -8,27 +12,39 @@ import {
   resolveProfilePic,
 } from "@/lib/feed";
 import type { HomeFeedPost } from "@/types/homefeed";
+import type { UpdatedPost } from "@/types/editpost";
 import { PostMediaCarousel } from "./PostMediaCarousel";
+import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
+import EditPostModal from "@/components/posts/EditPostModal";
 import unknownFace from "@/assets/unknown-face.jpg";
 
 interface PostCardProps {
   post: HomeFeedPost;
   onToggleLike: (postId: number) => void;
   onToggleSave: (postId: number) => void;
+  onOpenShare: () => void;
   isSaving?: boolean;
+  onPostUpdated?: (post: UpdatedPost) => void;
+  onPostDeleted: (postId: number) => void;
 }
 
 export function PostCard({
   post,
   onToggleLike,
   onToggleSave,
+  onOpenShare,
   isSaving = false,
+  onPostUpdated,
+  onPostDeleted,
 }: PostCardProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentUserId = getCurrentUserId();
+  const isOwner = currentUserId !== null && currentUserId === post.user.id;
   const avatar = resolveProfilePic(post.user.profile) || unknownFace;
   const displayName = postDisplayName(post);
   const username = post.user.user_name;
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   return (
     <article className="overflow-hidden rounded-2xl border border-[#EBE2DA] bg-white">
@@ -53,13 +69,15 @@ export function PostCard({
           </span>
         </div>
 
-        <button
-          type="button"
-          aria-label="گزینه‌های بیشتر"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#70655E] transition hover:bg-[#F6F2EE]"
-        >
-          <MoreHorizontal className="size-5" />
-        </button>
+        <PostOptionsMenu
+          isOwner={isOwner}
+          onEdit={() => setIsEditOpen(true)}
+          onCopyLink={() => copyPostLink(post.id)}
+          onDelete={async () => {
+            await deletePost(post.id);
+            onPostDeleted(post.id);
+          }}
+        />
       </header>
 
       <PostMediaCarousel
@@ -104,8 +122,15 @@ export function PostCard({
 
           <button
             type="button"
+            onClick={onOpenShare}
+            disabled={post.is_close_friends}
             aria-label="اشتراک‌گذاری"
-            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE]"
+            title={
+              post.is_close_friends
+                ? "پست‌های کلوز فرند قابل ارسال نیستند"
+                : undefined
+            }
+            className="flex size-8 items-center justify-center rounded-full transition hover:bg-[#F6F2EE] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Send className="size-6 text-[#1F1A17]" />
           </button>
@@ -155,6 +180,13 @@ export function PostCard({
           </p>
         )}
       </div>
+
+      <EditPostModal
+        isOpen={isEditOpen}
+        postId={post.id}
+        onClose={() => setIsEditOpen(false)}
+        onPostUpdated={onPostUpdated}
+      />
     </article>
   );
 }
