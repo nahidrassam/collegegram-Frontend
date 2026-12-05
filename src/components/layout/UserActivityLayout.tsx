@@ -27,11 +27,11 @@ export function UserActivityLayout() {
         }
 
         return (
-          <SidebarProvider className="h-svh min-h-0 w-full justify-center gap-10 overflow-hidden bg-white">
+          <SidebarProvider className="h-svh min-h-0 w-full justify-strat gap-10 overflow-hidden bg-white">
             <AppSidebar onCreatePost={openModal} />
             <main
-              className={`explore-scroll-container flex h-svh min-h-0 min-w-0 flex-1 flex-col overflow-y-auto scrollbar-hide bg-white py-5 ${
-                isConversationsPage ? "w-full max-w-none" : "max-w-[698px]"
+              className={`explore-scroll-container mx-auto flex h-svh min-h-0 min-w-0 w-full flex-col overflow-y-auto scrollbar-hide bg-white py-5 ${
+                isConversationsPage ? "max-w-none" : "max-w-[698px]"
               }`}
             >
               <Outlet context={{ openModal, postsVersion }} />
