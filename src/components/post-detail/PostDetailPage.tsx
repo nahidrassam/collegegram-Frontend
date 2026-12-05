@@ -12,11 +12,15 @@ import {
 import { likePost, unlikePost } from "@/api/like";
 import { savePost, unsavePost } from "@/api/savedPosts";
 import { formatRelativeTime, toAbsoluteUrl } from "@/lib/feed";
+import { getCurrentUserId } from "@/lib/auth";
+import { deletePost } from "@/api/posts";
+import { notifyPostDeleted } from "@/lib/postEvents";
 import type {
   CommentListData,
   PostComment,
   PostDetail,
 } from "@/types/postDetail";
+import type { UpdatedPost } from "@/types/editpost";
 import unknownFace from "@/assets/unknown-face.jpg";
 import { CommentComposer } from "./CommentComposer";
 import { CommentList } from "./CommentList";
@@ -26,6 +30,12 @@ import { PostDetailMedia } from "./PostDetailMedia";
 import { PostDetailMobile } from "./PostDetailMobile";
 import { PostDetailHeader, type StoryRing } from "./PostDetailHeader";
 import { CommentSuccessToast } from "./CommentSuccessToast";
+import EditPostModal from "@/components/posts/EditPostModal";
+import { SharePostModal } from "@/components/share-post/SharePostModal";
+import {
+  notifySavedPostStateChanged,
+  subscribeToSavedPostState,
+} from "@/lib/savedPostEvents";
 
 export function PostDetailPage() {
   const { postId: postIdParam } = useParams();
@@ -50,6 +60,7 @@ export function PostDetailPage() {
   const [replyTreeVersion, setReplyTreeVersion] = useState(0);
   const [replyTarget, setReplyTarget] = useState<PostComment | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -58,6 +69,7 @@ export function PostDetailPage() {
   );
   const [commentError, setCommentError] = useState<string | null>(null);
   const [showCommentSuccess, setShowCommentSuccess] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const likePendingRef = useRef(false);
@@ -86,6 +98,7 @@ export function PostDetailPage() {
         if (cancelled) return;
 
         setPost(postResult.data);
+        setIsSaved(postResult.data.isSaved);
         setComments(commentsResult.data);
       } catch (loadError) {
         if (cancelled) return;
@@ -138,6 +151,14 @@ export function PostDetailPage() {
     };
   }, [post?.author.id]);
 
+  useEffect(
+    () =>
+      subscribeToSavedPostState(({ postId: changedPostId, isSaved: saved }) => {
+        if (post?.id === changedPostId) setIsSaved(saved);
+      }),
+    [post?.id],
+  );
+
   if (loading) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -168,6 +189,13 @@ export function PostDetailPage() {
   const avatar = post.author.profile_pic
     ? toAbsoluteUrl(post.author.profile_pic) ?? unknownFace
     : unknownFace;
+  const handleDeletePost = async () => {
+    await deletePost(post.id);
+    notifyPostDeleted(post.id);
+    closePost();
+  };
+  const currentUserId = getCurrentUserId();
+  const isOwner = currentUserId !== null && currentUserId === post.author.id;
   const author = (
     <PostDetailHeader
       author={post.author}
@@ -175,9 +203,27 @@ export function PostDetailPage() {
       createdAt={post.created_at}
       relativeTime={formatRelativeTime(post.created_at)}
       storyRing={storyRing}
+      isOwner={isOwner}
+      onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
+      postId={post.id}
     />
   );
   const media = <PostDetailMedia media={post.media} />;
+  const caption =
+    post.caption || post.hashtags.length > 0 ? (
+      <div className="shrink-0 border-b border-[#EBE2DA] px-4 py-3" dir="rtl">
+        {post.caption && (
+          <p className="text-sm leading-7 text-[#1F1A17]">
+            <span className="font-bold">
+              {post.author.display_name || post.author.user_name}
+            </span>{" "}
+            {post.caption}
+          </p>
+        )}
+        <PostHashtags hashtags={post.hashtags} />
+      </div>
+    ) : null;
   const toggleSave = async () => {
     if (isSaving) return;
 
@@ -190,7 +236,10 @@ export function PostDetailPage() {
       const result = nextState
         ? await savePost(post.id)
         : await unsavePost(post.id);
-      setIsSaved(result.data.isSaved);
+      notifySavedPostStateChanged({
+        postId: post.id,
+        isSaved: result.data.isSaved,
+      });
     } catch {
       setIsSaved(previousState);
     } finally {
@@ -242,6 +291,13 @@ export function PostDetailPage() {
       likePendingRef.current = false;
       setIsLiking(false);
     }
+  };
+  const handlePostUpdated = (updated: UpdatedPost) => {
+    setPost((current) =>
+      current
+        ? { ...current, caption: updated.caption, hashtags: updated.hashtags }
+        : current,
+    );
   };
   const submitComment = async (content: string): Promise<boolean> => {
     if (isSubmittingComment || post.comments_disabled) return false;
@@ -389,11 +445,13 @@ export function PostDetailPage() {
       isLiked={post.isLiked}
       commentCount={comments.totalCount}
       isSaved={isSaved}
+      isCloseFriends={post.is_close_friends}
       isLiking={isLiking}
       isSaving={isSaving}
       onToggleLike={toggleLike}
       onToggleSave={toggleSave}
       onOpenComments={focusCommentInput}
+      onOpenShare={() => setIsShareOpen(true)}
     />
   );
   const commentsView = (
@@ -430,8 +488,12 @@ export function PostDetailPage() {
       comments={comments}
       avatar={avatar}
       storyRing={storyRing}
+      isOwner={isOwner}
+      postId={post.id}
       actions={actions}
       composer={desktopComposer}
+      onEdit={() => setIsEditOpen(true)}
+      onDelete={handleDeletePost}
       onLikeComment={toggleCommentLike}
       onReplyComment={(comment) => setReplyTarget(comment)}
       pendingLikeIds={pendingCommentLikes}
@@ -440,7 +502,7 @@ export function PostDetailPage() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55">
       <PostDetailDesktop
         panel={desktopPanel}
         media={media}
@@ -450,6 +512,7 @@ export function PostDetailPage() {
         author={author}
         media={media}
         actions={actions}
+        caption={caption}
         comments={commentsView}
         composer={mobileComposer}
         onBack={closePost}
@@ -457,6 +520,19 @@ export function PostDetailPage() {
       <CommentSuccessToast
         show={showCommentSuccess}
         onHide={() => setShowCommentSuccess(false)}
+      />
+      <EditPostModal
+        isOpen={isEditOpen}
+        postId={post.id}
+        onClose={() => setIsEditOpen(false)}
+        onPostUpdated={handlePostUpdated}
+      />
+      <SharePostModal
+        open={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        postId={post.id}
+        isCloseFriends={post.is_close_friends}
+        isSaved={isSaved}
       />
     </div>
   );
@@ -467,8 +543,11 @@ function PostDetailPanel({
   comments,
   avatar,
   storyRing,
+  isOwner,
   actions,
   composer,
+  onEdit,
+  onDelete,
   onLikeComment,
   onReplyComment,
   pendingLikeIds,
@@ -478,8 +557,11 @@ function PostDetailPanel({
   comments: CommentListData;
   avatar: string;
   storyRing: StoryRing;
+  isOwner: boolean;
   actions: ReactNode;
   composer: ReactNode;
+  onEdit: () => void;
+  onDelete: () => Promise<void>;
   onLikeComment: (commentId: number) => void;
   onReplyComment: (comment: PostComment) => void;
   pendingLikeIds: ReadonlySet<number>;
@@ -496,6 +578,10 @@ function PostDetailPanel({
         createdAt={post.created_at}
         relativeTime={formatRelativeTime(post.created_at)}
         storyRing={storyRing}
+        isOwner={isOwner}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        postId={post.id}
       />
 
       <div className="border-t border-[#EBE2DA] px-5 py-4">
@@ -507,6 +593,7 @@ function PostDetailPanel({
             {post.caption}
           </p>
         )}
+        <PostHashtags hashtags={post.hashtags} />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">
@@ -522,6 +609,18 @@ function PostDetailPanel({
       {actions}
       {composer}
     </div>
+  );
+}
+
+function PostHashtags({ hashtags }: { hashtags: PostDetail["hashtags"] }) {
+  if (hashtags.length === 0) return null;
+
+  return (
+    <p className="mt-2 flex flex-wrap gap-x-2 text-sm font-medium text-[#B94418]" dir="rtl">
+      {hashtags.map((item) => (
+        <span key={item.hashtag.id}>#{item.hashtag.name}</span>
+      ))}
+    </p>
   );
 }
 

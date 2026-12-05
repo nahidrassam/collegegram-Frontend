@@ -7,6 +7,8 @@ export interface StorySlide {
   ageLabel?: string;
   viewersCount?: number;
   publishedAt?: number;
+  likeCount?: number;
+  isLiked?: boolean;
 }
 
 export interface StoryGroup {

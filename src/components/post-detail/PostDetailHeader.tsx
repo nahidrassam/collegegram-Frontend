@@ -1,4 +1,5 @@
-import { MoreHorizontal } from "lucide-react";
+import { PostOptionsMenu } from "@/components/posts/PostOptionsMenu";
+import { copyPostLink } from "@/lib/postLink";
 import type { PostAuthor } from "@/types/postDetail";
 
 export type StoryRing = "regular" | "close-friends" | null;
@@ -9,6 +10,10 @@ interface Props {
   createdAt: string;
   relativeTime: string;
   storyRing?: StoryRing;
+  isOwner: boolean;
+  onEdit: () => void;
+  onDelete: () => Promise<void>;
+  postId: number;
 }
 
 export function PostDetailHeader({
@@ -17,6 +22,10 @@ export function PostDetailHeader({
   createdAt,
   relativeTime,
   storyRing = null,
+  isOwner,
+  onEdit,
+  onDelete,
+  postId,
 }: Props) {
   return (
     <div
@@ -44,14 +53,12 @@ export function PostDetailHeader({
         </time>
       </div>
 
-      <button
-        type="button"
-        aria-label="گزینه‌های بیشتر"
-        disabled
-        className="flex size-8 items-center justify-center text-[#70655E] disabled:cursor-default"
-      >
-        <MoreHorizontal aria-hidden="true" />
-      </button>
+      <PostOptionsMenu
+        isOwner={isOwner}
+        onEdit={onEdit}
+        onCopyLink={() => copyPostLink(postId)}
+        onDelete={onDelete}
+      />
     </div>
   );
 }

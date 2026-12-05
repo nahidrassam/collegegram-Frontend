@@ -2,7 +2,7 @@ import wholerightside from "@/assets/showcase/wholerightside.png";
 
 export function AuthShowcase() {
   return (
-    <div className="relative flex min-w-111 flex-1 flex-col overflow-hidden rounded-2xl bg-panel px-4 py-8 text-panel-foreground select-none">
+    <div className="relative hidden min-w-111 flex-1 flex-col overflow-hidden rounded-2xl bg-panel px-4 py-8 text-panel-foreground select-none lg:flex">
       <h2 className="mt-4 text-center text-[26px] leading-10 font-extrabold text-white">
         لحظه‌های روزمره‌ی{" "}
         <span className="text-[#E26330]">دوستان نزدیکتان</span>
