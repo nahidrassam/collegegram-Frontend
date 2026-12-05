@@ -24,14 +24,19 @@ import { connectChatSocket, type ChatConnectionStatus } from "@/lib/chatSocket";
 export function ConversationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedUserId = Number(searchParams.get("user"));
-  const selectedUserId = Number.isSafeInteger(requestedUserId) && requestedUserId > 0
-    ? requestedUserId : undefined;
+  const selectedUserId =
+    Number.isSafeInteger(requestedUserId) && requestedUserId > 0
+      ? requestedUserId
+      : undefined;
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loadedConversation, setSelectedConversation] =
     useState<Conversation | null>(null);
-  const selectedConversation = loadedConversation?.otherUser.id === selectedUserId
-    ? loadedConversation
-    : conversations.find((conversation) => conversation.otherUser.id === selectedUserId) ?? null;
+  const selectedConversation =
+    loadedConversation?.otherUser.id === selectedUserId
+      ? loadedConversation
+      : (conversations.find(
+          (conversation) => conversation.otherUser.id === selectedUserId,
+        ) ?? null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -41,7 +46,8 @@ export function ConversationsPage() {
   const currentUserId = getCurrentUserId();
   const isMobile = useIsMobile();
   const [isComposerOpen, setIsComposerOpen] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("connecting");
+  const [connectionStatus, setConnectionStatus] =
+    useState<ChatConnectionStatus>("connecting");
   const [listVersion, setListVersion] = useState(0);
   const [messagesVersion, setMessagesVersion] = useState(0);
   const chatSocket = useRef<ReturnType<typeof connectChatSocket> | null>(null);
@@ -56,7 +62,10 @@ export function ConversationsPage() {
       onStatus: setConnectionStatus,
       onSync: (otherUserId) => {
         setListVersion((version) => version + 1);
-        if (otherUserId === undefined || otherUserId === selectedUserIdRef.current) {
+        if (
+          otherUserId === undefined ||
+          otherUserId === selectedUserIdRef.current
+        ) {
           setMessagesVersion((version) => version + 1);
         }
       },
@@ -69,21 +78,27 @@ export function ConversationsPage() {
   }, []);
 
   function handleBackToList() {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete("user");
-      return next;
-    }, { replace: true });
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("user");
+        return next;
+      },
+      { replace: true },
+    );
     setSelectedConversation(null);
     setMessages([]);
     setMessagesError("");
   }
   function handleSelectConversation(conversation: Conversation) {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set("user", String(conversation.otherUser.id));
-      return next;
-    }, { replace: true });
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set("user", String(conversation.otherUser.id));
+        return next;
+      },
+      { replace: true },
+    );
     setSelectedConversation(conversation);
     setMessages([]);
     setMessagesError("");
@@ -128,28 +143,50 @@ export function ConversationsPage() {
       }
     }
     void loadMessages();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [selectedUserId, messagesVersion]);
 
   useEffect(() => {
-    if (selectedUserId === undefined || messagesUserId !== selectedUserId || messagesLoading) return;
-    const unreadMessages = messages.filter((message) =>
-      message.sender_id === selectedUserId && !message.is_seen,
+    if (
+      selectedUserId === undefined ||
+      messagesUserId !== selectedUserId ||
+      messagesLoading
+    )
+      return;
+    const unreadMessages = messages.filter(
+      (message) => message.sender_id === selectedUserId && !message.is_seen,
     );
     if (unreadMessages.length === 0) return;
-    const throughMessageId = Math.max(...unreadMessages.map((message) => message.id));
+    const throughMessageId = Math.max(
+      ...unreadMessages.map((message) => message.id),
+    );
     let cancelled = false;
     let pending = false;
     async function markRead() {
-      if (cancelled || pending || document.visibilityState !== "visible" || window.location.pathname !== "/conversations") return;
+      if (
+        cancelled ||
+        pending ||
+        document.visibilityState !== "visible" ||
+        window.location.pathname !== "/conversations"
+      )
+        return;
       pending = true;
       try {
-        const result = await markConversationRead(selectedUserId!, throughMessageId);
+        const result = await markConversationRead(
+          selectedUserId!,
+          throughMessageId,
+        );
         if (cancelled) return;
-        setMessages((current) => current.map((message) =>
-          message.sender_id === selectedUserId && message.id <= throughMessageId
-            ? { ...message, is_seen: true } : message,
-        ));
+        setMessages((current) =>
+          current.map((message) =>
+            message.sender_id === selectedUserId &&
+            message.id <= throughMessageId
+              ? { ...message, is_seen: true }
+              : message,
+          ),
+        );
         if (result.count > 0) setListVersion((version) => version + 1);
       } catch {
         // Keep messages unread and retry when the tab becomes active or chat syncs.
@@ -196,9 +233,10 @@ export function ConversationsPage() {
   async function handleSendMessage(request: SendMessageRequest) {
     if (!selectedConversation) return;
 
-    const response = request.type === "TEXT"
-      ? await chatSocket.current!.send(request)
-      : await sendMessage(request);
+    const response =
+      request.type === "TEXT"
+        ? await chatSocket.current!.send(request)
+        : await sendMessage(request);
     const sentMessage = response.messages.messages[0];
 
     if (!sentMessage) {
@@ -206,8 +244,11 @@ export function ConversationsPage() {
     }
 
     if (selectedUserIdRef.current !== request.receiver_id) return;
-    setMessages((current) => current.some((message) => message.id === sentMessage.id)
-      ? current : [...current, sentMessage]);
+    setMessages((current) =>
+      current.some((message) => message.id === sentMessage.id)
+        ? current
+        : [...current, sentMessage],
+    );
 
     // بک‌اند در پاسخ، گفت‌وگو را با شناسهٔ واقعی‌اش برمی‌گرداند؛ برای گفت‌وگوهای
     // تازه‌ساخته‌شده که هنوز شناسهٔ واقعی ندارند، این شناسه را همین‌جا به‌روز می‌کنیم.
@@ -253,7 +294,9 @@ export function ConversationsPage() {
         setError("");
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند");
+        setError(
+          err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند",
+        );
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -276,13 +319,12 @@ export function ConversationsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <p role="status" dir="rtl" className="px-4 py-1 text-xs text-[#81766F]">
-        {connectionStatus === "connected" ? "چت متصل است" : connectionStatus === "connecting"
-          ? "در حال اتصال به چت..." : "ارتباط چت قطع است؛ در انتظار اتصال مجدد..."}
-      </p>
       <div className="flex min-h-0 flex-1 w-full">
         <div className={isMobile ? "w-full min-w-0" : "w-[320px] shrink-0"}>
-          <div dir="rtl" className="flex items-center justify-between gap-2 pe-4">
+          <div
+            dir="rtl"
+            className="flex items-center justify-between gap-2 pe-4"
+          >
             <h1 className="space-y-4 p-4 shrink-0 text-lg font-bold text-[25px] text-[#292522]">
               پیام‌ها
             </h1>
@@ -312,8 +354,14 @@ export function ConversationsPage() {
             connectionStatus={connectionStatus}
             conversation={selectedConversation}
             messages={messagesUserId === selectedUserId ? messages : []}
-            messagesLoading={messagesLoading || (selectedUserId !== undefined && messagesUserId !== selectedUserId)}
-            messagesError={messagesUserId === selectedUserId ? messagesError : ""}
+            messagesLoading={
+              messagesLoading ||
+              (selectedUserId !== undefined &&
+                messagesUserId !== selectedUserId)
+            }
+            messagesError={
+              messagesUserId === selectedUserId ? messagesError : ""
+            }
             onBack={handleBackToList}
             currentUserId={currentUserId}
             onSendMessage={handleSendMessage}
