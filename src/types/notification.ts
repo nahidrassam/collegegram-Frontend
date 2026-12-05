@@ -47,6 +47,13 @@ export interface NotificationItem {
     id: number;
     content: string;
   } | null;
+
+  story: {
+    id: number;
+    type: "IMAGE" | "VIDEO" | "TEXT";
+    media_url: string | null;
+    text: string | null;
+  } | null;
 }
 
 export interface NotificationsResponse {
