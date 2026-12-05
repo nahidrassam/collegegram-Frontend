@@ -489,7 +489,6 @@ export function PostDetailPage() {
       avatar={avatar}
       storyRing={storyRing}
       isOwner={isOwner}
-      postId={post.id}
       actions={actions}
       composer={desktopComposer}
       onEdit={() => setIsEditOpen(true)}
