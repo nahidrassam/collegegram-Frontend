@@ -6,10 +6,12 @@ import type {
 } from "@/types/message";
 import { ArrowRight, Paperclip, Reply, Send, Smile, X } from "lucide-react";
 import { toAbsoluteUrl } from "@/lib/feed";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { ChatConnectionStatus } from "@/lib/chatSocket";
 import { Link, useLocation } from "react-router";
 
 interface Props {
+  connectionStatus: ChatConnectionStatus;
   conversation: Conversation | null;
   messages: Message[];
   messagesLoading: boolean;
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export function ChatPanel({
+  connectionStatus,
   conversation,
   messages,
   messagesLoading,
@@ -46,6 +49,10 @@ export function ChatPanel({
   } | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
 
   const emojis = ["😀", "😂", "🥰", "😍", "😊", "👍", "❤️", "🙏"];
   if (!conversation) {
@@ -177,7 +184,8 @@ export function ChatPanel({
               conversation.otherUser.user_name}
           </h2>
           <p className="truncate text-sm text-[#81766F]">
-            @{conversation.otherUser.user_name}
+            {connectionStatus === "connected" ? `@${conversation.otherUser.user_name}`
+              : connectionStatus === "connecting" ? "در حال اتصال..." : "ارتباط چت قطع است"}
           </p>
         </div>
       </div>
@@ -386,6 +394,7 @@ export function ChatPanel({
                 </div>
               );
             })}
+            <div ref={messagesEndRef} />
           </div>
         )}
       </div>
@@ -527,7 +536,7 @@ export function ChatPanel({
           {/* ارسال */}
           <button
             type="submit"
-            disabled={sending || (!text.trim() && !image)}
+            disabled={sending || (!image && connectionStatus !== "connected") || (!text.trim() && !image)}
             aria-label="ارسال پیام"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#B94418] text-white hover:bg-[#A43C16] disabled:cursor-not-allowed disabled:opacity-50"
           >

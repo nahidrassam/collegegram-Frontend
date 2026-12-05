@@ -161,7 +161,7 @@ export function PostDetailPage() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50">
         <p className="rounded-xl bg-white px-5 py-3 text-sm">در حال بارگذاری پست…</p>
       </div>
     );
@@ -169,7 +169,7 @@ export function PostDetailPage() {
 
   if (error || !post || !comments) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5">
+      <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-5">
         <div className="rounded-2xl bg-white p-6 text-center" dir="rtl">
           <p className="mb-4 text-sm text-[#70655E]">
             {error ?? "پست پیدا نشد"}
@@ -501,7 +501,7 @@ export function PostDetailPage() {
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55">
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-black/55">
       <PostDetailDesktop
         panel={desktopPanel}
         media={media}
@@ -622,4 +622,3 @@ function PostHashtags({ hashtags }: { hashtags: PostDetail["hashtags"] }) {
     </p>
   );
 }
-
