@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MESSAGES_UPDATED_EVENT } from "@/lib/messageEvents";
 import {
   GetAConversation,
@@ -17,6 +17,7 @@ import { ChatPanel } from "./ChatPanel";
 import { getCurrentUserId } from "@/lib/auth";
 import { SquarePen } from "lucide-react";
 import { NewMessageModal } from "../messages/NewMessageModal";
+import { connectChatSocket, type ChatConnectionStatus } from "@/lib/chatSocket";
 
 export function ConversationsPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -30,43 +31,83 @@ export function ConversationsPage() {
   const currentUserId = getCurrentUserId();
   const isMobile = useIsMobile();
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState<ChatConnectionStatus>("connecting");
+  const [listVersion, setListVersion] = useState(0);
+  const [messagesVersion, setMessagesVersion] = useState(0);
+  const chatSocket = useRef<ReturnType<typeof connectChatSocket> | null>(null);
+  const selectedUserId = selectedConversation?.otherUser.id;
+  const selectedUserIdRef = useRef(selectedUserId);
+
+  useEffect(() => {
+    selectedUserIdRef.current = selectedUserId;
+  }, [selectedUserId]);
+
+  useEffect(() => {
+    const connection = connectChatSocket({
+      onStatus: setConnectionStatus,
+      onSync: (otherUserId) => {
+        setListVersion((version) => version + 1);
+        if (otherUserId === undefined || otherUserId === selectedUserIdRef.current) {
+          setMessagesVersion((version) => version + 1);
+        }
+      },
+    });
+    chatSocket.current = connection;
+    return () => {
+      connection.close();
+      chatSocket.current = null;
+    };
+  }, []);
 
   function handleBackToList() {
     setSelectedConversation(null);
     setMessages([]);
     setMessagesError("");
   }
-  async function handleSelectConversation(conversation: Conversation) {
+  function handleSelectConversation(conversation: Conversation) {
     setSelectedConversation(conversation);
     setMessages([]);
     setMessagesError("");
     setMessagesLoading(true);
-
-    try {
-      const result = await GetAConversation(conversation.otherUser.id);
-      const fetched = result.alllMessages;
-
-      if (fetched) {
-        setSelectedConversation({
-          id: fetched.id,
-          user_low_id: fetched.user_low_id,
-          user_high_id: fetched.user_high_id,
-          created_at: fetched.created_at,
-          updated_at: fetched.updated_at,
-          otherUser: fetched.otherUser,
-          lastMessage: fetched.messages[0] ?? null,
-        });
-      }
-
-      setMessages([...(fetched?.messages ?? [])].reverse());
-    } catch (error) {
-      setMessagesError(
-        error instanceof Error ? error.message : "دریافت پیام‌ها ناموفق بود",
-      );
-    } finally {
-      setMessagesLoading(false);
-    }
+    setMessagesVersion((version) => version + 1);
   }
+
+  useEffect(() => {
+    if (selectedUserId === undefined) return;
+    const userId = selectedUserId;
+    let cancelled = false;
+    async function loadMessages() {
+      try {
+        const result = await GetAConversation(userId);
+        if (cancelled) return;
+        const fetched = result.alllMessages;
+
+        if (fetched) {
+          setSelectedConversation({
+            id: fetched.id,
+            user_low_id: fetched.user_low_id,
+            user_high_id: fetched.user_high_id,
+            created_at: fetched.created_at,
+            updated_at: fetched.updated_at,
+            otherUser: fetched.otherUser,
+            lastMessage: fetched.messages[0] ?? null,
+          });
+        }
+
+        setMessages([...(fetched?.messages ?? [])].reverse());
+        setMessagesError("");
+      } catch (error) {
+        if (cancelled) return;
+        setMessagesError(
+          error instanceof Error ? error.message : "دریافت پیام‌ها ناموفق بود",
+        );
+      } finally {
+        if (!cancelled) setMessagesLoading(false);
+      }
+    }
+    void loadMessages();
+    return () => { cancelled = true; };
+  }, [selectedUserId, messagesVersion]);
 
   function handleOpenConversation(recipient: MessageRecipient) {
     const conversation: Conversation = {
@@ -95,14 +136,18 @@ export function ConversationsPage() {
   async function handleSendMessage(request: SendMessageRequest) {
     if (!selectedConversation) return;
 
-    const response = await sendMessage(request);
+    const response = request.type === "TEXT"
+      ? await chatSocket.current!.send(request)
+      : await sendMessage(request);
     const sentMessage = response.messages.messages[0];
 
     if (!sentMessage) {
       throw new Error("پیام ارسال شد، اما پاسخ پیام را نداشت");
     }
 
-    setMessages((current) => [...current, sentMessage]);
+    if (selectedUserIdRef.current !== request.receiver_id) return;
+    setMessages((current) => current.some((message) => message.id === sentMessage.id)
+      ? current : [...current, sentMessage]);
 
     // بک‌اند در پاسخ، گفت‌وگو را با شناسهٔ واقعی‌اش برمی‌گرداند؛ برای گفت‌وگوهای
     // تازه‌ساخته‌شده که هنوز شناسهٔ واقعی ندارند، این شناسه را همین‌جا به‌روز می‌کنیم.
@@ -116,6 +161,8 @@ export function ConversationsPage() {
       lastMessage: sentMessage,
     };
     setSelectedConversation(updatedConversation);
+    setListVersion((version) => version + 1);
+    setMessagesVersion((version) => version + 1);
 
     setConversations((current) => {
       const exists = current.some(
@@ -137,43 +184,31 @@ export function ConversationsPage() {
     });
   }
   useEffect(() => {
+    let cancelled = false;
     async function loadConversations() {
       try {
         const result = await GetAllConversations();
+        if (cancelled) return;
         setConversations(result.conversations);
+        setError("");
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند",
-        );
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
-
-    loadConversations();
-  }, []);
-
-  const loadConversations = useCallback(async () => {
-    try {
-      const result = await GetAllConversations();
-      setConversations(result.conversations);
-      setError("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "گفت‌وگوها بارگذاری نشدند");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
     void loadConversations();
-
-    window.addEventListener(MESSAGES_UPDATED_EVENT, loadConversations);
-
-    return () => {
-      window.removeEventListener(MESSAGES_UPDATED_EVENT, loadConversations);
+    const refresh = () => {
+      setListVersion((version) => version + 1);
+      setMessagesVersion((version) => version + 1);
     };
-  }, [loadConversations]);
+    window.addEventListener(MESSAGES_UPDATED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(MESSAGES_UPDATED_EVENT, refresh);
+    };
+  }, [listVersion]);
 
   if (loading) return <div>در حال بارگذاری گفت‌وگوها...</div>;
   if (error) return <div role="alert">{error}</div>;
@@ -181,6 +216,10 @@ export function ConversationsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
+      <p role="status" dir="rtl" className="px-4 py-1 text-xs text-[#81766F]">
+        {connectionStatus === "connected" ? "چت متصل است" : connectionStatus === "connecting"
+          ? "در حال اتصال به چت..." : "ارتباط چت قطع است؛ در انتظار اتصال مجدد..."}
+      </p>
       <div className="flex min-h-0 flex-1 w-full">
         <div className={isMobile ? "w-full min-w-0" : "w-[320px] shrink-0"}>
           <div dir="rtl" className="flex items-center justify-between gap-2 pe-4">
@@ -209,6 +248,8 @@ export function ConversationsPage() {
         </div>
         {(!isMobile || selectedConversation) && (
           <ChatPanel
+            key={selectedUserId ?? "empty"}
+            connectionStatus={connectionStatus}
             conversation={selectedConversation}
             messages={messages}
             messagesLoading={messagesLoading}
