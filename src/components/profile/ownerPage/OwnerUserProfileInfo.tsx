@@ -8,6 +8,7 @@ import { myFollowerListRequest, myFollowingListRequest } from "@/api/follow";
 import { useState } from "react";
 import FollowerFollowingModal from "../FollowerFollowingModal";
 import type { FollowRelation } from "@/types/follow";
+import unknownFace from "@/assets/unknown-face.jpg";
 
 interface Props {
   profile: UserProfileInfo;
@@ -92,7 +93,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
       <section className="w-full flex flex-col space-y-5 border-b px-8 py-4">
         <div className="flex flex-row items-center justify-between">
           <img
-            src={picture ? picture : "/src/assets/unknown-face.jpg"}
+            src={picture || unknownFace}
             alt="profilpic"
             className="w-[80px] h-[80px] rounded-full"
           />
@@ -170,7 +171,7 @@ export function OwnerUserProfielInfo({ profile }: Props) {
     >
       <div className="flex min-w-0 items-start gap-6">
         <img
-          src={picture ? picture : "/src/assets/unknown-face.jpg"}
+          src={picture || unknownFace}
           alt="profilpic"
           className="w-[80px] h-[80px] rounded-full"
         />
