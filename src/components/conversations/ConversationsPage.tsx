@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { MESSAGES_UPDATED_EVENT } from "@/lib/messageEvents";
 import {
   GetAConversation,
@@ -20,13 +21,21 @@ import { NewMessageModal } from "../messages/NewMessageModal";
 import { connectChatSocket, type ChatConnectionStatus } from "@/lib/chatSocket";
 
 export function ConversationsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedUserId = Number(searchParams.get("user"));
+  const selectedUserId = Number.isSafeInteger(requestedUserId) && requestedUserId > 0
+    ? requestedUserId : undefined;
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [selectedConversation, setSelectedConversation] =
+  const [loadedConversation, setSelectedConversation] =
     useState<Conversation | null>(null);
+  const selectedConversation = loadedConversation?.otherUser.id === selectedUserId
+    ? loadedConversation
+    : conversations.find((conversation) => conversation.otherUser.id === selectedUserId) ?? null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
+  const [messagesUserId, setMessagesUserId] = useState<number>();
   const [messagesError, setMessagesError] = useState("");
   const currentUserId = getCurrentUserId();
   const isMobile = useIsMobile();
@@ -35,7 +44,6 @@ export function ConversationsPage() {
   const [listVersion, setListVersion] = useState(0);
   const [messagesVersion, setMessagesVersion] = useState(0);
   const chatSocket = useRef<ReturnType<typeof connectChatSocket> | null>(null);
-  const selectedUserId = selectedConversation?.otherUser.id;
   const selectedUserIdRef = useRef(selectedUserId);
 
   useEffect(() => {
@@ -60,11 +68,21 @@ export function ConversationsPage() {
   }, []);
 
   function handleBackToList() {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("user");
+      return next;
+    }, { replace: true });
     setSelectedConversation(null);
     setMessages([]);
     setMessagesError("");
   }
   function handleSelectConversation(conversation: Conversation) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("user", String(conversation.otherUser.id));
+      return next;
+    }, { replace: true });
     setSelectedConversation(conversation);
     setMessages([]);
     setMessagesError("");
@@ -102,7 +120,10 @@ export function ConversationsPage() {
           error instanceof Error ? error.message : "دریافت پیام‌ها ناموفق بود",
         );
       } finally {
-        if (!cancelled) setMessagesLoading(false);
+        if (!cancelled) {
+          setMessagesUserId(userId);
+          setMessagesLoading(false);
+        }
       }
     }
     void loadMessages();
@@ -251,9 +272,9 @@ export function ConversationsPage() {
             key={selectedUserId ?? "empty"}
             connectionStatus={connectionStatus}
             conversation={selectedConversation}
-            messages={messages}
-            messagesLoading={messagesLoading}
-            messagesError={messagesError}
+            messages={messagesUserId === selectedUserId ? messages : []}
+            messagesLoading={messagesLoading || (selectedUserId !== undefined && messagesUserId !== selectedUserId)}
+            messagesError={messagesUserId === selectedUserId ? messagesError : ""}
             onBack={handleBackToList}
             currentUserId={currentUserId}
             onSendMessage={handleSendMessage}
